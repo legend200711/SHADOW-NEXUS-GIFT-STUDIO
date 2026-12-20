@@ -1,7 +1,7 @@
 {
   "format": "shadow-nexus-gift-catalog",
   "version": 1,
-  "generatedAt": "2026-12-20T05:04:35.992Z",
+  "generatedAt": "2026-12-20T13:08:52.232Z",
   "currency": {
     "name": "Shadow Coins",
     "simulated": true,
@@ -44,8 +44,8 @@
       "weight": 3
     },
     {
-      "id": "mythic",
-      "label": "Mythic",
+      "id": "exclusive",
+      "label": "Exclusive",
       "color": "#ff3df2",
       "glow": "#ffb3fa",
       "weight": 1
@@ -54,9 +54,17 @@
   "categories": [
     {
       "id": "founders",
-      "name": "Founder's Collection",
-      "description": "Six original gifts from the founding of the studio. Limited editions, each with a signature reveal.",
+      "name": "Founders Collection",
+      "description": "The six original Shadow Nexus gifts. Their names and prices are preserved; their artwork and animations can be upgraded in the editor.",
       "accent": "#5ff3ff",
+      "icon": "gem",
+      "active": true
+    },
+    {
+      "id": "holograms",
+      "name": "Founder's Hologram Series",
+      "description": "Six preloaded holographic gifts. Fully editable: recolor, adjust glow, replace artwork, change animation, rarity and price. The original templates are always kept.",
+      "accent": "#39ff88",
       "icon": "gem",
       "active": true
     },
@@ -139,125 +147,66 @@
       "accent": "#9fb3c8",
       "icon": "question",
       "active": true
+    },
+    {
+      "id": "creations",
+      "name": "Studio Creations",
+      "description": "Original gifts designed in the creator studio.",
+      "accent": "#2ee6ff",
+      "icon": "star",
+      "active": true
     }
   ],
   "gifts": [
     {
-      "id": "gft_dbe95cc0be653cab",
-      "sku": "first-light",
-      "name": "First Light",
-      "description": "The first spark that ever crossed the Nexus.",
-      "price": 450,
-      "rarity": "rare",
+      "id": "gft_a46f9ac5b975b3db",
+      "sku": "black-cat",
+      "name": "Black Cat",
+      "description": "A midnight-black cat with glowing eyes, curled beneath an electric moon.",
+      "price": 10,
+      "rarity": "common",
       "categoryId": "founders",
       "status": "published",
-      "availability": "limited",
-      "stock": 500,
+      "availability": "always",
+      "stock": null,
       "availableFrom": null,
       "availableUntil": null,
       "isMystery": false,
       "mysteryPool": [],
-      "artwork": "artwork/first-light.svg",
+      "artwork": "artwork/black-cat.svg",
       "art": {
-        "icon": "star",
-        "primary": "#ffffff",
-        "secondary": "#5ff3ff",
-        "glow": "#bff9ff",
-        "frame": "circle",
-        "background": "#0a1020",
-        "sparkles": true
-      },
-      "animation": {
-        "duration": 3600,
-        "speed": 1,
-        "placement": "center",
-        "effects": [
-          {
-            "type": "fly",
-            "enabled": true,
-            "delay": 0,
-            "intensity": 1,
-            "path": "spiral",
-            "from": "bottom-left",
-            "size": 1.2,
-            "spin": 0,
-            "trail": true,
-            "trailColor": "#bff9ff"
-          },
-          {
-            "type": "particles",
-            "enabled": true,
-            "delay": 0,
-            "intensity": 1,
-            "count": 70,
-            "color": "#ffffff",
-            "color2": "#5ff3ff",
-            "size": 3,
-            "spread": 1.4,
-            "gravity": 0.02
-          }
-        ]
-      }
-    },
-    {
-      "id": "gft_c3ea1faa79493101",
-      "sku": "founders-sigil",
-      "name": "Founder's Sigil",
-      "description": "The mark of the first builders, etched in living light.",
-      "price": 750,
-      "rarity": "rare",
-      "categoryId": "founders",
-      "status": "published",
-      "availability": "limited",
-      "stock": 500,
-      "availableFrom": null,
-      "availableUntil": null,
-      "isMystery": false,
-      "mysteryPool": [],
-      "artwork": "artwork/founders-sigil.svg",
-      "art": {
-        "icon": "shield",
-        "primary": "#5ff3ff",
-        "secondary": "#39ff88",
+        "icon": "cat",
+        "primary": "#1b2238",
+        "secondary": "#2ee6ff",
         "glow": "#2ee6ff",
-        "frame": "shield",
-        "background": "#0a1020",
+        "frame": "circle",
+        "background": "#03050c",
         "sparkles": true
       },
       "animation": {
-        "duration": 3600,
+        "duration": 3200,
         "speed": 1,
         "placement": "center",
         "effects": [
-          {
-            "type": "energy",
-            "enabled": true,
-            "delay": 0,
-            "intensity": 1,
-            "color": "#5ff3ff",
-            "rings": 2,
-            "orbiters": 12,
-            "radius": 1
-          },
           {
             "type": "fly",
             "enabled": true,
             "delay": 0,
             "intensity": 1,
-            "path": "straight",
-            "from": "bottom",
-            "size": 1.3,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1,
             "spin": 0,
             "trail": true,
-            "trailColor": "#5ff3ff"
+            "trailColor": "#2ee6ff"
           },
           {
             "type": "particles",
             "enabled": true,
             "delay": 0,
             "intensity": 1,
-            "count": 60,
-            "color": "#5ff3ff",
+            "count": 40,
+            "color": "#39ff88",
             "color2": "#39ff88",
             "size": 3,
             "spread": 1,
@@ -267,56 +216,101 @@
       }
     },
     {
-      "id": "gft_f99abf3d0f95c0ee",
-      "sku": "nexus-keystone",
-      "name": "Nexus Keystone",
-      "description": "The crystal that holds the whole network together.",
-      "price": 1500,
-      "rarity": "epic",
+      "id": "gft_c841ab8324e9b32c",
+      "sku": "shadow-lightning",
+      "name": "Shadow Lightning",
+      "description": "A bolt of electric-blue lightning torn out of the shadows.",
+      "price": 25,
+      "rarity": "uncommon",
       "categoryId": "founders",
       "status": "published",
-      "availability": "limited",
-      "stock": 500,
+      "availability": "always",
+      "stock": null,
       "availableFrom": null,
       "availableUntil": null,
       "isMystery": false,
       "mysteryPool": [],
-      "artwork": "artwork/nexus-keystone.svg",
+      "artwork": "artwork/shadow-lightning.svg",
       "art": {
-        "icon": "gem",
-        "primary": "#5ff3ff",
-        "secondary": "#8b5cff",
-        "glow": "#5ff3ff",
-        "frame": "hex",
-        "background": "#0a1020",
+        "icon": "bolt",
+        "primary": "#ffffff",
+        "secondary": "#2ee6ff",
+        "glow": "#2ee6ff",
+        "frame": "diamond",
+        "background": "#03050c",
         "sparkles": true
       },
       "animation": {
-        "duration": 3800,
+        "duration": 3200,
         "speed": 1,
         "placement": "center",
         "effects": [
-          {
-            "type": "energy",
-            "enabled": true,
-            "delay": 0,
-            "intensity": 1,
-            "color": "#8b5cff",
-            "rings": 3,
-            "orbiters": 16,
-            "radius": 1
-          },
           {
             "type": "lightning",
             "enabled": true,
             "delay": 0,
             "intensity": 1,
-            "bolts": 3,
-            "color": "#5ff3ff",
+            "bolts": 4,
+            "color": "#4cc9ff",
             "thickness": 2.5,
             "branches": 0.35,
             "flicker": 3,
-            "flash": false
+            "flash": true
+          },
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "straight",
+            "from": "bottom",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#2ee6ff"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_5ef5cf89d16aa418",
+      "sku": "blue-flame",
+      "name": "Blue Flame",
+      "description": "A living flame that burns ice-cold and electric blue.",
+      "price": 50,
+      "rarity": "uncommon",
+      "categoryId": "founders",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/blue-flame.svg",
+      "art": {
+        "icon": "flame",
+        "primary": "#8fe8ff",
+        "secondary": "#1f6bff",
+        "glow": "#2ea8ff",
+        "frame": "circle",
+        "background": "#020410",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3200,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "flames",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#8fe8ff",
+            "color2": "#1f6bff",
+            "height": 1,
+            "density": 50
           },
           {
             "type": "fly",
@@ -325,19 +319,63 @@
             "intensity": 1,
             "path": "arc",
             "from": "bottom-left",
-            "size": 1.4,
+            "size": 1,
             "spin": 0,
             "trail": true,
-            "trailColor": "#8b5cff"
+            "trailColor": "#2ee6ff"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_6d8316d4902a6220",
+      "sku": "wolf",
+      "name": "Wolf",
+      "description": "A shadow wolf howling at a cold blue moon as the mist rolls in.",
+      "price": 100,
+      "rarity": "rare",
+      "categoryId": "founders",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/wolf.svg",
+      "art": {
+        "icon": "wolf",
+        "primary": "#cfe9ff",
+        "secondary": "#2ea8ff",
+        "glow": "#2ea8ff",
+        "frame": "hex",
+        "background": "#03050c",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3200,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "reveal",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "title": "rarity",
+            "backdrop": "#03050c",
+            "rays": true,
+            "rayColor": "#2ea8ff",
+            "hold": 1400
           },
           {
             "type": "particles",
             "enabled": true,
             "delay": 0,
             "intensity": 1,
-            "count": 80,
-            "color": "#5ff3ff",
-            "color2": "#8b5cff",
+            "count": 60,
+            "color": "#8fd3ff",
+            "color2": "#39ff88",
             "size": 3,
             "spread": 1,
             "gravity": 0.02
@@ -346,32 +384,86 @@
       }
     },
     {
-      "id": "gft_c62688805ae2c1ad",
-      "sku": "shadow-founders-crown",
-      "name": "Shadow Founder's Crown",
-      "description": "Obsidian and lightning, worn by the first of the Nexus.",
-      "price": 3500,
-      "rarity": "legendary",
+      "id": "gft_cb4490898b32ff75",
+      "sku": "grim-reaper",
+      "name": "Grim Reaper",
+      "description": "The hooded reaper, scythe raised, wreathed in blue flame.",
+      "price": 200,
+      "rarity": "epic",
       "categoryId": "founders",
       "status": "published",
-      "availability": "limited",
-      "stock": 500,
+      "availability": "always",
+      "stock": null,
       "availableFrom": null,
       "availableUntil": null,
       "isMystery": false,
       "mysteryPool": [],
-      "artwork": "artwork/shadow-founders-crown.svg",
+      "artwork": "artwork/grim-reaper.svg",
       "art": {
-        "icon": "crown",
-        "primary": "#5ff3ff",
-        "secondary": "#1b1f3a",
-        "glow": "#2ee6ff",
-        "frame": "diamond",
-        "background": "#03050c",
+        "icon": "mask",
+        "primary": "#10131f",
+        "secondary": "#39ff88",
+        "glow": "#39ff88",
+        "frame": "shield",
+        "background": "#020306",
         "sparkles": true
       },
       "animation": {
-        "duration": 4800,
+        "duration": 3200,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "reveal",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "title": "rarity",
+            "backdrop": "#03050c",
+            "rays": true,
+            "rayColor": "#39ff88",
+            "hold": 1600
+          },
+          {
+            "type": "flames",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#8fe8ff",
+            "color2": "#1f6bff",
+            "height": 1,
+            "density": 60
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_2e8ba02b40a19711",
+      "sku": "stay-legendary",
+      "name": "STAY LEGENDARY",
+      "description": "The signature gift. A crown, a promise, and a storm of light: stay legendary.",
+      "price": 300,
+      "rarity": "legendary",
+      "categoryId": "founders",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/stay-legendary.svg",
+      "art": {
+        "icon": "crown",
+        "primary": "#ffe2a3",
+        "secondary": "#2ee6ff",
+        "glow": "#2ee6ff",
+        "frame": "diamond",
+        "background": "#020410",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3200,
         "speed": 1,
         "placement": "center",
         "effects": [
@@ -383,174 +475,19 @@
             "title": "name",
             "backdrop": "#03050c",
             "rays": true,
-            "rayColor": "#5ff3ff",
-            "hold": 1600
+            "rayColor": "#ffcf5a",
+            "hold": 1800
           },
           {
             "type": "legendary",
             "enabled": true,
             "delay": 0,
             "intensity": 1,
-            "aura": "#5ff3ff",
-            "beams": 12,
+            "aura": "#2ee6ff",
+            "beams": 16,
             "portal": true,
             "scale": 1.6,
             "shockwave": true
-          },
-          {
-            "type": "particles",
-            "enabled": true,
-            "delay": 0,
-            "intensity": 1,
-            "count": 90,
-            "color": "#5ff3ff",
-            "color2": "#ffffff",
-            "size": 3,
-            "spread": 1,
-            "gravity": 0.02
-          }
-        ]
-      }
-    },
-    {
-      "id": "gft_40569e040fc79bf0",
-      "sku": "genesis-storm",
-      "name": "Genesis Storm",
-      "description": "The storm the studio was born in. Blue lightning, green fire.",
-      "price": 5000,
-      "rarity": "legendary",
-      "categoryId": "founders",
-      "status": "published",
-      "availability": "limited",
-      "stock": 500,
-      "availableFrom": null,
-      "availableUntil": null,
-      "isMystery": false,
-      "mysteryPool": [],
-      "artwork": "artwork/genesis-storm.svg",
-      "art": {
-        "icon": "stormOrb",
-        "primary": "#2ee6ff",
-        "secondary": "#39ff88",
-        "glow": "#2ee6ff",
-        "frame": "diamond",
-        "background": "#020410",
-        "sparkles": true
-      },
-      "animation": {
-        "duration": 5000,
-        "speed": 1,
-        "placement": "center",
-        "effects": [
-          {
-            "type": "reveal",
-            "enabled": true,
-            "delay": 0,
-            "intensity": 1,
-            "title": "rarity",
-            "backdrop": "#03050c",
-            "rays": true,
-            "rayColor": "#2ee6ff",
-            "hold": 1600
-          },
-          {
-            "type": "lightning",
-            "enabled": true,
-            "delay": 0,
-            "intensity": 1,
-            "bolts": 6,
-            "color": "#4cc9ff",
-            "thickness": 3,
-            "branches": 0.35,
-            "flicker": 3,
-            "flash": true
-          },
-          {
-            "type": "flames",
-            "enabled": true,
-            "delay": 0,
-            "intensity": 1,
-            "color": "#b8ffd9",
-            "color2": "#39ff88",
-            "height": 1.4,
-            "density": 60
-          },
-          {
-            "type": "particles",
-            "enabled": true,
-            "delay": 0,
-            "intensity": 1,
-            "count": 100,
-            "color": "#2ee6ff",
-            "color2": "#39ff88",
-            "size": 3,
-            "spread": 1,
-            "gravity": 0.02
-          }
-        ]
-      }
-    },
-    {
-      "id": "gft_6dba7c14f25ba8f0",
-      "sku": "the-first-flame",
-      "name": "The First Flame",
-      "description": "The original fire of the Nexus. Only five hundred will ever exist.",
-      "price": 9000,
-      "rarity": "mythic",
-      "categoryId": "founders",
-      "status": "published",
-      "availability": "limited",
-      "stock": 500,
-      "availableFrom": null,
-      "availableUntil": null,
-      "isMystery": false,
-      "mysteryPool": [],
-      "artwork": "artwork/the-first-flame.svg",
-      "art": {
-        "icon": "flame",
-        "primary": "#5ff3ff",
-        "secondary": "#39ff88",
-        "glow": "#5ff3ff",
-        "frame": "diamond",
-        "background": "#020410",
-        "sparkles": true
-      },
-      "animation": {
-        "duration": 5600,
-        "speed": 1,
-        "placement": "center",
-        "effects": [
-          {
-            "type": "reveal",
-            "enabled": true,
-            "delay": 0,
-            "intensity": 1,
-            "title": "rarity",
-            "backdrop": "#03050c",
-            "rays": true,
-            "rayColor": "#5ff3ff",
-            "hold": 2200
-          },
-          {
-            "type": "legendary",
-            "enabled": true,
-            "delay": 0,
-            "intensity": 1,
-            "aura": "#5ff3ff",
-            "beams": 18,
-            "portal": true,
-            "scale": 1.8,
-            "shockwave": true
-          },
-          {
-            "type": "flames",
-            "enabled": true,
-            "delay": 0,
-            "intensity": 1,
-            "color": "#d9fdff",
-            "color2": "#2ee6ff",
-            "height": 1.8,
-            "density": 80
           },
           {
             "type": "lightning",
@@ -563,15 +500,60 @@
             "branches": 0.35,
             "flicker": 3,
             "flash": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_59f0af242f4607eb",
+      "sku": "holo-black-cat",
+      "name": "Hologram Black Cat",
+      "description": "A sleek black-cat hologram with glowing green eyes.",
+      "price": 10,
+      "rarity": "rare",
+      "categoryId": "holograms",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/holo-black-cat.webp",
+      "art": {
+        "icon": "cat",
+        "primary": "#9ff3ff",
+        "secondary": "#0b1a3a",
+        "glow": "#2ee6ff",
+        "frame": "circle",
+        "background": "#020410",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#2ee6ff"
           },
           {
             "type": "particles",
             "enabled": true,
             "delay": 0,
             "intensity": 1,
-            "count": 120,
-            "color": "#5ff3ff",
-            "color2": "#ffffff",
+            "count": 40,
+            "color": "#2ee6ff",
+            "color2": "#39ff88",
             "size": 3,
             "spread": 1,
             "gravity": 0.02
@@ -580,7 +562,292 @@
       }
     },
     {
-      "id": "gft_80c0eeed4e2175f0",
+      "id": "gft_8304bcebd55cab6f",
+      "sku": "holo-raven",
+      "name": "Hologram Raven",
+      "description": "A raven of blue light, wings raised, crackling with energy.",
+      "price": 50,
+      "rarity": "epic",
+      "categoryId": "holograms",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/holo-raven.webp",
+      "art": {
+        "icon": "feather",
+        "primary": "#9ff3ff",
+        "secondary": "#1f6bff",
+        "glow": "#2ee6ff",
+        "frame": "diamond",
+        "background": "#020410",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#2ee6ff"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 40,
+            "color": "#2ee6ff",
+            "color2": "#39ff88",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_d060cfbb1cd8875e",
+      "sku": "holo-wolf",
+      "name": "Hologram Wolf",
+      "description": "A howling hologram wolf projected in electric blue light.",
+      "price": 100,
+      "rarity": "legendary",
+      "categoryId": "holograms",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/holo-wolf.webp",
+      "art": {
+        "icon": "wolf",
+        "primary": "#9ff3ff",
+        "secondary": "#1f6bff",
+        "glow": "#2ee6ff",
+        "frame": "circle",
+        "background": "#020410",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#2ee6ff"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 40,
+            "color": "#2ee6ff",
+            "color2": "#39ff88",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_3ad1898ac342fa12",
+      "sku": "holo-phoenix",
+      "name": "Hologram Phoenix",
+      "description": "A rising phoenix hologram, wings ablaze with cold blue fire.",
+      "price": 200,
+      "rarity": "legendary",
+      "categoryId": "holograms",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/holo-phoenix.webp",
+      "art": {
+        "icon": "flame",
+        "primary": "#cfefff",
+        "secondary": "#7a5cff",
+        "glow": "#4fb8ff",
+        "frame": "hex",
+        "background": "#020410",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#2ee6ff"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 40,
+            "color": "#2ee6ff",
+            "color2": "#39ff88",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_70ab4fd313cbf40e",
+      "sku": "holo-reaper",
+      "name": "Hologram Reaper",
+      "description": "The hooded reaper as a flickering projection, scythe raised.",
+      "price": 200,
+      "rarity": "epic",
+      "categoryId": "holograms",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/holo-reaper.webp",
+      "art": {
+        "icon": "mask",
+        "primary": "#9ff3ff",
+        "secondary": "#7a5cff",
+        "glow": "#2ee6ff",
+        "frame": "shield",
+        "background": "#020306",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#2ee6ff"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 40,
+            "color": "#2ee6ff",
+            "color2": "#39ff88",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_767a20f28a7c8f98",
+      "sku": "holo-dragon",
+      "name": "Hologram Dragon",
+      "description": "A rearing hologram dragon, wings spread, charged with blue lightning.",
+      "price": 500,
+      "rarity": "exclusive",
+      "categoryId": "holograms",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/holo-dragon.webp",
+      "art": {
+        "icon": "dragon",
+        "primary": "#9ff3ff",
+        "secondary": "#1f6bff",
+        "glow": "#2ee6ff",
+        "frame": "diamond",
+        "background": "#020410",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#2ee6ff"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 40,
+            "color": "#2ee6ff",
+            "color2": "#39ff88",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_85f4a7a73cd86b29",
       "sku": "spark-heart",
       "name": "Spark Heart",
       "description": "A tiny heart that crackles with warmth.",
@@ -636,7 +903,7 @@
       }
     },
     {
-      "id": "gft_cf930734e70cf44b",
+      "id": "gft_dc558199db8ec57b",
       "sku": "gratitude-star",
       "name": "Gratitude Star",
       "description": "For the people who light up your feed.",
@@ -693,7 +960,7 @@
       }
     },
     {
-      "id": "gft_09fe71f8c54a9667",
+      "id": "gft_59c7e62f0955642d",
       "sku": "twin-flame-hearts",
       "name": "Twin Flame Hearts",
       "description": "Two hearts burning as one.",
@@ -761,7 +1028,7 @@
       }
     },
     {
-      "id": "gft_662a0f1b77236b23",
+      "id": "gft_4cb7a5016114ee25",
       "sku": "eternal-heart",
       "name": "Eternal Heart",
       "description": "A heart forged in starlight that never fades.",
@@ -839,7 +1106,7 @@
       }
     },
     {
-      "id": "gft_83f9dad8aea99e54",
+      "id": "gft_8aaeeb2e60ba3d10",
       "sku": "moonlit-rose",
       "name": "Moonlit Rose",
       "description": "Picked under a silver Nexus moon.",
@@ -895,7 +1162,7 @@
       }
     },
     {
-      "id": "gft_ad60f1857539904b",
+      "id": "gft_ee2181f5c34508c1",
       "sku": "neon-tulip",
       "name": "Neon Tulip",
       "description": "Glows bright green in the dark.",
@@ -961,7 +1228,7 @@
       }
     },
     {
-      "id": "gft_b9a194abdb320de3",
+      "id": "gft_564fdcc4b0f3b9e4",
       "sku": "spirit-lotus",
       "name": "Spirit Lotus",
       "description": "Blooms only for kindred spirits.",
@@ -1029,7 +1296,7 @@
       }
     },
     {
-      "id": "gft_c3c3d5d62e0de5a6",
+      "id": "gft_a96e47605e91115d",
       "sku": "everbloom-garden",
       "name": "Everbloom Garden",
       "description": "An entire enchanted garden, in one gift.",
@@ -1107,7 +1374,7 @@
       }
     },
     {
-      "id": "gft_a4e39388a71ddf6c",
+      "id": "gft_fca1b2b77dfceade",
       "sku": "nexus-kitten",
       "name": "Nexus Kitten",
       "description": "Purrs in binary. Very affectionate.",
@@ -1163,7 +1430,7 @@
       }
     },
     {
-      "id": "gft_e425d606d436ec70",
+      "id": "gft_15b52921ef50cd21",
       "sku": "spirit-butterfly",
       "name": "Spirit Butterfly",
       "description": "Carries wishes on luminous wings.",
@@ -1220,7 +1487,7 @@
       }
     },
     {
-      "id": "gft_fd29de3ed470048b",
+      "id": "gft_3e6dec57efb7690c",
       "sku": "ember-fox",
       "name": "Ember Fox",
       "description": "A clever fox with a tail of embers.",
@@ -1277,7 +1544,7 @@
       }
     },
     {
-      "id": "gft_fa4cc2703b57f3fb",
+      "id": "gft_3fd30dd4b3e9a0cc",
       "sku": "starlight-owl",
       "name": "Starlight Owl",
       "description": "Watches over you through the night.",
@@ -1344,7 +1611,7 @@
       }
     },
     {
-      "id": "gft_c9a84026244c48a8",
+      "id": "gft_e55b6ad43d74ef76",
       "sku": "void-mask",
       "name": "Void Mask",
       "description": "Wear the mystery of the in-between.",
@@ -1401,7 +1668,7 @@
       }
     },
     {
-      "id": "gft_13040a47d94212f1",
+      "id": "gft_7fc865e1f3ec87e1",
       "sku": "shadow-raven",
       "name": "Shadow Raven",
       "description": "A messenger from beyond the veil.",
@@ -1468,7 +1735,7 @@
       }
     },
     {
-      "id": "gft_24daa5fea4921983",
+      "id": "gft_68b735b0d8a8ea2d",
       "sku": "eye-of-the-nexus",
       "name": "Eye of the Nexus",
       "description": "It sees all connections at once.",
@@ -1547,7 +1814,7 @@
       }
     },
     {
-      "id": "gft_3fe02220fed12cff",
+      "id": "gft_b1453ce03f1e49de",
       "sku": "shadow-wolf-alpha",
       "name": "Shadow Wolf Alpha",
       "description": "The legendary alpha of the shadow pack rises.",
@@ -1636,7 +1903,7 @@
       }
     },
     {
-      "id": "gft_b02f6ec9a0944d23",
+      "id": "gft_062ff2e20c8e996f",
       "sku": "static-bolt",
       "name": "Static Bolt",
       "description": "A quick zap of appreciation.",
@@ -1693,7 +1960,7 @@
       }
     },
     {
-      "id": "gft_2b82e6620b32fe87",
+      "id": "gft_ded57ca1658f9085",
       "sku": "storm-orb",
       "name": "Storm Orb",
       "description": "A captured thunderstorm in a sphere.",
@@ -1772,7 +2039,7 @@
       }
     },
     {
-      "id": "gft_e6a4b7d367db6eef",
+      "id": "gft_6100ef56710320ed",
       "sku": "thunder-aegis",
       "name": "Thunder Aegis",
       "description": "A shield charged with ten thousand volts.",
@@ -1841,7 +2108,7 @@
       }
     },
     {
-      "id": "gft_289f20aa195bb37f",
+      "id": "gft_ddd0bbd6685bb6b6",
       "sku": "blue-inferno",
       "name": "Blue Inferno",
       "description": "Cold blue fire that burns without heat.",
@@ -1920,7 +2187,7 @@
       }
     },
     {
-      "id": "gft_980513c1b8c07d49",
+      "id": "gft_f8bf472902327b1a",
       "sku": "party-balloons",
       "name": "Party Balloons",
       "description": "Pop! Happy birthday!",
@@ -1977,7 +2244,7 @@
       }
     },
     {
-      "id": "gft_048b2939bd16abeb",
+      "id": "gft_9b62f62225b258ba",
       "sku": "birthday-wish-star",
       "name": "Birthday Wish Star",
       "description": "Make a wish — it might just come true.",
@@ -2034,7 +2301,7 @@
       }
     },
     {
-      "id": "gft_78d7dda1dd77a1b8",
+      "id": "gft_55df501f1220a624",
       "sku": "nexus-cake",
       "name": "Nexus Cake",
       "description": "Three layers of neon frosting.",
@@ -2089,7 +2356,7 @@
       }
     },
     {
-      "id": "gft_f6a8a4c174a68337",
+      "id": "gft_743dae1901a843c7",
       "sku": "surprise-box",
       "name": "Surprise Box",
       "description": "Shake it… then stand back.",
@@ -2156,7 +2423,7 @@
       }
     },
     {
-      "id": "gft_790e85309246701a",
+      "id": "gft_bed876d7a601f88f",
       "sku": "frostflake",
       "name": "Frostflake",
       "description": "No two are ever alike.",
@@ -2213,7 +2480,7 @@
       }
     },
     {
-      "id": "gft_ecae2880df662796",
+      "id": "gft_bc6d6fea22f1455a",
       "sku": "lucky-clover",
       "name": "Lucky Clover",
       "description": "Four leaves of pure good fortune.",
@@ -2268,7 +2535,7 @@
       }
     },
     {
-      "id": "gft_c6b1c994855c7037",
+      "id": "gft_6ae8d08756b51fd1",
       "sku": "hollow-pumpkin",
       "name": "Hollow Pumpkin",
       "description": "A grinning lantern from the Hollow Fields.",
@@ -2323,7 +2590,7 @@
       }
     },
     {
-      "id": "gft_25f6d043fb6fe22c",
+      "id": "gft_bc73aa92aa86f043",
       "sku": "nexus-evergreen",
       "name": "Nexus Evergreen",
       "description": "Decorated with tiny lightning baubles.",
@@ -2390,7 +2657,7 @@
       }
     },
     {
-      "id": "gft_cb4d86e40c85fe96",
+      "id": "gft_5915b465b63b9537",
       "sku": "golden-chalice",
       "name": "Golden Chalice",
       "description": "Raise a toast to Nexus royalty.",
@@ -2447,7 +2714,7 @@
       }
     },
     {
-      "id": "gft_e428afaacaa39ff2",
+      "id": "gft_3594d09f1aeb1c94",
       "sku": "scepter-of-light",
       "name": "Scepter of Light",
       "description": "Command attention wherever you go.",
@@ -2514,7 +2781,7 @@
       }
     },
     {
-      "id": "gft_1db0950c6a5ae1e1",
+      "id": "gft_c4b92090ae308af7",
       "sku": "royal-crown",
       "name": "Royal Crown",
       "description": "For the undisputed ruler of the feed.",
@@ -2582,7 +2849,7 @@
       }
     },
     {
-      "id": "gft_1212d91ade02fe3a",
+      "id": "gft_68a07d0ecbd3dba9",
       "sku": "heart-of-the-realm",
       "name": "Heart of the Realm",
       "description": "The crown jewel. Only 50 were ever cut.",
@@ -2649,7 +2916,7 @@
       }
     },
     {
-      "id": "gft_356ba5d25f7fd7c6",
+      "id": "gft_9ae6a5502c66937c",
       "sku": "celestial-lion",
       "name": "Celestial Lion",
       "description": "Its mane is woven from solar flares.",
@@ -2726,7 +2993,7 @@
       }
     },
     {
-      "id": "gft_5d3167a152170c22",
+      "id": "gft_aa0685eb10b15a70",
       "sku": "phoenix-reborn",
       "name": "Phoenix Reborn",
       "description": "Rises from blue flame in a storm of light.",
@@ -2803,7 +3070,7 @@
       }
     },
     {
-      "id": "gft_05c6af0233ef0875",
+      "id": "gft_44caf3d48dc52128",
       "sku": "starborn-unicorn",
       "name": "Starborn Unicorn",
       "description": "Its horn channels pure starlight. Limited to 25.",
@@ -2881,12 +3148,12 @@
       }
     },
     {
-      "id": "gft_8ae2872f86c9e697",
+      "id": "gft_54327ccbfeb2768e",
       "sku": "azure-storm-dragon",
       "name": "Azure Storm Dragon",
       "description": "The apex legend of the Nexus. Lightning made flesh.",
       "price": 10000,
-      "rarity": "mythic",
+      "rarity": "exclusive",
       "categoryId": "legendary",
       "status": "published",
       "availability": "always",
@@ -2980,7 +3247,7 @@
       }
     },
     {
-      "id": "gft_6b10e946005a2fb3",
+      "id": "gft_5756120e51f5025d",
       "sku": "mystery-orb",
       "name": "Mystery Orb",
       "description": "Reveals a random common-to-rare gift.",
@@ -2994,19 +3261,19 @@
       "availableUntil": null,
       "isMystery": true,
       "mysteryPool": [
-        "gft_80c0eeed4e2175f0",
-        "gft_cf930734e70cf44b",
-        "gft_83f9dad8aea99e54",
-        "gft_ad60f1857539904b",
-        "gft_a4e39388a71ddf6c",
-        "gft_e425d606d436ec70",
-        "gft_fd29de3ed470048b",
-        "gft_b02f6ec9a0944d23",
-        "gft_2b82e6620b32fe87",
-        "gft_13040a47d94212f1",
-        "gft_790e85309246701a",
-        "gft_ecae2880df662796",
-        "gft_980513c1b8c07d49"
+        "gft_85f4a7a73cd86b29",
+        "gft_dc558199db8ec57b",
+        "gft_8aaeeb2e60ba3d10",
+        "gft_ee2181f5c34508c1",
+        "gft_fca1b2b77dfceade",
+        "gft_15b52921ef50cd21",
+        "gft_3e6dec57efb7690c",
+        "gft_062ff2e20c8e996f",
+        "gft_ded57ca1658f9085",
+        "gft_7fc865e1f3ec87e1",
+        "gft_bed876d7a601f88f",
+        "gft_bc6d6fea22f1455a",
+        "gft_f8bf472902327b1a"
       ],
       "artwork": "artwork/mystery-orb.svg",
       "art": {
@@ -3049,7 +3316,7 @@
       }
     },
     {
-      "id": "gft_a0fcb415496dca50",
+      "id": "gft_06247ad61dc25758",
       "sku": "shadow-cache",
       "name": "Shadow Cache",
       "description": "A sealed cache from the Shadow Collection.",
@@ -3063,10 +3330,10 @@
       "availableUntil": null,
       "isMystery": true,
       "mysteryPool": [
-        "gft_c9a84026244c48a8",
-        "gft_13040a47d94212f1",
-        "gft_24daa5fea4921983",
-        "gft_3fe02220fed12cff"
+        "gft_e55b6ad43d74ef76",
+        "gft_7fc865e1f3ec87e1",
+        "gft_68b735b0d8a8ea2d",
+        "gft_b1453ce03f1e49de"
       ],
       "artwork": "artwork/shadow-cache.svg",
       "art": {
@@ -3119,7 +3386,7 @@
       }
     },
     {
-      "id": "gft_ac136e4312d002f5",
+      "id": "gft_e5cc8d39dcb523b3",
       "sku": "crystal-oracle",
       "name": "Crystal Oracle",
       "description": "Gaze within: rare, epic… or legendary?",
@@ -3133,17 +3400,17 @@
       "availableUntil": null,
       "isMystery": true,
       "mysteryPool": [
-        "gft_662a0f1b77236b23",
-        "gft_b9a194abdb320de3",
-        "gft_fa4cc2703b57f3fb",
-        "gft_2b82e6620b32fe87",
-        "gft_cb4d86e40c85fe96",
-        "gft_c3c3d5d62e0de5a6",
-        "gft_e6a4b7d367db6eef",
-        "gft_289f20aa195bb37f",
-        "gft_e428afaacaa39ff2",
-        "gft_1db0950c6a5ae1e1",
-        "gft_356ba5d25f7fd7c6"
+        "gft_4cb7a5016114ee25",
+        "gft_564fdcc4b0f3b9e4",
+        "gft_3fd30dd4b3e9a0cc",
+        "gft_ded57ca1658f9085",
+        "gft_5915b465b63b9537",
+        "gft_a96e47605e91115d",
+        "gft_6100ef56710320ed",
+        "gft_ddd0bbd6685bb6b6",
+        "gft_3594d09f1aeb1c94",
+        "gft_c4b92090ae308af7",
+        "gft_9ae6a5502c66937c"
       ],
       "artwork": "artwork/crystal-oracle.svg",
       "art": {

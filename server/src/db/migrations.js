@@ -1,5 +1,6 @@
 // One-time data migrations for databases created by earlier versions (e.g. the copy on your tablet).
 // Each runs once and is recorded in `meta`, so later edits you make (deleting a gift, etc.) are never undone.
+import { ensureHolograms } from '../modules/catalog/holograms.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -103,6 +104,15 @@ const MIGRATIONS = [
       const admin = ctx.db.get("SELECT id FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1");
       const r = ensureFounders(ctx, { actorId: admin?.id ?? null });
       return `founders: ${r.created} added, ${r.updated} kept, ${r.removed} placeholder(s) removed, ${r.retired} archived`;
+    },
+  },
+  {
+    // Founder's Hologram Series: Wolf, Black Cat, Raven, Phoenix, Reaper and Dragon, preloaded and editable.
+    id: 'catalog:holograms-v1',
+    run(ctx) {
+      const admin = ctx.db.get("SELECT id FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1");
+      const r = ensureHolograms(ctx, { actorId: admin?.id ?? null });
+      return `hologram series: ${r.created} added, ${r.kept} kept`;
     },
   },
   {

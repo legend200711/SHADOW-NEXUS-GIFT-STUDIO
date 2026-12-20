@@ -27,7 +27,7 @@ describe('platform', () => {
     const { gifts } = await U.kai_storm.get('/gifts');
     assert.ok(gifts.length >= 30, `got ${gifts.length}`);
     const { categories } = await U.kai_storm.get('/gifts/categories');
-    assert.deepEqual(categories.map((c) => c.name), ['Founders Collection', 'Hearts and Appreciation', 'Flowers', 'Animals', 'Shadow Collection', 'Lightning Collection', 'Birthday Collection', 'Holiday Collection', 'Royal Collection', 'Legendary Collection', 'Mystery Gifts', 'Studio Creations']);
+    assert.deepEqual(categories.map((c) => c.name), ['Founders Collection', "Founder's Hologram Series", 'Hearts and Appreciation', 'Flowers', 'Animals', 'Shadow Collection', 'Lightning Collection', 'Birthday Collection', 'Holiday Collection', 'Royal Collection', 'Legendary Collection', 'Mystery Gifts', 'Studio Creations']);
     const founders = gifts.filter((g) => g.category.id === 'founders');
     assert.equal(founders.length, 6, 'six Founder\'s Collection gifts');
     assert.deepEqual(founders.map((g) => [g.name, g.price]).sort((a, b) => a[1] - b[1]), [['Black Cat', 10], ['Shadow Lightning', 25], ['Blue Flame', 50], ['Wolf', 100], ['Grim Reaper', 200], ['STAY LEGENDARY', 300]]);
@@ -413,7 +413,7 @@ describe('role-based access control', () => {
   });
   test('admin statistics & activity logs', async () => {
     const s = (await U.nexus_admin.get('/admin/stats/gifts')).stats;
-    assert.ok(s.top.length > 0 && s.byCategory.length === 12);
+    assert.ok(s.top.length > 0 && s.byCategory.length === 13);
     const l = (await U.nexus_admin.get('/admin/logs')).logs;
     assert.ok(l.some((x) => x.action === 'gift.send'));
   });

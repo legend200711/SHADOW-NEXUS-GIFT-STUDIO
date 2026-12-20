@@ -32,14 +32,17 @@ shadow-nexus-gift-studio/
 │   ├── animation-presets.js the 8 Simple-mode presets → tracks + effects
 │   ├── effect-defs.js       the 14 effects and their parameters
 │   ├── founders.js          the original Founders Collection designs
+│   ├── holograms.js         Founder's Hologram Series templates (pristine originals; restore / new-from-template)
+│   ├── recolor.js           Recolor & glow: shift every color in a document, scale glow
 │   ├── gift-art.js          procedural SVG gift artwork (older catalog gifts)
 │   └── animation-schema.js  effect schema, presets, normalizeAnimation()
 ├── client/                  Frontend (vanilla ES modules, no build step)
+│   ├── img/holograms/       pre-rendered hologram poster frames (scripts/hologram-thumbnails.cjs)
 │   ├── index.html, css/     theme, layout (tablet landscape / portrait), components, engine, tablet.css (touch sizing)
 │   ├── engine/              Nexus Gift Animation Engine + 10 effect plugins
 │   ├── studio/              the editor: editor.js (state, history, autosave), canvas-view, tools, panels, timeline,
 │   │                        renderer + effects (Canvas 2D), export (PNG/GIF/WebP/MP4 encoders), dialogs, assets, recovery
-│   └── js/                  router, API client, store, realtime, UI kit, views/ (home, library, artwork, effects, testlab…)
+│   └── js/                  router, API client, store, realtime, UI kit, views/ (home, library, holograms, artwork, effects, testlab…)
 ├── scripts/                 seed / reset, create-demo-user, export-gift-system
 ├── tests/                   node:test API + persistence tests, Playwright E2E tests
 └── data/                    (git-ignored) local database + uploads

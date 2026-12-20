@@ -18,18 +18,23 @@ CREATE TABLE IF NOT EXISTS gifts (
   name           TEXT NOT NULL,
   description    TEXT NOT NULL DEFAULT '',
   price          INTEGER NOT NULL CHECK (price >= 0),
-  rarity         TEXT NOT NULL CHECK (rarity IN ('common','uncommon','rare','epic','legendary','mythic')),
+  rarity         TEXT NOT NULL CHECK (rarity IN ('common','uncommon','rare','epic','legendary','exclusive')),
   category_id    TEXT NOT NULL REFERENCES gift_categories(id),
   artwork_url    TEXT,                 -- uploaded artwork (overrides procedural art)
-  art_json       TEXT NOT NULL DEFAULT '{}', -- procedural SVG art spec
-  animation_json TEXT NOT NULL DEFAULT '{}', -- animation engine config
-  status         TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft','published','disabled')),
+  art_json       TEXT NOT NULL DEFAULT '{}', -- procedural SVG art spec (fallback artwork)
+  animation_json TEXT NOT NULL DEFAULT '{}', -- legacy animation engine config
+  status         TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft','published','archived')),
   availability   TEXT NOT NULL DEFAULT 'always' CHECK (availability IN ('always','limited','seasonal')),
   stock          INTEGER CHECK (stock IS NULL OR stock >= 0),
   available_from TEXT,
   available_until TEXT,
   is_mystery     INTEGER NOT NULL DEFAULT 0,
   mystery_pool_json TEXT,              -- JSON array of gift ids revealed by a mystery gift
+  thumbnail_url  TEXT,                 -- rendered thumbnail of the published creator project
+  creator_doc_json TEXT,               -- published snapshot of the editable project (what plays when sent)
+  published_revision INTEGER,
+  published_at   TEXT,
+  protected      INTEGER NOT NULL DEFAULT 0, -- 1 = Founders Collection: name, SKU, price, category are preserved
   created_by     TEXT REFERENCES users(id) ON DELETE SET NULL,
   created_at     TEXT NOT NULL,
   updated_at     TEXT NOT NULL

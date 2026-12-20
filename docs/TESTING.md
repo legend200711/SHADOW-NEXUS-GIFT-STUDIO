@@ -68,7 +68,7 @@ Every test run starts its own server on a random port, with a fresh **temporary*
 - the device list marks the current device; a bearer token without the device cookie is refused; removing a device cuts its access and frees the slot
 - approvals survive a restart, and `DEVICE_RESET` clears them
 
-**Creator studio API (`tests/studio.test.js`)**: 18 tests
+**Creator studio API (`tests/studio.test.js`)**: 25 tests
 - **Artwork:** several images upload at once. Originals are content-addressed (the same bytes give the same asset), are served byte-for-byte unchanged, and non-images are rejected. Originals stay on disk after the project that used them is deleted.
 - **Projects:**
   - create, save and reopen with every layer intact
@@ -80,19 +80,29 @@ Every test run starts its own server on a random port, with a fresh **temporary*
   - a `.snxproj` package includes the original artwork and imports into another account
   - drafts can be deleted, but a published gift's project cannot
 - **Founders Collection:** the six gifts at their original prices open as editable projects. Name and price changes are refused, the description, artwork and animation can be upgraded and republished, and the identity stays the same.
+- **Founder's Hologram Series:**
+  - all six gifts are published at their prices and rarities, with layered documents, holographic effects, Simple presets and bundled thumbnails
+  - each opens in the editor as layers; price, rarity and name can be changed and republished
+  - edits never change the template, and *restore* brings the original back and keeps the edited design as a version
+  - new-from-template and duplicate make separate Studio Creations drafts, and the series stays six gifts
+  - a member gets a personal copy
+  - recolor & glow is pure and shifts every color
+  - all six send in the lab with the exact 90/10 split
+  - `tests/persistence.test.js` checks that the series is added to an existing database
 - **Testing lab:** members are refused. The breakdown is 90/10, and a send deducts the sender, credits the creator exactly 90%, notifies them and records the transaction with a platform share of 10%. A draft can be test-sent and its document played back.
 - **Settings:** rendering quality, autosave and largest image size are saved per user and validated.
 
 **Browser E2E (`tests/e2e.test.js`)**: Chromium with touch on Android tablet viewports (962×601, 1280×800, 1480×924, 601×962, 800×1280)
-1. Studio pages (Home, Library, Artwork, Effects, Testing Lab, Settings) on every tablet size: persistent sidebar, touch-sized navigation, no horizontal overflow.
+1. Studio pages (Home, Library, Hologram Gifts, Artwork, Effects, Testing Lab, Settings) on every tablet size: persistent sidebar, touch-sized navigation, no horizontal overflow.
 2. The editor workspace fills 8″, 11″ and 14″ landscape screens: the sidebar is hidden, there is no page scroll, all 12 tools are present, and the canvas, panels and timeline are on screen.
 3. New gift → upload two images through the file picker → brush stroke (new paint layer) → rectangle → text → undo/redo → duplicate and delete a layer → Blue Lightning preset → save. Paint pixels are uploaded (no `local_` ids remain), and after a reload the same layers and effects reopen.
 4. Advanced mode: animate rotation and type a value at 1.5 s, which writes a keyframe, and the diamonds are drawn. The effects library lists every effect and adding Smoke works. PNG, GIF (looping), WebP (animated), MP4 and project exports are rendered and downloaded, their file signatures are checked, and the project zip contains `assets/originals/`.
 5. Publish at 200 SC as Exclusive → Testing Lab → send. The 90/10 split is shown, and all six checks pass (transaction, deduction, earnings, delivery, notification, animation frames).
 6. All six Founders gifts are listed. Wolf opens as layers and its name is locked in the Gift panel.
-7. Members can't open the Testing Lab or Administration.
-8. A phone-sized screen gets the *Designed for tablets* notice.
-9. No uncaught page errors in any of the above.
+7. Hologram Gifts: six live previews are drawn. Raven opens in Advanced mode with its layers, effects and keyframes. *Recolor & glow* changes it, *Restore original template* brings it back, and Dragon passes all six Testing Lab checks.
+8. Members can't open the Testing Lab or Administration.
+9. A phone-sized screen gets the *Designed for tablets* notice.
+10. No uncaught page errors in any of the above.
 
 ## Manual checklist
 

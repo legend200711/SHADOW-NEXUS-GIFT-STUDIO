@@ -10,11 +10,12 @@ export async function render(el, _params, query) {
   const root = viewRoot(el);
   root.innerHTML = String(loader());
   const load = async () => {
-    const [{ projects }, founders, rec, art] = await Promise.all([
+    const [{ projects }, founders, rec, art, holos] = await Promise.all([
       api.get('/projects?sort=updated'),
       api.get('/gifts?category=founders&sort=price-asc').then((r) => r.gifts).catch(() => []),
       recovery.all().catch(() => []),
       api.get('/assets').then((r) => r.assets).catch(() => []),
+      api.get('/gifts?category=holograms&sort=price-asc').then((r) => r.gifts).catch(() => []),
     ]);
     const known = new Map(projects.map((p) => [p.id, p]));
     const pending = rec.filter((r) => known.has(r.projectId));
@@ -34,7 +35,9 @@ export async function render(el, _params, query) {
       <section><div class="sec-head"><h2>Continue working</h2><span class="spacer"></span><a class="btn ghost sm" href="#/library">All gifts ${ic('next')}</a></div>
         ${projects.length ? html`<div class="ptile-grid">${projects.slice(0, 8).map((p) => projectTile(p))}</div>` : empty('image', 'No projects yet. Create your first gift above.')}</section>
       <section><div class="sec-head"><h2>${ic('shield')} Original Founders Collection</h2><span class="spacer"></span><small class="muted">Identities preserved · artwork & animation upgradeable</small></div>
-        ${founders.length ? html`<div class="ptile-grid founders-row">${founders.map((g) => giftTile(g))}</div>` : empty('gift', 'The Founders Collection is not available.')}</section>`);
+        ${founders.length ? html`<div class="ptile-grid founders-row">${founders.map((g) => giftTile(g))}</div>` : empty('gift', 'The Founders Collection is not available.')}</section>
+      ${holos.length ? html`<section><div class="sec-head"><h2>${ic('sparkle')} Founder's Hologram Series</h2><span class="spacer"></span><a class="btn ghost sm" href="#/holograms">Open the series ${ic('next')}</a></div>
+        <div class="ptile-grid founders-row holo-row">${holos.map((g) => giftTile(g))}</div></section>` : ''}`);
   };
   await load().catch((e) => { root.innerHTML = String(empty('info', e.message)); });
   onAction(root, {
@@ -48,8 +51,9 @@ export async function render(el, _params, query) {
     import: () => importProject(),
     'open-project': (d) => { location.hash = `#/editor/${d.id}`; },
     'open-gift': async (d) => {
-      if (!store.can('gifts.manage')) { location.hash = '#/library'; return; }
       const { gift } = await api.get(`/gifts/${d.id}`);
+      if (gift.template) { location.hash = '#/holograms'; return; }
+      if (!store.can('gifts.manage')) { location.hash = '#/library'; return; }
       await openGift(gift);
     },
     'project-menu': async (d, btn) => { const { projects } = await api.get('/projects'); const p = projects.find((x) => x.id === d.id); if (p) projectMenu(btn, p, { onChange: () => load().catch(toastError) }); },

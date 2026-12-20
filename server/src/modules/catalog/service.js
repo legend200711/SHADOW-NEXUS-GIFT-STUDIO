@@ -1,3 +1,4 @@
+import { hologramBySku } from '../../../../shared/holograms.js';
 import { newId, now } from '../../core/ids.js';
 import { badRequest, conflict, notFound } from '../../core/errors.js';
 import { str, int, oneOf } from '../../core/validate.js';
@@ -32,7 +33,7 @@ export function makeCatalog(ctx) {
       rarity: normalizeRarity(g.rarity), rarityLabel: RARITY_META[normalizeRarity(g.rarity)].label,
       category: cat, artworkUrl: artUrl(g), hasCustomArtwork: !!(g.artwork_url || g.thumbnail_url), thumbnailUrl: g.thumbnail_url ?? null,
       projectId: projectOf(g.id)?.id ?? null, hasCreatorDoc: !!g.creator_doc_json, publishedRevision: g.published_revision ?? null,
-      publishedAt: g.published_at ?? null, protected: !!g.protected,
+      publishedAt: g.published_at ?? null, protected: !!g.protected, template: hologramBySku(g.sku) ? g.sku : null,
       art: JSON.parse(g.art_json), animation: normalizeAnimation(g.animation_json),
       status: g.status, availability: g.availability, stock: g.stock,
       availableFrom: g.available_from, availableUntil: g.available_until,
@@ -67,7 +68,7 @@ export function makeCatalog(ctx) {
     if (has('availableFrom')) out.available_from = input.availableFrom || null;
     if (has('availableUntil')) out.available_until = input.availableUntil || null;
     if (has('artworkUrl')) out.artwork_url = input.artworkUrl ? str(input.artworkUrl, 'Artwork', { max: 300, pattern: /^\/(uploads|art|assets)\// }) : null;
-    if (has('thumbnailUrl')) out.thumbnail_url = input.thumbnailUrl ? str(input.thumbnailUrl, 'Thumbnail', { max: 300, pattern: /^\/assets\// }) : null;
+    if (has('thumbnailUrl')) out.thumbnail_url = input.thumbnailUrl ? str(input.thumbnailUrl, 'Thumbnail', { max: 300, pattern: /^\/(assets\/|img\/holograms\/)/ }) : null;
     if (has('art')) out.art_json = JSON.stringify(normalizeArt(input.art));
     if (has('animation')) out.animation_json = JSON.stringify(normalizeAnimation(input.animation));
     if (has('isMystery')) out.is_mystery = input.isMystery ? 1 : 0;

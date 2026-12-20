@@ -28,7 +28,7 @@ export const TOOL_LIST = [
   ['picker', 't_picker', 'Color picker', 'I'], ['zoom', 't_zoom', 'Zoom', 'Z'], ['hand', 't_hand', 'Hand (pan)', 'H'],
 ];
 
-export async function openEditor(root, projectId) {
+export async function openEditor(root, projectId, { mode = null } = {}) {
   const { project } = await api.get(`/projects/${projectId}`);
   const prefs = store.user?.settings ?? {};
   const E = {
@@ -508,7 +508,11 @@ export async function openEditor(root, projectId) {
   await assets.loadAll(collectAssetIds(E.doc));
   E.refresh('all');
   E.view.fit();
+  if (mode) history.replaceState(null, '', `#/editor/${E.project.id}`); // a reload should not switch the mode again
+  if ((mode === 'simple' || mode === 'advanced') && mode !== E.doc.animation.mode) await E.timeline.setMode(mode);
   if (E.doc.animation.mode === 'simple' && !S.reducedMotion && E.doc.animation.effects.length) E.play();
+  // Advanced mode opens on the poster frame, so gifts with an entrance animation are visible while editing.
+  else if (E.doc.animation.mode === 'advanced' && E.doc.animation.tracks.length) E.setTime(Math.round(E.doc.animation.duration * E.doc.animation.poster));
 
   // crash recovery prompt
   const rec = await recovery.get(E.project.id);

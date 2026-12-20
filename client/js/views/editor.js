@@ -2,10 +2,10 @@
 import { openEditor } from '../../studio/editor.js';
 import { html, ic } from '../ui.js';
 
-export async function render(main, params) {
+export async function render(main, params, query = {}) {
   main.classList.add('ws-host');
   try {
-    const cleanup = await openEditor(main, params.projectId);
+    const cleanup = await openEditor(main, params.projectId, { mode: query.mode || null });
     return () => { cleanup?.(); main.classList.remove('ws-host'); };
   } catch (e) {
     main.classList.remove('ws-host');

@@ -5,6 +5,7 @@ import { store } from '../js/store.js';
 import { newDoc, defaultLayer, reidLayer, walkLayers, collectAssetIds, normalizeDoc } from '/shared/project-schema.js';
 import { makeEffect, EFFECT_TYPES } from '/shared/effect-defs.js';
 import { RARITIES, RARITY_META } from '/shared/rarity.js';
+import { recolorDoc } from '/shared/recolor.js';
 import { createRenderer, renderToCanvas } from './renderer.js';
 import { assets } from './assets.js';
 import { exportPNG, exportGIF, exportWebP, exportMP4, frameTimes, exportSize, download, safeName } from './export.js';
@@ -496,6 +497,12 @@ export function projectMenu(E, anchor) {
     ['Duplicate project', 'copy', async () => { await E.save({ force: true }).catch(() => {}); const { project } = await api.post(`/projects/${E.project.id}/duplicate`); toastOk('Duplicated', project.name); location.hash = `#/editor/${project.id}`; }],
     ['Download project file (.snxproj)', 'download', () => exportDialog(E)],
     ['Import layers from another project…', 'import', () => importLayers(E)],
+    ['Recolor & glow…', 'palette', () => recolorDialog(E)],
+    ...(E.doc.meta.templateSku ? [
+      null,
+      ['New gift from the original template', 'plus', () => newFromTemplate(E.doc.meta.templateSku)],
+      ['Restore original template…', 'refresh', () => restoreTemplate(E)],
+    ] : []),
     null,
     [E.doc.view.grid.show ? 'Hide grid' : 'Show grid', 'grid', () => E.edit((d) => { d.view.grid.show = !d.view.grid.show; })],
     ['Canvas size & background', 'sliders', () => { E.select([]); E.state.tab = 'adjust'; E.refresh(); }],
@@ -505,6 +512,82 @@ export function projectMenu(E, anchor) {
     ['Test in the Testing Lab', 'test', async () => { await E.save({ force: true }).catch(() => {}); location.hash = `#/testlab?gift=${E.project.gift?.id ?? ''}`; }],
   ]);
 }
+/** Start a separate draft from a pristine preloaded template (the template itself never changes). */
+export async function newFromTemplate(sku) {
+  try {
+    const { project } = await api.post(`/templates/${encodeURIComponent(sku)}/new`, {});
+    toastOk('New gift created', `${project.name} — a draft built from the original template.`);
+    location.hash = `#/editor/${project.id}`;
+  } catch (e) { toastError(e); }
+}
+async function restoreTemplate(E) {
+  if (!(await confirmDialog({ title: 'Restore the original template?', text: 'Your current design is kept in Version history (“Before restoring the original template”), then the gift goes back to its original preloaded artwork, layers and animation. Name, price and rarity stay as they are.', confirmLabel: 'Restore original' }))) return;
+  try {
+    await E.save({ force: true }).catch(() => {});
+    await api.post(`/projects/${E.project.id}/restore-template`);
+    E.dirty = false;
+    location.reload();
+  } catch (e) { toastError(e); }
+}
+
+/** Shift every color of the gift (layers, glows, effects, presets) and scale glow, with a live preview. */
+export function recolorDialog(E) {
+  const st = { hue: 0, saturation: 0, lightness: 0, glow: 1, background: false };
+  const SW = [['Blue', 0], ['Violet', 60], ['Pink', 110], ['Red', 160], ['Gold', 220], ['Green', 280]];
+  const row = (k, label, min, max, step, unit = '') => html`<label class="ctl"><span class="ctl-l">${label}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${st[k]}" data-k="${k}"><output>${st[k]}${unit}</output></label>`;
+  const m = modal({
+    title: 'Recolor & glow', wide: true,
+    body: html`<div class="recolor">
+      <div class="rc-prev checker"><canvas width="360" height="360" data-rc></canvas></div>
+      <div class="rc-ctl">
+        <p class="hint">Shifts every color in this gift — layer fills, borders, glows, effects and animation presets — together, so the hologram stays consistent.</p>
+        <div class="chips">${SW.map(([n, h]) => html`<button class="chip" data-hue="${h}">${n}</button>`)}</div>
+        ${row('hue', 'Hue shift', -180, 180, 1, '°')}
+        ${row('saturation', 'Saturation', -1, 1, 0.05)}
+        ${row('lightness', 'Brightness', -0.6, 0.6, 0.05)}
+        ${row('glow', 'Glow strength', 0, 3, 0.05, '×')}
+        <label class="ctl-chk"><input type="checkbox" data-k="background"><span>Also recolor the canvas background</span></label>
+      </div></div>`,
+    foot: html`<button class="btn ghost" data-reset>Reset</button><span class="spacer"></span><button class="btn" data-close2>Cancel</button><button class="btn primary" data-apply>Apply</button>`,
+    onClose: () => cancelAnimationFrame(raf),
+  });
+  const c = m.body.querySelector('[data-rc]'), ctx = c.getContext('2d');
+  c.height = Math.round(360 * E.doc.height / E.doc.width);
+  let preview = E.doc, raf = 0;
+  const t0 = performance.now();
+  const update = () => {
+    preview = recolorDoc(E.doc, st);
+    m.body.querySelectorAll('[data-k]').forEach((i) => {
+      if (i.type === 'checkbox') { i.checked = st.background; return; }
+      i.value = st[i.dataset.k];
+      i.nextElementSibling.textContent = `${st[i.dataset.k]}${i.dataset.k === 'hue' ? '°' : i.dataset.k === 'glow' ? '×' : ''}`;
+    });
+  };
+  const tick = (now) => {
+    raf = requestAnimationFrame(tick);
+    const a = preview.animation;
+    const t = E.state.reducedMotion ? a.duration * a.poster : (now - t0) % a.duration;
+    E.renderer.render(ctx, preview, t, { quality: E.state.quality });
+  };
+  raf = requestAnimationFrame(tick);
+  m.body.addEventListener('input', (e) => {
+    const k = e.target.dataset.k;
+    if (!k) return;
+    st[k] = e.target.type === 'checkbox' ? e.target.checked : Number(e.target.value);
+    update();
+  });
+  m.body.addEventListener('click', (e) => { const b = e.target.closest('[data-hue]'); if (b) { st.hue = Number(b.dataset.hue); update(); } });
+  m.foot.querySelector('[data-reset]').onclick = () => { Object.assign(st, { hue: 0, saturation: 0, lightness: 0, glow: 1, background: false }); update(); };
+  m.foot.querySelector('[data-close2]').onclick = () => m.close();
+  m.foot.querySelector('[data-apply]').onclick = () => {
+    const opts = { ...st };
+    E.edit((d) => { const r = recolorDoc(d, opts); d.layers = r.layers; d.animation = r.animation; d.background = r.background; });
+    E.refresh('all');
+    m.close();
+    toastOk('Colors updated', 'Undo with Ctrl Z if you change your mind.');
+  };
+}
+
 function shortcutsDialog() {
   const rows = [['Ctrl Z / Ctrl Shift Z', 'Undo / redo'], ['Ctrl S', 'Save'], ['Ctrl C / X / V', 'Copy / cut / paste layers'], ['Ctrl D', 'Duplicate'], ['Ctrl G / Ctrl Shift G', 'Group / ungroup'], ['Delete', 'Delete layer'], ['Arrows (Shift)', 'Nudge 1 px (10 px)'], ['Space', 'Play / pause'], [', and .', 'Previous / next frame'], ['V M T C B E U X G I Z H', 'Tools'], ['Two fingers', 'Pinch to zoom, drag to pan']];
   modal({ title: 'Shortcuts', body: html`<table class="kbd">${rows.map(([k, v]) => html`<tr><td><kbd>${k}</kbd></td><td>${v}</td></tr>`)}</table>` });

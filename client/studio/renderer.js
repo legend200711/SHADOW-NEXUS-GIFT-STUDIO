@@ -87,6 +87,15 @@ function stylePad(l) {
   return Math.ceil(p);
 }
 
+const SOLID_MASK = { type: 'solid', color: '#ffffff', color2: '#ffffff', angle: 0 };
+const alphaOf = (c) => (typeof c === 'string' && c.length === 9 ? parseInt(c.slice(7), 16) / 255 : 1);
+/** Shape/text layers whose fill lets the background show through (translucent colors or no fill). */
+function translucentFill(l) {
+  const f = l.type === 'shape' ? l.shape?.fill : l.type === 'text' ? l.text?.fill : null;
+  if (!f) return false;
+  if (f.type === 'none') return l.type === 'shape' && l.shape.kind !== 'line';
+  return alphaOf(f.color) < 0.98 || (f.type !== 'solid' && alphaOf(f.color2) < 0.98);
+}
 function silhouette(src, color) {
   const c = mkCanvas(src.width, src.height);
   const x = c.getContext('2d');
@@ -190,6 +199,14 @@ export function createRenderer({ onNeedsRedraw = null } = {}) {
       const n = rad > 6 ? 24 : 16;
       for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; x.drawImage(sil, P + Math.cos(a) * rad, P + Math.sin(a) * rad); }
       x.globalAlpha = 1;
+    }
+    // A see-through shape or text (e.g. a hologram) must not show its own glow, border or shadow through
+    // its body: cut the exact solid shape out of those effects before drawing the content on top.
+    if ((s.shadow.enabled || s.glow.enabled || s.stroke.enabled) && translucentFill(l)) {
+      const solid = l.type === 'shape' ? { ...l, shape: { ...l.shape, fill: SOLID_MASK } } : { ...l, text: { ...l.text, fill: SOLID_MASK } };
+      x.globalCompositeOperation = 'destination-out';
+      x.drawImage(baseContent(solid, w, h, r, t), P, P);
+      x.globalCompositeOperation = 'source-over';
     }
     x.filter = filterString(l.filters, r);
     x.drawImage(base, P, P);

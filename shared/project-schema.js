@@ -288,7 +288,9 @@ function normView(v) {
 }
 function normMeta(m) {
   m = isObj(m) ? m : {};
-  return { notes: text(m.notes, '', 2000), source: pick(m.source, ['blank', 'artwork', 'founders', 'legacy', 'import', 'duplicate'], 'blank'), founderSku: text(m.founderSku, null, 60) };
+  return { notes: text(m.notes, '', 2000), source: pick(m.source, ['blank', 'artwork', 'founders', 'hologram', 'legacy', 'import', 'duplicate'], 'blank'), founderSku: text(m.founderSku, null, 60),
+    // the preloaded template this design came from (kept through edits and copies, so it can always be restored)
+    templateSku: text(m.templateSku, null, 60) };
 }
 
 /** Repair/validate any input into a well-formed document. Idempotent. */

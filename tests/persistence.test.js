@@ -55,6 +55,7 @@ test('a database from an earlier version is upgraded once: ledger rebuilt, Found
     CREATE INDEX idx_coin_tx_user ON coin_transactions(user_id, created_at);
     DROP TABLE creator_earnings;
     DELETE FROM gifts WHERE category_id = 'founders'; DELETE FROM gift_categories WHERE id = 'founders';
+    DELETE FROM gifts WHERE category_id = 'holograms'; DELETE FROM gift_categories WHERE id = 'holograms';
     DELETE FROM meta WHERE key LIKE 'migration:%';
     COMMIT;`);
   assert.ok(!db.prepare("SELECT sql FROM sqlite_master WHERE name = 'coin_transactions'").get().sql.includes('earnings_conversion'));
@@ -67,6 +68,9 @@ test('a database from an earlier version is upgraded once: ledger rebuilt, Found
   assert.equal((await k2.get('/wallet/transactions')).transactions.length > 0, true);
   const founders = (await k2.get('/gifts')).gifts.filter((g) => g.category?.id === 'founders' || g.categoryId === 'founders');
   assert.equal(founders.length, 6);
+  const holos = (await k2.get('/gifts?category=holograms')).gifts;
+  assert.equal(holos.length, 6, "the Founder's Hologram Series is added to existing databases");
+  assert.ok(holos.every((g) => g.hasCreatorDoc && g.status === 'published'));
   const e = (await l2.get('/earnings')).earnings;
   assert.ok(e.lifetime >= Math.floor(gift.price / 2), 'past gifts were credited');
   const c = await l2.post('/earnings/convert', { amount: 10, idempotencyKey: key() });

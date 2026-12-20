@@ -21,6 +21,7 @@ export function projectRoutes(ctx) {
   r.put('/:id', ah((req, res) => res.json(P.save(req.user, req.params.id, req.body ?? {}))));
   r.patch('/:id', ah((req, res) => res.json({ project: P.rename(req.user, req.params.id, req.body?.name) })));
   r.delete('/:id', ah((req, res) => res.json(P.remove(req.user, req.params.id))));
+  r.post('/:id/restore-template', ah((req, res) => res.json(P.restoreTemplate(req.user, req.params.id))));
   r.post('/:id/duplicate', ah((req, res) => res.status(201).json({ project: P.duplicate(req.user, req.params.id) })));
   r.get('/:id/versions', ah((req, res) => res.json({ versions: P.versions(req.user, req.params.id) })));
   r.get('/:id/versions/:vid', ah((req, res) => res.json({ version: P.version(req.user, req.params.id, req.params.vid) })));
@@ -31,6 +32,15 @@ export function projectRoutes(ctx) {
     const { buffer, filename } = P.package(req.user, req.params.id);
     res.set({ 'Content-Type': 'application/zip' }).attachment(filename).send(buffer);
   }));
+  return r;
+}
+
+// Preloaded templates (Founder's Hologram Series).
+export function templateRoutes(ctx) {
+  const r = express.Router();
+  r.use(requireAuth);
+  r.get('/', (_req, res) => res.json({ templates: ctx.projects.templates() }));
+  r.post('/:sku/new', ah((req, res) => res.status(201).json({ project: ctx.projects.fromTemplate(req.user, req.params.sku, req.body ?? {}) })));
   return r;
 }
 

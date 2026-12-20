@@ -4,6 +4,7 @@ import { store } from './store.js';
 export const ROUTES = [
   { path: '/home', short: 'Home', view: 'home', title: 'Studio Home', icon: 'home', nav: 'create' },
   { path: '/library', short: 'Gifts', view: 'library', title: 'Gift Library', icon: 'gift', nav: 'create' },
+  { path: '/holograms', short: 'Holograms', view: 'holograms', title: 'Hologram Gifts', icon: 'sparkle', nav: 'create' },
   { path: '/artwork', short: 'Artwork', view: 'artwork', title: 'Artwork', icon: 'image', nav: 'create' },
   { path: '/effects', short: 'Effects', view: 'effects', title: 'Effects Library', icon: 'bolt', nav: 'create' },
   { path: '/editor/:projectId', view: 'editor', title: 'Editor', workspace: true },

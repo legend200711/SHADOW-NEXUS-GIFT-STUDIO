@@ -99,3 +99,46 @@
   .hero-create { grid-template-columns: 1fr; } .fxlib { grid-template-columns: 1fr; } .fxlib-detail { position: static; max-height: none; }
   .size-grid { grid-template-columns: 1fr 1fr; }
 }
+
+/* ── Founder's Hologram Series ─────────────────────────────────────── */
+.holo-badge { background: rgba(46, 230, 255, .12); color: var(--blue); border: 1px solid rgba(46, 230, 255, .35); white-space: nowrap; align-self: center; }
+.holo-badge svg { width: 14px; height: 14px; }
+.holo-page { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 18px; align-items: start; }
+.holo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.holo-card { position: relative; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; border: 1px solid rgba(46, 230, 255, .18);
+  background: radial-gradient(120% 80% at 50% 0%, rgba(46, 150, 255, .16), transparent 60%), linear-gradient(170deg, rgba(12, 22, 44, .9), rgba(5, 9, 20, .95));
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--r, var(--blue)) 70%, transparent); transition: border-color .15s, box-shadow .15s; }
+.holo-card.sel { border-color: rgba(46, 230, 255, .7); box-shadow: inset 0 2px 0 var(--r, var(--blue)), 0 0 0 1px rgba(46, 230, 255, .4), 0 0 28px rgba(46, 180, 255, .25); }
+.holo-art { border: 0; padding: 0; background: transparent; cursor: pointer; aspect-ratio: 1; display: block; }
+.holo-art canvas { width: 100%; height: 100%; display: block; }
+.holo-meta { padding: 4px 14px 2px; display: grid; gap: 6px; }
+.holo-meta strong { font-size: 15px; }
+.holo-meta .row { gap: 8px; align-items: center; }
+.holo-price { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--text); font-size: 13.5px; }
+.holo-acts { display: flex; gap: 6px; padding: 10px 12px 12px; justify-content: space-between; }
+.holo-acts .icon-btn { flex: 1; border: 1px solid rgba(46, 230, 255, .2); background: rgba(46, 230, 255, .06); color: var(--blue); }
+.holo-acts .icon-btn:hover { background: rgba(46, 230, 255, .16); }
+.holo-side { position: sticky; top: calc(var(--topbar) + 16px); max-height: calc(100dvh - var(--topbar) - 32px); overflow-y: auto; display: grid; gap: 14px; }
+.holo-prev { border-radius: 16px; overflow: hidden; background: radial-gradient(80% 70% at 50% 45%, rgba(30, 110, 255, .18), transparent 70%), #04070f; box-shadow: inset 0 0 0 1px rgba(46, 230, 255, .2); }
+.holo-prev canvas { width: 100%; height: auto; display: block; }
+.holo-ph { display: grid; gap: 6px; } .holo-ph h2 { margin: 0; font-size: 20px; } .holo-ph .row { gap: 10px; align-items: center; }
+.holo-transport { display: flex; align-items: center; gap: 10px; } .holo-transport input { flex: 1; } .holo-transport output { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.holo-stats { display: flex; flex-wrap: wrap; gap: 12px; color: var(--text-2); font-size: 13px; } .holo-stats span { display: inline-flex; gap: 5px; align-items: center; } .holo-stats svg { width: 15px; height: 15px; color: var(--blue); }
+.holo-side .field { display: grid; gap: 6px; } .holo-side .field > span { font-size: 12.5px; color: var(--muted); }
+.holo-side .seg { display: flex; } .holo-side .seg button { flex: 1; }
+.btn.block { width: 100%; justify-content: center; }
+.holo-row .ptile { border-color: rgba(46, 230, 255, .22); }
+/* Recolor & glow dialog */
+.recolor { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 18px; align-items: start; }
+.rc-prev { border-radius: 14px; overflow: hidden; } .rc-prev canvas { width: 100%; height: auto; display: block; }
+.rc-ctl { display: grid; gap: 12px; } .rc-ctl .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rc-ctl .chip { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255, 255, 255, .04); color: var(--text-2); font: 600 12.5px var(--font); cursor: pointer; }
+.rc-ctl .chip:hover { border-color: rgba(46, 230, 255, .5); color: #fff; }
+@media (max-width: 1150px) { .holo-page { grid-template-columns: minmax(0, 1fr) 360px; } }
+@media (orientation: portrait), (max-width: 1100px) {
+  .holo-page { grid-template-columns: 1fr; } .holo-side { position: static; max-height: none; order: -1; }
+  .recolor { grid-template-columns: 1fr; } .rc-prev { max-width: 360px; margin: 0 auto; }
+}
+/* Portrait rail: the New gift button shows only its icon so it fits the narrow sidebar. */
+@media (orientation: portrait) { .new-gift { padding: 0; justify-content: center; margin: 2px 4px 8px; } .new-gift span { display: none; } .new-gift svg { margin: 0; } }
+.nowrap { white-space: nowrap; }

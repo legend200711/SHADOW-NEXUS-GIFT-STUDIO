@@ -37,7 +37,7 @@ import { uploadRoutes } from './modules/uploads/routes.js';
 import { makeAssets } from './modules/assets/service.js';
 import { assetRoutes, assetFileRoute } from './modules/assets/routes.js';
 import { makeProjects } from './modules/projects/service.js';
-import { projectRoutes, presetRoutes } from './modules/projects/routes.js';
+import { projectRoutes, presetRoutes, templateRoutes } from './modules/projects/routes.js';
 import { makeTestlab } from './modules/testlab/service.js';
 import { testlabRoutes } from './modules/testlab/routes.js';
 
@@ -98,6 +98,7 @@ export function createApp(ctx) {
   api.use('/assets', assetRoutes(ctx));
   api.use('/projects', projectRoutes(ctx));
   api.use('/presets', presetRoutes(ctx));
+  api.use('/templates', templateRoutes(ctx));
   api.use('/testlab', testlabRoutes(ctx));
   // Open a catalog gift in the editor (creates its project on first open).
   api.post('/gifts/:id/project', (req, res, next) => {

@@ -37,6 +37,10 @@ const gifts = ctx.catalog.list({ includeAll: true })
       const src = path.join(config.uploadDir, g.artworkUrl.slice('/uploads/'.length).split('?')[0]);
       if (fs.existsSync(src)) { artwork = `artwork/custom/${path.basename(src)}`; write(artwork, fs.readFileSync(src)); }
       else write(artwork, renderGiftSVG(g.art, { rarity: g.rarity, size: 512 }));
+    } else if (g.artworkUrl.startsWith('/img/') && fs.existsSync(path.join(ROOT, 'client', g.artworkUrl.split('?')[0]))) {
+      // bundled poster frames (Founder's Hologram Series)
+      artwork = `artwork/${path.basename(g.artworkUrl.split('?')[0])}`;
+      write(artwork, fs.readFileSync(path.join(ROOT, 'client', g.artworkUrl.split('?')[0])));
     } else {
       write(artwork, renderGiftSVG(g.art, { rarity: g.rarity, size: 512 }));
     }

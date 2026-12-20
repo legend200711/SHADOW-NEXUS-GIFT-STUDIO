@@ -114,7 +114,7 @@ export function giftTile(g) {
   return html`<div class="ptile" style="--r:${RARITY_META[r].color}">
     <button class="ptile-art checker" data-action="open-gift" data-id="${g.id}" aria-label="Open ${g.name} in the editor"><img src="${g.thumbnailUrl || g.artworkUrl}" alt="" loading="lazy"></button>
     <div class="ptile-meta"><strong>${g.name}</strong><div class="ptile-row">${statusBadge(g.status)}${rarityBadge(r)}${g.protected ? html`<span class="badge solid founders">Founders</span>` : ''}</div>
-      <small class="muted">${coin(14)} ${fmt(g.price)} · ${g.category?.name ?? ''}${!g.hasCreatorDoc && !g.projectId ? ' · will be converted to layers' : ''}</small></div>
+      <small class="muted"><span class="nowrap">${coin(14)} ${fmt(g.price)}</span> · ${g.category?.name ?? ''}${!g.hasCreatorDoc && !g.projectId ? ' · will be converted to layers' : ''}</small></div>
   </div>`;
 }
 

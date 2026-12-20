@@ -3,6 +3,8 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { boot, login, key, png } from './helpers.js';
+import { recolorDoc, shiftColor } from '../shared/recolor.js';
+import { templateDoc } from '../shared/holograms.js';
 
 const form = (files, fields = {}) => {
   const f = new FormData();
@@ -228,6 +230,144 @@ describe('gift testing laboratory', () => {
     const doc = await designer.get(`/testlab/gift-doc/${d.gift.id}?source=draft`);
     assert.equal(doc.source, 'draft');
     assert.equal(doc.doc.layers[0].assetId, a.id);
+  });
+});
+
+describe("Founder's Hologram Series", () => {
+  const SERIES = { 'holo-wolf': ['Hologram Wolf', 100, 'legendary'], 'holo-black-cat': ['Hologram Black Cat', 10, 'rare'], 'holo-raven': ['Hologram Raven', 50, 'epic'], 'holo-phoenix': ['Hologram Phoenix', 200, 'legendary'], 'holo-reaper': ['Hologram Reaper', 200, 'epic'], 'holo-dragon': ['Hologram Dragon', 500, 'exclusive'] };
+  const layerSig = (doc) => doc.layers.map((l) => `${l.type}:${l.name}:${l.shape?.fill?.color ?? ''}`).join('|');
+
+  test('six preloaded hologram gifts are published with editable animation documents', async () => {
+    const { gifts } = await member.get('/gifts?category=holograms');
+    assert.equal(gifts.length, 6);
+    for (const [sku, [name, price, rarity]] of Object.entries(SERIES)) {
+      const g = gifts.find((x) => x.sku === sku);
+      assert.ok(g, `${sku} exists`);
+      assert.deepEqual([g.name, g.price, g.rarity, g.status, g.protected, g.template], [name, price, rarity, 'published', false, sku]);
+      assert.ok(g.hasCreatorDoc, `${name} plays its layered animation`);
+      assert.match(g.thumbnailUrl, /^\/img\/holograms\/holo-[a-z-]+\.webp$/);
+      assert.equal((await fetch(S.base + g.thumbnailUrl)).status, 200);
+    }
+    const { templates } = await designer.get('/templates');
+    assert.deepEqual(templates.map((t) => t.sku), Object.keys(SERIES));
+    for (const t of templates) {
+      assert.ok(t.doc.layers.some((l) => l.name.startsWith('Hologram')), 'hologram figure layer');
+      assert.ok(t.doc.animation.effects.some((f) => f.type === 'holographic'), 'holographic effect');
+      assert.ok(t.doc.animation.simple.presets.length >= 2, 'Simple animation presets');
+      assert.equal(t.doc.meta.templateSku, t.sku);
+    }
+  });
+
+  test('each opens in the editor as layers; rarity and price can be changed and republished', async () => {
+    const { gifts } = await admin.get('/gifts?category=holograms');
+    for (const g of gifts) {
+      const o = await admin.post(`/gifts/${g.id}/project`, {});
+      assert.equal(o.status, 200, JSON.stringify(o.error));
+      assert.ok(o.project.doc.layers.length >= 6, `${g.name} has editable layers`);
+      assert.equal(o.project.doc.meta.templateSku, g.sku);
+    }
+    const raven = gifts.find((g) => g.sku === 'holo-raven');
+    const p = (await admin.post(`/gifts/${raven.id}/project`, {})).project;
+    const u = await admin.patch(`/projects/${p.id}/gift`, { price: 75, rarity: 'legendary', name: 'Storm Raven' });
+    assert.equal(u.status, 200, JSON.stringify(u.error));
+    const cur = (await admin.get(`/projects/${p.id}`)).project;
+    const pub = await admin.post(`/projects/${p.id}/publish`, { baseRevision: cur.revision, gift: { price: 75, rarity: 'legendary', name: 'Storm Raven' } });
+    assert.equal(pub.status, 200, JSON.stringify(pub.error));
+    const { gift } = await admin.get(`/gifts/${raven.id}`);
+    assert.deepEqual([gift.name, gift.price, gift.rarity], ['Storm Raven', 75, 'legendary']);
+  });
+
+  test('editing changes the gift, never the template; restore brings the original back', async () => {
+    const wolf = (await admin.get('/gifts?category=holograms')).gifts.find((g) => g.sku === 'holo-wolf');
+    const p = (await admin.post(`/gifts/${wolf.id}/project`, {})).project;
+    const pristine = (await admin.get('/templates')).templates.find((t) => t.sku === 'holo-wolf').template;
+    const doc = structuredClone(p.doc);
+    doc.layers = doc.layers.filter((l) => !l.name.startsWith('Projector'));
+    doc.layers.find((l) => l.name === 'Hologram Wolf').shape.fill.color = '#ff3df2aa';
+    const s = await admin.put(`/projects/${p.id}`, { doc, baseRevision: p.revision });
+    assert.equal(s.status, 200, JSON.stringify(s.error));
+    const t2 = (await admin.get('/templates')).templates.find((t) => t.sku === 'holo-wolf');
+    assert.equal(layerSig(t2.template), layerSig(pristine), 'template untouched');
+    assert.notEqual(layerSig((await admin.get(`/projects/${p.id}`)).project.doc), layerSig(pristine), 'the gift project has the edit');
+    const r = await admin.post(`/projects/${p.id}/restore-template`);
+    assert.equal(r.status, 200, JSON.stringify(r.error));
+    assert.equal(layerSig(r.project.doc), layerSig(pristine));
+    const { versions } = await admin.get(`/projects/${p.id}/versions`);
+    assert.ok(versions.some((v) => v.label === 'Before restoring the original template'), 'the edited design is kept as a version');
+    // a project without a template can't be "restored"
+    const a = (await designer.raw('POST', '/assets', form([['x.png', png(8, 8)]]))).assets[0];
+    const plain = (await designer.post('/projects', { name: 'Plain', doc: imageDoc(a.id) })).project;
+    assert.equal((await designer.post(`/projects/${plain.id}/restore-template`)).status, 400);
+  });
+
+  test('new-from-template and duplicate make separate drafts; the series stays six gifts', async () => {
+    const n = await designer.post('/templates/holo-dragon/new', {});
+    assert.equal(n.status, 201, JSON.stringify(n.error));
+    assert.equal(n.project.name, 'Hologram Dragon (custom)');
+    assert.equal(n.project.status, 'draft');
+    assert.equal(n.project.gift.category.id, 'creations');
+    assert.equal(n.project.doc.meta.templateSku, 'holo-dragon');
+    assert.equal((await designer.post('/templates/holo-unicorn/new', {})).status, 404);
+    const cat = (await admin.get('/gifts?category=holograms')).gifts.find((g) => g.sku === 'holo-black-cat');
+    const p = (await admin.post(`/gifts/${cat.id}/project`, {})).project;
+    const d = await admin.post(`/projects/${p.id}/duplicate`);
+    assert.equal(d.status, 201, JSON.stringify(d.error));
+    assert.equal(d.project.gift.category.id, 'creations');
+    assert.equal(d.project.doc.meta.templateSku, 'holo-black-cat');
+    assert.equal((await admin.get('/gifts?category=holograms')).gifts.length, 6);
+  });
+
+  test('a member opening a hologram gets a personal copy; the catalog gift is unchanged', async () => {
+    const phoenix = (await member.get('/gifts?category=holograms')).gifts.find((g) => g.sku === 'holo-phoenix');
+    const o = await member.post(`/gifts/${phoenix.id}/project`, {});
+    assert.equal(o.status, 200, JSON.stringify(o.error));
+    assert.equal(o.project.name, 'Hologram Phoenix (my version)');
+    assert.equal(o.project.status, 'draft');
+    assert.notEqual(o.project.gift.id, phoenix.id);
+    assert.equal(o.project.doc.meta.templateSku, 'holo-phoenix');
+    const again = await member.post(`/gifts/${phoenix.id}/project`, {});
+    assert.equal(again.project.id, o.project.id, 'the same copy is reopened');
+    const doc = { ...o.project.doc, layers: o.project.doc.layers.slice(1) };
+    assert.equal((await member.put(`/projects/${o.project.id}`, { doc, baseRevision: o.project.revision })).status, 200);
+    assert.equal((await member.post(`/projects/${o.project.id}/restore-template`)).status, 200, 'members can restore their own copy');
+    const t = (await member.get('/templates')).templates.find((x) => x.sku === 'holo-phoenix');
+    assert.equal(t.gift.price, 200);
+    assert.equal(layerSig(t.doc), layerSig(t.template));
+  });
+
+  test('recolor & glow shifts every color, keeps alpha and neutrals, scales glow, and leaves the template alone', () => {
+    assert.equal(shiftColor('#ff0000', { hue: 120 }), '#00ff00');
+    assert.equal(shiftColor('#2ee6ff6e', { hue: 0 }), '#2ee6ff6e');
+    assert.equal(shiftColor('#ffffff66', { hue: 90 }), '#ffffff66', 'white stays white');
+    assert.equal(shiftColor('not-a-color', { hue: 90 }), 'not-a-color');
+    const src = templateDoc('holo-wolf');
+    const before = JSON.stringify(src);
+    const out = recolorDoc(src, { hue: 120, glow: 2 });
+    assert.equal(JSON.stringify(src), before, 'pure: the input is not changed');
+    const fig = (d) => d.layers.find((l) => l.name === 'Hologram Wolf');
+    assert.notEqual(fig(out).shape.fill.color, fig(src).shape.fill.color);
+    assert.equal(fig(out).shape.fill.color.length, 9, 'alpha kept');
+    assert.notEqual(fig(out).style.glow.color, fig(src).style.glow.color);
+    assert.equal(fig(out).style.glow.size, Math.min(200, fig(src).style.glow.size * 2));
+    const fxColors = (d) => JSON.stringify(d.animation.effects.map((f) => f.params.color));
+    assert.notEqual(fxColors(out), fxColors(src), 'effect colors follow');
+    assert.deepEqual(out.background, src.background);
+    const noIds = (j) => j.replace(/"ly_[a-z0-9]+"/g, '"ly"');
+    assert.equal(noIds(JSON.stringify(templateDoc('holo-wolf'))), noIds(before), 'templates are rebuilt fresh and identical');
+  });
+
+  test('all six play in the testing lab with the 90/10 simulation', async () => {
+    await designer.post('/testlab/reset');
+    for (const g of (await designer.get('/gifts?category=holograms')).gifts) {
+      const before = await designer.get('/testlab/state');
+      const r = await designer.post('/testlab/send', { giftId: g.id, idempotencyKey: key() });
+      assert.equal(r.status, 200, `${g.name}: ${JSON.stringify(r.error)}`);
+      assert.deepEqual([r.breakdown.creator, r.breakdown.platform], [Math.floor(g.price * 0.9), g.price - Math.floor(g.price * 0.9)]);
+      assert.equal(r.state.sender.wallet.balance, before.sender.wallet.balance - g.price);
+      const d = await designer.get(`/testlab/gift-doc/${g.id}?source=published`);
+      assert.equal(d.status, 200);
+      assert.ok(d.doc.layers.length >= 6 && d.doc.animation.effects.length >= 3, `${g.name} plays its hologram animation`);
+    }
   });
 });
 

@@ -98,7 +98,16 @@ Multipart field `file`. Purposes are `avatar`, `cover` and `post` (PNG/JPEG/WebP
 | `PATCH /:id/gift` | Gift details or `{ status: 'archived' \| 'draft' \| 'published' }`. Founders gifts refuse changes to name, price and category |
 | `GET /:id/package` | `.snxproj` zip: `manifest.json`, `project.json`, `assets/originals/*`, `assets/derived/*`, `thumbnail.*` |
 | `POST /import` | multipart `file` (`.snxproj`) → `201 { project }` (artwork is re-added to the importer's library) |
-| `POST /api/gifts/:id/project` | Open a catalog gift in the editor: returns its project (Founders and studio gifts). For older procedural gifts, send `{ doc }` once the client has converted the artwork. Without it you get `400` with `details.needsConversion` |
+| `POST /:id/restore-template` | Projects with `doc.meta.templateSku` only: saves the current design as a version, then writes the pristine template as a new revision → `{ revision, project }` (`400` for other projects) |
+| `POST /api/gifts/:id/project` | Open a catalog gift in the editor: returns its project (Founders, hologram and studio gifts). A member opening a published hologram gift gets their own draft copy. For older procedural gifts, send `{ doc }` once the client has converted the artwork. Without it you get `400` with `details.needsConversion` |
+
+### Templates – `/api/templates` (signed in)
+| | |
+|---|---|
+| `GET /` | The Founder's Hologram Series: `{ templates: [{ sku, name, description, price, rarity, gift, projectId, doc, template }] }`. `doc` is what the catalog gift plays now and `template` is the pristine original |
+| `POST /:sku/new` | `{ name? }` → `201 { project }`: a new draft built from the pristine template (in Studio Creations). `404` for an unknown sku |
+
+Catalog gift views also include `template` (the hologram sku, or `null`).
 
 ### Effect presets – `/api/presets`
 `GET /` · `POST /` `{ name, type, params, timing }` · `PUT /:id` · `DELETE /:id`: your saved effect settings.

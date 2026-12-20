@@ -51,7 +51,7 @@ async function drag(page, x0, y0, x1, y1) {
 test('studio pages on tablets: persistent sidebar, no horizontal overflow (8–14", both orientations)', async () => {
   for (const name of Object.keys(TABLETS)) {
     const page = await signIn('aria_designs', tablet(name));
-    for (const r of ['home', 'library', 'artwork', 'effects', 'testlab', 'settings']) {
+    for (const r of ['home', 'library', 'holograms', 'artwork', 'effects', 'testlab', 'settings']) {
       await page.goto(S.base + '/#/' + r);
       await page.waitForTimeout(400);
       const m = await page.evaluate(() => {
@@ -247,6 +247,56 @@ test('Founders Collection opens in the editor with its identity protected', asyn
   assert.ok(d.layers.length >= 2, 'the founder artwork opens as editable layers');
   await page.click('.ptabs button:has-text("Gift")');
   assert.equal(await page.$eval('.giftform [data-g=name], .giftform input[name=name]', (i) => i.disabled), true, 'name is protected');
+  await page.context().close();
+});
+
+test("Founder's Hologram Series: six live previews, opens in the editor (Advanced), recolor, restore, lab send", async () => {
+  const page = await signIn('nexus_admin');
+  await page.goto(S.base + '/#/holograms');
+  await page.waitForSelector('.holo-card canvas');
+  const names = await page.$$eval('.holo-card strong', (s) => s.map((x) => x.textContent));
+  assert.deepEqual(names, ['Hologram Wolf', 'Hologram Black Cat', 'Hologram Raven', 'Hologram Phoenix', 'Hologram Reaper', 'Hologram Dragon']);
+  await page.waitForTimeout(600);
+  // every preview actually draws something
+  const drawn = await page.$$eval('.holo-card canvas', (cs) => cs.map((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 20) n++; return n; }));
+  for (const n of drawn) assert.ok(n > 500, 'hologram preview rendered');
+  await page.click('.holo-card[data-sku="holo-raven"] .holo-art');
+  assert.match(await page.textContent('.holo-side h2'), /Hologram Raven/);
+  await page.click('.holo-side [data-mode="advanced"]');
+  await editorReady(page);
+  let d = await doc(page);
+  assert.equal(d.mode, 'advanced');
+  assert.ok(d.layers.includes('shape:Hologram Raven') && d.layers.length >= 7, 'opens with its editable layers');
+  assert.ok(d.effects >= 3 && d.tracks >= 1, 'effects and keyframes are editable');
+  assert.ok(!page.url().includes('mode='), 'the mode request is consumed');
+  // recolor & glow
+  const before = await page.evaluate(() => window.__studioEditor.doc.layers.find((l) => l.name === 'Hologram Raven').style.glow.color);
+  await page.click('[data-editor] [data-action="menu"]');
+  await page.click('.pop-menu button:has-text("Recolor")');
+  await page.click('.recolor [data-hue="110"]');
+  await page.click('.modal [data-apply]');
+  const after = await page.evaluate(() => window.__studioEditor.doc.layers.find((l) => l.name === 'Hologram Raven').style.glow.color);
+  assert.notEqual(after, before, 'recolored');
+  await page.evaluate(() => window.__studioEditor.save({ force: true }));
+  // restore the original template
+  await page.click('[data-editor] [data-action="menu"]');
+  await page.click('.pop-menu button:has-text("Restore original template")');
+  await page.click('.modal [data-yes]');
+  await page.waitForTimeout(500);
+  await editorReady(page);
+  const restored = await page.evaluate(() => window.__studioEditor.doc.layers.find((l) => l.name === 'Hologram Raven').style.glow.color);
+  assert.equal(restored, before, 'original template restored');
+  // test it in the lab straight away
+  await page.goto(S.base + '/#/holograms');
+  await page.waitForSelector('.holo-card');
+  await page.click('.holo-card[data-sku="holo-dragon"] .holo-art');
+  await page.click('.holo-side [data-action="test"]');
+  await page.waitForSelector('[data-action=send]');
+  assert.match(await page.$eval('[data-f=giftId]', (s) => s.selectedOptions[0].textContent), /Hologram Dragon · 500/);
+  await page.click('[data-action=send]');
+  await page.waitForFunction(() => document.querySelectorAll('.lab-checks li.wait').length === 0 && document.querySelectorAll('.lab-checks li').length >= 6, null, { timeout: 20000 });
+  const checks = await page.$$eval('.lab-checks li', (ls) => ls.map((l) => [l.className, l.textContent.trim()]));
+  for (const [cls, txt] of checks) assert.equal(cls, 'ok', txt);
   await page.context().close();
 });
 

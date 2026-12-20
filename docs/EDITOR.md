@@ -90,6 +90,16 @@ The animation is deterministic: any frame can be rendered exactly from the proje
 
 Options: size (64 px up to 2× the canvas, max 4096), transparent background, frame rate, duration and quality. **Render preview** shows the exact file and its size. **Save to library** keeps it under Artwork → Exports.
 
+## Preloaded templates (Founder's Hologram Series)
+- **Hologram Gifts** (sidebar) shows the six hologram gifts with live previews. Tap a card to preview it, then use play/pause and the time slider. *Edit this gift* opens it in the editor. The **Simple** and **Advanced** buttons open it in that animation mode. The layers button on a card opens it in Advanced mode.
+- Each hologram is ordinary layers (projector glow and disc, rings, light beam, the translucent figure, its light core and eyes) plus effects (Holographic, Floating particles and the Simple presets), so every property can be edited.
+- **Replace artwork:** add an image layer (Upload or drag a picture in), or select an image layer and use *Replace image* in Properties. Hide or delete the vector figure if you like.
+- **⋯ → Recolor & glow…** (works for any gift): hue shift with quick swatches, saturation, brightness and glow strength, with a live preview. It changes every color together: layer fills, borders, glows, effect colors and Simple preset colors. Ctrl Z undoes it.
+- **Rarity and price** are in the Gift panel. Hologram gifts aren't identity-protected the way the Founders Collection is.
+- **Templates are never changed.** The originals live in `shared/holograms.js`. In the ⋯ menu, *Restore original template…* keeps your current design in Version history first, then restores the original artwork and animation (name, price and rarity stay). *New gift from the original template* makes a separate draft. *Duplicate project* also keeps the link to the template, and copies go to Studio Creations.
+- Members (who can't manage the catalog) who open a hologram gift get a personal draft copy ("… (my version)"), and the catalog gift stays unchanged.
+- The poster images in `client/img/holograms/` are pre-rendered. After changing `shared/holograms.js`, run `node scripts/hologram-thumbnails.cjs` with the studio running. Publishing an edited hologram replaces its catalog thumbnail with a fresh render.
+
 ## Saving, versions, recovery
 - **Autosave** runs 4 s after you stop editing (you can turn it off in Settings), and also when the app goes to the background. Saves use revisions: if another tab changed the project, nothing is overwritten. You get a "changed elsewhere" notice instead.
 - **Versions:** ⋯ → Version history. A version is kept automatically every few minutes, at every publish, and whenever you choose *Save current as version…*. Any version can be previewed and restored.

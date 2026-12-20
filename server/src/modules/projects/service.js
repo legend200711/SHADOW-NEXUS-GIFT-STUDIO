@@ -8,6 +8,7 @@ import { normalizeDoc, collectAssetIds, remapAssets, newDoc, ASSET_RE } from '..
 import { EFFECT_TYPES } from '../../../../shared/effect-defs.js';
 import { RARITIES } from '../../../../shared/rarity.js';
 import { founderBySku } from '../../../../shared/founders.js';
+import { HOLOGRAMS, hologramBySku, templateDoc } from '../../../../shared/holograms.js';
 import { zipRead, zipWrite } from './zip.js';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -152,7 +153,7 @@ export function makeProjects(ctx) {
       doc.meta.source = 'duplicate';
       return api.create(user, {
         name: `${p.name} copy`, doc, versionLabel: `Duplicated from ${p.name}`,
-        gift: g ? { name: `${g.name} copy`.slice(0, 60), description: g.description, price: g.price, rarity: g.rarity, categoryId: g.protected ? 'creations' : g.category_id } : undefined,
+        gift: g ? { name: `${g.name} copy`.slice(0, 60), description: g.description, price: g.price, rarity: g.rarity, categoryId: g.protected || g.category_id === 'holograms' ? 'creations' : g.category_id } : undefined,
       });
     },
 
@@ -229,18 +230,68 @@ export function makeProjects(ctx) {
       return view(row(p.id));
     },
 
+    /** The preloaded templates (Founder's Hologram Series) with their live gifts and pristine documents. */
+    templates() {
+      return HOLOGRAMS.map((h) => {
+        const g = db.get('SELECT * FROM gifts WHERE sku = ?', h.sku);
+        return {
+          sku: h.sku, name: h.name, description: h.description, price: h.price, rarity: h.rarity,
+          gift: g ? ctx.catalog.view(g, { admin: true }) : null,
+          projectId: g ? db.get('SELECT id FROM projects WHERE gift_id = ?', g.id)?.id ?? null : null,
+          doc: g?.creator_doc_json ? JSON.parse(g.creator_doc_json) : h.build(),
+          template: h.build(),
+        };
+      });
+    },
+
+    /** A brand-new draft gift from a pristine template; the template and the live gift are untouched. */
+    fromTemplate(user, sku, { name } = {}) {
+      const h = hologramBySku(sku);
+      if (!h) throw notFound('Template');
+      const nm = str(name || `${h.name} (custom)`, 'Gift name', { min: 2, max: 60 });
+      const out = api.create(user, { name: nm, doc: h.build(), gift: { name: nm, description: h.description, price: h.price, rarity: h.rarity, categoryId: 'creations' }, versionLabel: `From template: ${h.name}` });
+      return api.get(user, out.id);
+    },
+
+    /** Put the original template back as a new revision. The current design is kept in the version history. */
+    restoreTemplate(user, id) {
+      return db.tx(() => {
+        const p = access(user, id);
+        const cur = JSON.parse(p.doc_json);
+        const sku = cur.meta?.templateSku;
+        if (!sku || !hologramBySku(sku)) throw badRequest('This project was not made from a preloaded template.');
+        addVersion(p, p.doc_json, 'manual', user.id, 'Before restoring the original template');
+        const json = checkDoc(norm(templateDoc(sku)));
+        db.run('UPDATE projects SET doc_json = ?, revision = revision + 1, updated_at = ? WHERE id = ?', json, now(), p.id);
+        const np = row(p.id);
+        addVersion(np, json, 'restore', user.id, 'Original template');
+        return { revision: np.revision, project: view(np, { withDoc: true }) };
+      });
+    },
+
     /** The project for a catalog gift, created on first open (founders and published gifts start from their snapshot). */
     forGift(user, giftId, { doc: clientDoc } = {}) {
-      if (!can(user, 'gifts.manage')) throw forbidden('Editing catalog gifts needs the designer or admin role.');
       const g = ctx.catalog.row(giftId);
       if (!g) throw notFound('Gift');
+      if (!can(user, 'gifts.manage')) {
+        // Members can't change catalog gifts, but every published gift still opens in the editor as their own copy.
+        if (!g.creator_doc_json || g.status !== 'published') throw forbidden('Editing catalog gifts needs the designer or admin role.');
+        const name = `${g.name} (my version)`.slice(0, 60);
+        const mine = db.get("SELECT p.id FROM projects p JOIN gifts gg ON gg.id = p.gift_id WHERE p.owner_id = ? AND p.name = ? AND gg.status = 'draft' ORDER BY p.created_at DESC LIMIT 1", user.id, name);
+        if (mine) return api.get(user, mine.id);
+        const doc = norm(JSON.parse(g.creator_doc_json));
+        if (hologramBySku(g.sku)) doc.meta.templateSku = g.sku;
+        const out = api.create(user, { name, doc, gift: { name, description: g.description, price: g.price, rarity: g.rarity, categoryId: 'creations' }, versionLabel: `Copy of ${g.name}` });
+        return api.get(user, out.id);
+      }
       const existing = db.get('SELECT id FROM projects WHERE gift_id = ?', g.id);
       if (existing) return api.get(user, existing.id);
       let doc = g.creator_doc_json ? JSON.parse(g.creator_doc_json) : null;
       if (!doc && g.protected) doc = founderBySku(g.sku)?.build() ?? null;
+      if (!doc && hologramBySku(g.sku)) doc = templateDoc(g.sku);
       if (!doc && clientDoc) { doc = clientDoc; doc.meta = { ...(doc.meta ?? {}), source: 'legacy' }; }
       if (!doc) throw badRequest('This gift has no editable source yet.', { needsConversion: true });
-      const out = api.create(user, { name: g.name, doc, giftId: g.id, versionLabel: g.protected ? 'Founders original' : 'Imported from catalog' });
+      const out = api.create(user, { name: g.name, doc, giftId: g.id, versionLabel: g.protected ? 'Founders original' : hologramBySku(g.sku) ? 'Original template' : 'Imported from catalog' });
       if (g.creator_doc_json && g.status === 'published') db.run('UPDATE gifts SET published_revision = 1 WHERE id = ?', g.id);
       return api.get(user, out.id);
     },
