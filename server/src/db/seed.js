@@ -6,7 +6,8 @@ import { markMigrationsDone } from './migrations.js';
 import { ensureFounders } from '../modules/catalog/founders.js';
 import { ensureHolograms } from '../modules/catalog/holograms.js';
 import { ensureUniverse } from '../modules/catalog/universe.js';
-import { CATEGORIES, GIFTS, USERS, POSTS, COMMENTS, FOLLOWS, MESSAGES, GIFT_SENDS, PROMO_CODES, DEMO_PASSWORD } from './seed-data.js';
+import { retireGifts } from '../modules/catalog/retire.js';
+import { CATEGORIES, RETIRED_GIFT_SKUS, GIFTS, USERS, POSTS, COMMENTS, FOLLOWS, MESSAGES, GIFT_SENDS, PROMO_CODES, DEMO_PASSWORD } from './seed-data.js';
 
 // Catalog row from seed-data → catalog.create() input (shared with migrations).
 export function giftInput([sku, name, description, price, rarity, category, art, effects, extra = {}]) {
@@ -79,6 +80,8 @@ export function seed(ctx) {
       contextType, contextId: contextType === 'post' ? postIds[Number(idx)] : null, createdAt: ago(h),
     });
   });
+
+  retireGifts(ctx, RETIRED_GIFT_SKUS, { actorId: ids.nexus_admin }); // after the seeded sends, so their history stays
 
   // Showcase a few gifts on profiles
   for (const username of ['aria_designs', 'sable_night', 'luna_shade', 'orion_blaze', 'kai_storm']) {

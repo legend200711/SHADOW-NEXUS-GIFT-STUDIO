@@ -185,7 +185,7 @@ describe('gift sending & wallet', () => {
   test('insufficient funds → 402, nothing changes, balance never negative', async () => {
     const r0 = await client(S.base).post('/auth/register', { username: 'poor_tester', password: 'secret12' });
     const poor = client(S.base, r0.token);
-    const dragon = await gift('azure-storm-dragon');
+    const dragon = (await U.nexus_admin.post('/lab/gifts', { name: 'Pricey Test Dragon', price: 9000, rarity: 'exclusive', categoryId: 'legendary', status: 'published' })).gift;
     const inv0 = (await U.kai_storm.get('/inventory/me')).items.length;
     const r = await poor.post('/gifts/send', { giftId: dragon.id, recipientId: U.kai_storm.user.id, idempotencyKey: key() });
     assert.equal(r.status, 402);
@@ -227,7 +227,8 @@ describe('gift sending & wallet', () => {
     assert.match(third.error.message, /Sold out/);
   });
   test('mystery gift reveals a gift from its pool', async () => {
-    const box = (await U.nexus_admin.get('/lab/gifts/shadow-cache')).gift;
+    const pool = await Promise.all(['storm-orb', 'shadow-raven', 'spirit-lotus'].map((s) => gift(s)));
+    const box = (await U.nexus_admin.post('/lab/gifts', { name: 'Test Mystery Box', price: 250, rarity: 'rare', categoryId: 'mystery', status: 'published', isMystery: true, mysteryPool: pool.map((g) => g.id) })).gift;
     const r = await U.kai_storm.post('/gifts/send', { giftId: box.id, recipientId: U.rook_hollow.user.id, idempotencyKey: key() });
     assert.equal(r.status, 201);
     assert.ok(r.transaction.revealedGift, 'revealed');
@@ -277,7 +278,7 @@ describe('inventory & achievements', () => {
 
 describe('gift laboratory', () => {
   test('preview spends no coins and writes nothing', async () => {
-    const g = await gift('phoenix-reborn');
+    const g = await gift('celestial-lion');
     const b0 = await balance(U.aria_designs);
     const tx0 = (await U.nexus_admin.get('/admin/transactions')).transactions.length;
     const r = await U.aria_designs.post('/lab/preview', { giftId: g.id, animation: { effects: [{ type: 'lightning', bolts: 3 }] } });

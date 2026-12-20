@@ -6,6 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ensureFounders } from '../modules/catalog/founders.js';
 import { ensureUniverse } from '../modules/catalog/universe.js';
+import { retireGifts } from '../modules/catalog/retire.js';
+import { RETIRED_GIFT_SKUS } from './seed-data.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -132,6 +134,14 @@ const MIGRATIONS = [
       const admin = ctx.db.get("SELECT id FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1");
       const r = ensureUniverse(ctx, { actorId: admin?.id ?? null });
       return `gift universe: ${r.created} gifts added, ${r.kept} kept, ${r.renamed} categories updated, ${r.collections} collections added`;
+    },
+  },
+  {
+    // Six original flat-art demo gifts leave the catalog (archived; owners keep them, admins can restore them).
+    id: 'catalog:retire-flat-v1',
+    run(ctx) {
+      const admin = ctx.db.get("SELECT id FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1");
+      return `retired gifts: ${retireGifts(ctx, RETIRED_GIFT_SKUS, { actorId: admin?.id ?? null }).archived} archived`;
     },
   },
   {

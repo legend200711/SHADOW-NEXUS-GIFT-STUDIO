@@ -9,7 +9,7 @@ export async function renderLogin(el, { onSignedIn }) {
   const cfg = store.config ?? {};
   let accounts = [];
   if (cfg.demoLogin !== false) { try { accounts = (await api.get('/auth/demo-accounts')).accounts; } catch { /* server may be starting */ } }
-  const giftArt = ['azure-storm-dragon', 'shadow-wolf-alpha', 'phoenix-reborn', 'storm-orb', 'spirit-lotus', 'royal-crown'];
+  const giftArt = ['celestial-lion', 'shadow-wolf-alpha', 'heart-of-the-realm', 'storm-orb', 'spirit-lotus', 'royal-crown'];
 
   const render = () => {
     el.innerHTML = String(html`<div class="auth">

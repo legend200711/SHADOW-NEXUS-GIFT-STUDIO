@@ -31,6 +31,10 @@ const fx = {
 };
 
 // Founder's gifts invented by an earlier version of this studio (replaced by the original six in shared/founders.js).
+// Original demo gifts taken out of the catalog (archived, not deleted: owners keep them, and they can be
+// restored from the catalog's Archived filter). The 3D gift universe replaces them.
+export const RETIRED_GIFT_SKUS = ['phoenix-reborn', 'starborn-unicorn', 'azure-storm-dragon', 'mystery-orb', 'shadow-cache', 'crystal-oracle'];
+
 export const LEGACY_FOUNDER_SKUS = ['founders-sigil', 'first-light', 'nexus-keystone', 'shadow-founders-crown', 'genesis-storm', 'the-first-flame'];
 
 // [sku, name, description, price, rarity, category, art, effects, extra]

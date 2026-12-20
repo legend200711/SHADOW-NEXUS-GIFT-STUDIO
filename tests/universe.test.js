@@ -12,6 +12,7 @@ import { GIFT_UNIVERSE, UNIVERSE_CATEGORIES, UNIVERSE_COLLECTIONS, universeDoc, 
 import { CREATURES } from '../shared/hologram-presets.js';
 import { FOUNDERS } from '../shared/founders.js';
 import { inSeason } from '../server/src/modules/catalog/service.js';
+import { RETIRED_GIFT_SKUS } from '../server/src/db/seed-data.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -90,6 +91,11 @@ describe('gift universe in the studio', () => {
     const founders = gifts.filter((g) => g.category.id === 'founders');
     assert.equal(founders.length, 6);
     for (const f of FOUNDERS) assert.equal(founders.find((g) => g.sku === f.sku).price, f.price, `${f.name} keeps its original price`);
+    const shop = (await member.get('/gifts')).gifts.map((g) => g.sku);
+    for (const sku of RETIRED_GIFT_SKUS) {
+      assert.ok(!shop.includes(sku), `${sku} is out of the shop`);
+      assert.equal((await admin.get(`/lab/gifts/${sku}`)).gift.status, 'archived', `${sku} is archived, not deleted`);
+    }
     const { collections } = await member.get('/gifts/collections');
     assert.equal(collections.length, UNIVERSE_COLLECTIONS.length);
     const halloween = (await member.get('/gifts?collection=halloween')).gifts;
@@ -174,7 +180,8 @@ test('an existing database gains the universe once: categories renamed, Music ad
   db.exec(`DELETE FROM gift_collections; DELETE FROM collections; DELETE FROM gifts WHERE sku LIKE 'nx-%';
     UPDATE gifts SET category_id = 'royal' WHERE category_id = 'music'; DELETE FROM gift_categories WHERE id = 'music';
     UPDATE gift_categories SET name = 'Royal Collection' WHERE id = 'royal'; UPDATE gift_categories SET name = 'My Shadow Picks' WHERE id = 'shadow';
-    DELETE FROM meta WHERE key = 'migration:catalog:universe-v1';`);
+    DELETE FROM meta WHERE key = 'migration:catalog:universe-v1';
+    UPDATE gifts SET status = 'published' WHERE sku IN ('phoenix-reborn', 'mystery-orb'); DELETE FROM meta WHERE key = 'migration:catalog:retire-flat-v1';`);
   const kept = db.prepare("SELECT price FROM gifts WHERE sku = 'black-cat'").get().price;
   db.close();
   s = await boot({ dir });
@@ -187,5 +194,7 @@ test('an existing database gains the universe once: categories renamed, Music ad
   assert.equal(nx.length, GIFT_UNIVERSE.length);
   assert.equal((await a.get('/gifts/black-cat')).gift.price, kept);
   assert.equal((await a.get('/gifts/collections')).collections.length, UNIVERSE_COLLECTIONS.length);
+  assert.equal((await a.get('/lab/gifts/phoenix-reborn')).gift.status, 'archived', 'the retired flat-art gifts are archived on upgrade');
+  assert.equal((await a.get('/lab/gifts/mystery-orb')).gift.status, 'archived');
   await s.close();
 });
