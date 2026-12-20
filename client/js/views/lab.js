@@ -27,12 +27,17 @@ export async function render(el, { giftId } = {}) {
 
   root.innerHTML = String(html`<div class="page-head"><div class="titles"><h1>${ic('flask')} Gift Laboratory</h1><p>Design, animate and test gifts. Previews and test deliveries never spend coins.</p></div>
       ${canEdit ? html`<button class="btn primary" data-action="new">${ic('plus')} New gift</button>` : ''}</div>
-    <div class="lab"><aside class="card lab-list" data-list></aside><section data-editor>${loader()}</section></div>`);
+    <div class="lab" data-lab><div class="lab-scrim" data-action="picker-close"></div><aside class="card lab-list" data-list aria-label="Choose a gift"></aside><section data-editor>${loader()}</section></div>`);
+  const picker = (open) => {
+    root.querySelector('[data-lab]').classList.toggle('picker-open', open);
+    if (open) setTimeout(() => root.querySelector('[data-lq]')?.focus({ preventScroll: true }), 280);
+  };
 
   // ── Gift list ──────────────────────────────────────────────────────
   const drawList = () => {
     const items = gifts.filter((g) => (!listFilter.status || g.status === listFilter.status) && (!listFilter.q || g.name.toLowerCase().includes(listFilter.q.toLowerCase())));
     root.querySelector('[data-list]').innerHTML = String(html`
+      <div class="picker-head">${ic('flask')}<h3>Choose a gift</h3><button class="icon-btn" data-action="picker-close" aria-label="Close gift list">${ic('x')}</button></div>
       <input class="input" data-lq placeholder="Search ${gifts.length} gifts…" value="${listFilter.q}" aria-label="Search gifts">
       <div class="chips" style="margin-top:10px">${['', 'published', 'draft', 'disabled'].map((s) => html`<button class="chip ${listFilter.status === s ? 'active' : ''}" data-action="lstatus" data-s="${s}">${s || 'All'}</button>`)}</div>
       <div class="items">${items.map((g) => html`<button class="lab-item ${draft?.id === g.id ? 'active' : ''}" data-action="select" data-id="${g.id}"><img src="${g.artworkUrl}" alt=""><span class="names"><strong>${g.name}</strong><small class="text-muted">${coin(12)} ${fmt(g.price)} · ${g.category.name}</small></span><span class="badge status-${g.status}">${g.status}</span></button>`)}</div>`);
@@ -44,13 +49,13 @@ export async function render(el, { giftId } = {}) {
   // ── Editor ─────────────────────────────────────────────────────────
   const artUrl = () => draft.artworkUrl && draft.hasCustomArtwork ? draft.artworkUrl : `/art/preview.svg?spec=${encodeURIComponent(JSON.stringify(draft.art))}&rarity=${draft.rarity}`;
   const delivery = (extra = {}) => ({ preview: true, gift: { id: draft.id, name: draft.name, rarity: draft.rarity, artworkUrl: artUrl(), animation: draft.animation }, sender: store.user, message: 'Gift Lab preview — no coins spent', ...extra });
-  const markDirty = () => { dirty = true; const s = root.querySelector('[data-dirty]'); if (s) s.hidden = false; const img = root.querySelector('[data-idle-art]'); if (img) img.src = artUrl(); };
+  const markDirty = () => { dirty = true; const s = root.querySelector('[data-dirty]'); if (s) s.hidden = false; root.querySelectorAll('[data-idle-art], [data-idle-art-bar]').forEach((img) => { img.src = artUrl(); }); };
 
   const field = (label, control, cls = '') => html`<label class="field ${cls}"><span>${label}</span>${control}</label>`;
 
   const detailsTab = () => html`<div class="form-grid">
     ${field('Name', html`<input class="input" data-f="name" value="${draft.name}" maxlength="60">`)}
-    ${field('Price (Nexus Coins)', html`<input class="input" type="number" min="0" max="1000000" data-f="price" value="${draft.price}">`)}
+    ${field('Price (Shadow Coins)', html`<input class="input" type="number" min="0" max="1000000" data-f="price" value="${draft.price}">`)}
     ${field('Description', html`<textarea class="textarea" data-f="description" maxlength="400">${draft.description}</textarea>`, 'full')}
     ${field('Rarity', html`<select class="select" data-f="rarity">${RARITIES.map((r) => html`<option value="${r}" ${draft.rarity === r ? 'selected' : ''}>${r}</option>`)}</select>`)}
     ${field('Category', html`<select class="select" data-f="categoryId">${categories.map((c) => html`<option value="${c.id}" ${draft.category.id === c.id ? 'selected' : ''}>${c.name}</option>`)}</select>`)}
@@ -131,17 +136,18 @@ export async function render(el, { giftId } = {}) {
           <button type="button" class="btn" data-action="test-notification">${ic('bell')} Send test notification</button></div></div>
     </div></div>`;
 
+  const DEVICES = [['t-land8', '8″ landscape · 962×601'], ['t-land11', '11″ landscape · 1280×800'], ['t-port11', '11″ portrait · 800×1280']];
   const devicesTab = () => html`<div class="stack">
-    <div class="row wrap"><p class="text-2" style="margin:0;flex:1">Compare how the animation scales on a phone versus a desktop viewport, side by side.</p><button type="button" class="btn primary" data-action="play-devices">${ic('play')} Play on both</button></div>
-    <div class="devices">
-      <div class="device phone"><div class="frame"><div class="screen" data-device="phone"><div class="fake-ui"><i style="width:60%"></i><i></i><i style="width:80%"></i></div></div></div><small class="text-muted">${ic('phone')} Mobile · 390×844</small></div>
-      <div class="device desktop"><div class="frame"><div class="screen" data-device="desktop"><div class="fake-ui"><i style="width:30%"></i><i></i><i style="width:70%"></i></div></div></div><small class="text-muted">${ic('monitor')} Desktop · 1280×800</small></div>
-    </div></div>`;
+    <div class="row wrap"><p class="text-2" style="margin:0;flex:1">Compare how the animation scales across tablet sizes and orientations, side by side.</p><button type="button" class="btn primary" data-action="play-devices">${ic('play')} Play on all</button></div>
+    <div class="devices">${DEVICES.map(([k, label]) => html`<div class="device ${k}"><div class="frame"><div class="screen" data-device="${k}"><div class="fake-ui"><i style="width:40%"></i><i></i><i style="width:70%"></i></div></div></div><small class="text-muted">${ic('monitor')} ${label}</small></div>`)}</div></div>`;
 
   const drawEditor = () => {
     const ed = root.querySelector('[data-editor]');
-    if (!draft) { ed.innerHTML = String(html`<div class="card">${empty('flask', 'Select a gift to edit, or create a new one.')}</div>`); return; }
-    ed.innerHTML = String(html`<div class="lab-editor">
+    const bar = html`<div class="card lab-bar">${draft ? html`<img src="${artUrl()}" alt="" data-idle-art-bar>` : ic('flask')}
+      <div class="who"><strong>${draft ? (draft.id ? draft.name : 'New gift') : 'No gift selected'}</strong><span class="text-muted">${draft ? html`${draft.category?.name ?? ''} · ${coin(14)} ${fmt(draft.price)} · ${gifts.length} gifts in the lab` : 'Pick a gift to start'}</span></div>
+      <button class="btn primary" data-action="picker-open" data-testid="lab-choose">${ic('box')} Choose gift</button></div>`;
+    if (!draft) { ed.innerHTML = String(html`${bar}<div class="card">${empty('flask', 'Select a gift to edit, or create a new one.')}</div>`); return; }
+    ed.innerHTML = String(html`${bar}<div class="lab-editor">
       <div class="card">
         <div class="row wrap" style="margin-bottom:14px"><h2 style="margin:0">${draft.id ? draft.name : 'New gift'}</h2><span class="badge status-${draft.status}">${draft.status}</span><span class="badge test" data-dirty ${dirty ? '' : 'hidden'}>unsaved</span><span class="spacer"></span>
           ${canEdit ? html`${draft.id && draft.status !== 'published' ? html`<button class="btn sm green" data-action="publish">${ic('check')} Publish</button>` : ''}${draft.id && draft.status === 'published' ? html`<button class="btn sm danger" data-action="disable">Disable</button>` : ''}
@@ -164,6 +170,7 @@ export async function render(el, { giftId } = {}) {
     const { gift } = await api.get(`/lab/gifts/${id}`);
     draft = clone(gift); dirty = false;
     history.replaceState(null, '', `#/lab/${id}`);
+    picker(false);
     drawList(); drawEditor();
     return true;
   };
@@ -233,7 +240,7 @@ export async function render(el, { giftId } = {}) {
   onAction(root, {
     new: async () => {
       if (dirty && !(await confirmDialog({ title: 'Discard changes?', text: 'You have unsaved changes.', confirmLabel: 'Discard', danger: true }))) return;
-      draft = blank(categories[0]?.id); dirty = true; tab = 'details'; drawList(); drawEditor();
+      draft = blank(categories[0]?.id); dirty = true; tab = 'details'; picker(false); drawList(); drawEditor();
     },
     select: ({ id }) => select(id),
     lstatus: ({ s }) => { listFilter.status = s; drawList(); },
@@ -246,13 +253,15 @@ export async function render(el, { giftId } = {}) {
     move: ({ i, d }, _el, e) => { e.stopPropagation(); const a = draft.animation.effects, x = Number(i), y = x + Number(d); [a[x], a[y]] = [a[y], a[x]]; markDirty(); drawEditor(); },
     collapse: ({ i }) => { const n = Number(i); collapsed.has(n) ? collapsed.delete(n) : collapsed.add(n); root.querySelectorAll('.effect-item')[n]?.classList.toggle('collapsed'); },
     solo: ({ i }, _el, e) => { e.stopPropagation(); const eff = draft.animation.effects[Number(i)]; previewEngine.play(delivery(), { animation: { ...draft.animation, effects: [{ ...eff, enabled: true, delay: 0 }] } }); },
+    'picker-open': () => picker(true),
+    'picker-close': () => picker(false),
     'play-stage': () => playStage(),
     'play-full': () => playDelivery(delivery()),
     'play-reduced': () => playDelivery(delivery(), { reducedMotion: true }),
     stop: () => { previewEngine?.stop(); deviceEngines.forEach((d) => d.stop()); },
     'play-devices': () => {
       deviceEngines.forEach((d) => d.stop());
-      deviceEngines = ['phone', 'desktop'].map((k) => new NexusGiftEngine({ container: root.querySelector(`[data-device="${k}"]`), reducedMotion: false }));
+      deviceEngines = DEVICES.map(([k]) => new NexusGiftEngine({ container: root.querySelector(`[data-device="${k}"]`), reducedMotion: false }));
       deviceEngines.forEach((d) => d.play(delivery()));
     },
     save: async (_d, btn) => { setBusy(btn, true); try { await save(); toastOk('Gift saved'); } catch (err) { setBusy(btn, false); throw err; } },

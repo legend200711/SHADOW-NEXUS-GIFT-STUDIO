@@ -14,7 +14,7 @@ export const ACHIEVEMENTS = [
   { id: 'curator', name: 'Showcase Curator', description: 'Display 3 gifts on your profile.', icon: 'shield', target: 3, metric: 'displayed' },
   { id: 'generous-1', name: 'Kind Gesture', description: 'Send your first gift.', icon: 'giftbox', target: 1, metric: 'sent' },
   { id: 'generous-10', name: 'Generous Soul', description: 'Send 10 gifts.', icon: 'twinHearts', target: 10, metric: 'sent' },
-  { id: 'big-spender', name: 'Nexus Patron', description: 'Spend 10,000 Nexus Coins on gifts.', icon: 'scepter', target: 10000, metric: 'spent' },
+  { id: 'big-spender', name: 'Nexus Patron', description: 'Spend 10,000 Shadow Coins on gifts.', icon: 'scepter', target: 10000, metric: 'spent' },
 ];
 
 export function metricValue(db, userId, metric) {

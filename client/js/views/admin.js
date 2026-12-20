@@ -39,7 +39,10 @@ export async function render(el, { tab: initial } = {}) {
         ${tile('Members', o.users, '#2ee6ff', `${o.activeUsers24h} active today · ${o.liveConnections} live`)}${tile('Gifts sent', o.giftsSent, '#39ff88', `${o.giftsSent24h} in the last 24h`)}
         ${tile('Coins in circulation', o.coinsInCirculation, '#ffb02e', `${fmt(o.coinsSpentOnGifts)} spent on gifts`)}${tile('Open reports', o.openReports, '#ff4d6d', 'moderation queue')}
         ${tile('Catalog', o.gifts, '#b45cff', `${o.publishedGifts} published`)}${tile('Posts', o.posts, '#4cc9ff', `${o.comments} comments`)}
-        ${tile('Messages', o.messages, '#ff7ad9')}${tile('Lab test deliveries', o.testDeliveries, '#9fb3c8', 'never charged')}</div>
+        ${tile('Messages', o.messages, '#ff7ad9')}${tile('Lab test deliveries', o.testDeliveries, '#9fb3c8', 'never charged')}
+        ${tile('Creator earnings', o.creatorEarnings.earned, '#39ff88', `${o.creatorEarnings.sharePercent}% share · ${fmt(o.creatorEarnings.outstanding)} not yet converted`)}${tile('Earnings converted', o.creatorEarnings.converted, '#2ee6ff', 'moved into wallets')}</div>
+        ${o.creatorEarnings.topCreators.length ? html`<div class="card" style="margin-top:18px"><div class="card-head">${ic('chart')}<h3>Top earning creators (simulated)</h3></div>
+          <div class="stack" style="--gap:10px">${o.creatorEarnings.topCreators.map((t) => html`<div class="row"><a href="#/u/${t.user.username}">@${t.user.username}</a><span class="text-muted">${t.gifts} gifts</span><span class="spacer"></span><span class="amount-pos">+${fmt(t.amount)} SC</span></div>`)}</div></div>` : ''}
         <div class="notice" style="margin-top:18px">${ic('lock')}<div>This studio runs on an <strong>independent local database</strong> with simulated coins and test accounts. It is not connected to Shadow Nexus Social production services.</div></div>`;
     },
 
@@ -107,7 +110,7 @@ export async function render(el, { tab: initial } = {}) {
       return html`<div class="grid grid-2">
         <div class="card"><div class="card-head">${ic('coins')}<h3>Grant or deduct coins</h3></div>
           <form class="stack" data-adjust>
-            <label class="field"><span>Member</span><select class="select" name="userId">${users.map((u) => html`<option value="${u.id}">${u.displayName} (@${u.username}) — ${fmt(u.balance)} NXC</option>`)}</select></label>
+            <label class="field"><span>Member</span><select class="select" name="userId">${users.map((u) => html`<option value="${u.id}">${u.displayName} (@${u.username}) — ${fmt(u.balance)} SC</option>`)}</select></label>
             <label class="field"><span>Amount (negative to deduct)</span><input class="input" type="number" name="amount" value="500" required></label>
             <label class="field"><span>Reason</span><input class="input" name="reason" placeholder="e.g. Testing legendary gifts" minlength="3" required></label>
             <button class="btn primary">Apply adjustment</button>
@@ -179,7 +182,7 @@ export async function render(el, { tab: initial } = {}) {
     e.preventDefault();
     const f = formData(e.target);
     try {
-      if (e.target.matches('[data-adjust]')) { const res = await api.post('/admin/coins/adjust', { ...f, idempotencyKey: idempotencyKey() }); toastOk('Coins adjusted', `New balance: ${fmt(res.wallet.balance)} NXC`); if (res.wallet && f.userId === store.user.id) store.setWallet(res.wallet); load(); }
+      if (e.target.matches('[data-adjust]')) { const res = await api.post('/admin/coins/adjust', { ...f, idempotencyKey: idempotencyKey() }); toastOk('Coins adjusted', `New balance: ${fmt(res.wallet.balance)} SC`); if (res.wallet && f.userId === store.user.id) store.setWallet(res.wallet); load(); }
       if (e.target.matches('[data-promo]')) { await api.post('/admin/promo-codes', f); toastOk('Promo code created'); load(); }
     } catch (err) { toastError(err); }
   });

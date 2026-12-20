@@ -1,0 +1,151 @@
+/* ── Tablet-native sizing ─────────────────────────────────────────────────
+   Loaded last. Touch targets are at least 48 px, text at least 16 px in inputs (no zoom-on-focus),
+   hover effects only where a real pointer exists, and press feedback everywhere else. */
+
+/* Touch targets */
+.btn { min-height: 48px; height: auto; padding: 0 20px; font-size: 15.5px; border-radius: 14px; }
+.btn svg { width: 20px; height: 20px; }
+.btn.sm { min-height: 42px; padding: 0 14px; font-size: 14.5px; border-radius: 12px; }
+.btn.lg { min-height: 56px; padding: 0 26px; font-size: 17px; border-radius: 16px; }
+.btn:active:not(:disabled) { transform: scale(.98); }
+.input, .select { min-height: 48px; height: 48px; font-size: 16px; border-radius: 14px; }
+.textarea { font-size: 16px; }
+.input[type="range"] { height: 40px; min-height: 40px; }
+.input[type="range"]::-webkit-slider-thumb { width: 26px; height: 26px; }
+.field > span, .label { font-size: 14px; }
+.field small { font-size: 13px; }
+.switch { width: 54px; height: 32px; }
+.switch .track::after { width: 26px; height: 26px; top: 2px; left: 2px; }
+.switch .track { border-radius: 16px; }
+.switch input:checked + .track::after { left: 24px; }
+.tab { min-height: 48px; padding: 0 18px; font-size: 15px; }
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.chip { min-height: 44px; padding: 0 16px; font-size: 14.5px; }
+.badge { font-size: 12px; padding: 3px 9px; }
+.icon-btn { flex: none; }
+table.table { font-size: 15px; }
+.table th { font-size: 12.5px; padding: 12px 14px; }
+.table td { padding: 14px; }
+.card { padding: 22px; }
+.card.tight { padding: 16px; }
+.stat .k { font-size: 13px; }
+.stat .sub { font-size: 13.5px; }
+.notice { font-size: 15px; }
+.toast .t-body { font-size: 15px; }
+.post-actions .btn { min-height: 44px; font-size: 14.5px; }
+.comment .bubble, .comment .bubble strong { font-size: 15px; }
+.convo { min-height: 72px; }
+.convo .preview, .notif time, .post-head time, .user-line small { font-size: 13.5px; }
+.msg time { font-size: 12px; }
+.notif { min-height: 76px; padding: 16px 18px; }
+.lab-item { min-height: 64px; padding: 10px; }
+.lab-item img { width: 48px; height: 48px; }
+.lab-item strong { font-size: 15px; }
+.param-row label { font-size: 14px; }
+.recipient { min-height: 60px; }
+.demo-account { min-height: 60px; }
+.demo-account strong { font-size: 14.5px; }
+.icon-picker { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+.chips.scroller { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+.chips.scroller::-webkit-scrollbar { display: none; }
+.chips.scroller .chip { flex: none; scroll-snap-align: start; }
+
+/* No hover-only motion on touch screens: show press feedback instead. */
+@media (hover: none) {
+  .gift-card:hover { transform: none; box-shadow: none; border-color: color-mix(in srgb, var(--r) 30%, transparent); }
+  .gift-card:hover .art img { transform: none; }
+  .gift-card:active { transform: scale(.98); border-color: var(--r); }
+  .table tr:hover td { background: none; }
+}
+
+/* Spacious marketplace with large artwork */
+.gift-grid { --min: 200px; gap: 18px; }
+.gift-card { padding: 16px; border-radius: 20px; }
+.gift-card .name { font-size: 16px; }
+.gift-card .meta { flex-wrap: wrap; row-gap: 6px; }
+.gift-card .price { font-size: 16px; }
+.gift-card .price .coin { width: 20px; height: 20px; }
+.gift-card.compact { padding: 12px; }
+.gift-card.compact .name { font-size: 14px; }
+.gift-grid.small { --min: 140px; gap: 12px; }
+@media (orientation: landscape) and (min-width: 1360px) { .gift-grid { --min: 220px; } }
+@media (orientation: portrait) { .gift-grid { --min: 180px; gap: 14px; } }
+@media (orientation: portrait) and (max-width: 700px) { .gift-grid { --min: 150px; } }
+
+/* Founder's Collection showcase */
+.founders { position: relative; overflow: hidden; padding: 22px; margin-bottom: 22px; border-radius: 22px; border: 1px solid rgba(95, 243, 255, .35);
+  background: radial-gradient(700px 260px at 0% 0%, rgba(95, 243, 255, .16), transparent 70%), radial-gradient(500px 240px at 100% 100%, rgba(255, 61, 242, .12), transparent 70%), var(--panel); }
+.founders-head { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+.founders-head h2 { margin: 0; font-family: var(--display); letter-spacing: .06em; font-size: 20px; }
+.founders-head p { margin: 2px 0 0; color: var(--text-2); }
+.founders-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; scrollbar-width: thin; }
+.founders-row .gift-card { scroll-snap-align: start; }
+@media (orientation: portrait) { .founders-row { grid-auto-columns: minmax(180px, 1fr); } }
+
+/* Creator earnings */
+.earn-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; }
+.earn-hero { background: radial-gradient(420px 220px at 85% 0%, rgba(57, 255, 136, .16), transparent 70%), var(--panel); }
+.earn-hero .kicker { font-size: 12px; letter-spacing: .2em; }
+.earn-hero .big-num { font-size: 46px; font-weight: 900; color: var(--coin); line-height: 1; }
+.convert-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.convert-row .input { flex: 1 1 150px; width: auto; }
+.convert-row .btn { flex: 1 0 auto; }
+.earn-chart { display: flex; align-items: flex-end; gap: 6px; height: 190px; padding-top: 8px; }
+.earn-bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+.earn-bar i { width: 100%; max-width: 30px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--green), var(--green-2)); box-shadow: 0 0 12px rgba(57, 255, 136, .3); }
+.earn-bar span { font-size: 12px; color: var(--muted); }
+.earn-line { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.earn-line img { flex: none; }
+.earn-line .grow { flex: 1; min-width: 0; }
+.stat-row { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+@media (orientation: landscape) and (min-width: 1180px) { .stat-row { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+a.stat { color: inherit; text-decoration: none !important; }
+@media (orientation: portrait) { .earn-top { grid-template-columns: 1fr; } }
+
+/* Gift Laboratory: editor and live preview side by side; the gift list is a slide-over picker. */
+.lab-bar { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding: 12px 14px; }
+.lab-bar img { width: 56px; height: 56px; flex: none; }
+.lab-bar .who { flex: 1; min-width: 0; }
+.lab-bar .who strong { display: block; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lab-list { position: fixed; z-index: 60; top: 0; bottom: 0; left: var(--sidebar); width: min(400px, calc(100vw - var(--sidebar) - 40px)); display: flex; flex-direction: column;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 0 20px 20px 0; transform: translateX(calc(-100% - var(--sidebar) - 20px)); transition: transform .28s var(--ease); visibility: hidden; }
+.lab.picker-open .lab-list { transform: none; visibility: visible; box-shadow: 30px 0 80px rgba(0, 0, 0, .6); }
+.lab-scrim { position: fixed; inset: 0; z-index: 55; background: rgba(2, 4, 10, .55); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.lab.picker-open .lab-scrim { opacity: 1; pointer-events: auto; }
+.lab-list .picker-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.lab-list .picker-head h3 { margin: 0; flex: 1; }
+.lab-editor { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 40%, 520px); gap: 20px; align-items: start; }
+.lab-preview { position: sticky; top: calc(var(--topbar) + 16px); }
+.lab-preview .preview-stage { max-height: calc(100dvh - var(--topbar) - 230px); min-height: 240px; margin: 0 auto; }
+@media (orientation: landscape) and (max-width: 1100px) {
+  .lab-editor { grid-template-columns: minmax(0, 1fr) minmax(260px, 40%); gap: 16px; }
+  .lab-editor .form-grid { grid-template-columns: 1fr; }
+  .lab-editor .card { padding: 18px; }
+}
+@media (orientation: portrait) {
+  .lab-editor { grid-template-columns: minmax(0, 1fr); }
+  .lab-preview { order: -1; position: static; display: grid; grid-template-columns: minmax(200px, 42%) minmax(0, 1fr); gap: 0 18px; align-items: start; }
+  .lab-preview > .card-head { grid-column: 1 / -1; }
+  .lab-preview .preview-stage { grid-row: span 3; max-height: none; min-height: 0; width: 100%; }
+}
+/* Tablet device comparison: real logical screen sizes, scaled down with a transform. */
+.device .frame { border-width: 8px; border-radius: 18px; }
+.device.t-land8 .frame { width: 316px; height: 203px; }
+.device.t-land8 .screen { width: 962px; height: 601px; transform: scale(.3118); }
+.device.t-land11 .frame { width: 416px; height: 266px; }
+.device.t-land11 .screen { width: 1280px; height: 800px; transform: scale(.3125); }
+.device.t-port11 .frame { width: 266px; height: 416px; }
+.device.t-port11 .screen { width: 800px; height: 1280px; transform: scale(.3125); }
+
+/* Keep animations from overwhelming the interface on big screens. */
+.gift-card.r-legendary, .gift-card.r-mythic { animation-duration: 5s; }
+.sidebar::after { opacity: .6; }
+
+/* Sidebar fits without scrolling on common landscape heights. */
+@media (orientation: landscape) and (max-height: 900px) {
+  .nav-link { min-height: 48px; padding-top: 8px; padding-bottom: 8px; }
+  .nav-section { padding: 10px 12px 4px; }
+  .brand { padding-bottom: 10px; }
+}
+@media (orientation: portrait) and (max-width: 700px) { .topbar .page-title { display: none; } }

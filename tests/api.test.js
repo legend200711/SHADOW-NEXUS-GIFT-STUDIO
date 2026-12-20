@@ -21,13 +21,16 @@ describe('platform', () => {
     assert.equal(h.mode, 'standalone-development');
     assert.equal(h.payments, 'simulated');
   });
-  test('seed: ≥10 demo users, ≥30 gifts across all 10 categories', async () => {
+  test('seed: ≥10 demo users, ≥30 gifts across the 10 required categories + Founder\'s Collection', async () => {
     const { users } = await U.kai_storm.get('/users');
     assert.ok(users.length >= 10);
     const { gifts } = await U.kai_storm.get('/gifts');
     assert.ok(gifts.length >= 30, `got ${gifts.length}`);
     const { categories } = await U.kai_storm.get('/gifts/categories');
-    assert.deepEqual(categories.map((c) => c.name), ['Hearts and Appreciation', 'Flowers', 'Animals', 'Shadow Collection', 'Lightning Collection', 'Birthday Collection', 'Holiday Collection', 'Royal Collection', 'Legendary Collection', 'Mystery Gifts']);
+    assert.deepEqual(categories.map((c) => c.name), ["Founder's Collection", 'Hearts and Appreciation', 'Flowers', 'Animals', 'Shadow Collection', 'Lightning Collection', 'Birthday Collection', 'Holiday Collection', 'Royal Collection', 'Legendary Collection', 'Mystery Gifts']);
+    const founders = gifts.filter((g) => g.category.id === 'founders');
+    assert.equal(founders.length, 6, 'six Founder\'s Collection gifts');
+    for (const g of founders) assert.ok(g.availability === 'limited' && g.stock === 500 && g.purchasable, `${g.name} is a limited edition`);
     for (const g of gifts) {
       for (const f of ['id', 'name', 'description', 'price', 'rarity', 'artworkUrl', 'animation', 'category', 'availability']) assert.ok(g[f] !== undefined && g[f] !== '', `${g.name} missing ${f}`);
       assert.ok(g.animation.effects.length > 0);
@@ -298,6 +301,45 @@ describe('gift laboratory', () => {
     const logs = (await U.nexus_admin.get('/admin/logs?action=gift.update')).logs;
     assert.ok(logs.some((l) => l.entityId === c.gift.id && l.details.price?.to === 77));
   });
+  test('creator earnings: recipient earns the share, test deliveries earn nothing, conversion is exact', async () => {
+    const g = await gift('storm-orb');
+    const e0 = (await U.ivy_lumen.get('/earnings')).earnings;
+    assert.equal(e0.sharePercent, 50);
+    const r = await U.ember_quinn.post('/gifts/send', { giftId: g.id, recipientId: U.ivy_lumen.user.id, contextType: 'profile', idempotencyKey: key() });
+    assert.equal(r.status, 201);
+    const e1 = (await U.ivy_lumen.get('/earnings')).earnings;
+    assert.equal(e1.available, e0.available + Math.floor(g.price / 2));
+    assert.equal(e1.lifetime, e0.lifetime + Math.floor(g.price / 2));
+    assert.equal(e1.recent[0].sender.id, U.ember_quinn.user.id);
+    assert.equal(e1.byDay.length, 14);
+    assert.equal((await U.ivy_lumen.get('/notifications')).notifications.find((n) => n.type === 'gift').data.earned, Math.floor(g.price / 2));
+    // duplicate send never earns twice
+    const k = key();
+    await U.ember_quinn.post('/gifts/send', { giftId: g.id, recipientId: U.ivy_lumen.user.id, contextType: 'profile', idempotencyKey: k });
+    const mid = (await U.ivy_lumen.get('/earnings')).earnings.available;
+    await U.ember_quinn.post('/gifts/send', { giftId: g.id, recipientId: U.ivy_lumen.user.id, contextType: 'profile', idempotencyKey: k });
+    assert.equal((await U.ivy_lumen.get('/earnings')).earnings.available, mid);
+    // test delivery earns nothing
+    await U.nexus_admin.post('/lab/test-delivery', { giftId: g.id, recipientId: U.ivy_lumen.user.id });
+    assert.equal((await U.ivy_lumen.get('/earnings')).earnings.available, mid);
+    // convert: over-ask refused, exact amount moved, replay is a no-op
+    const b0 = await balance(U.ivy_lumen);
+    assert.equal((await U.ivy_lumen.post('/earnings/convert', { amount: mid + 1, idempotencyKey: key() })).status, 400);
+    const ck = key();
+    const c = await U.ivy_lumen.post('/earnings/convert', { amount: 100, idempotencyKey: ck });
+    assert.equal(c.converted, 100);
+    assert.equal(c.wallet.balance, b0 + 100);
+    assert.equal(c.earnings.available, mid - 100);
+    const again = await U.ivy_lumen.post('/earnings/convert', { amount: 100, idempotencyKey: ck });
+    assert.equal(again.duplicate, true);
+    assert.equal(await balance(U.ivy_lumen), b0 + 100);
+    assert.equal((await U.ivy_lumen.get('/wallet/transactions')).transactions[0].type, 'earnings_conversion');
+    const all = await U.ivy_lumen.post('/earnings/convert', { all: true, idempotencyKey: key() });
+    assert.equal(all.earnings.available, 0);
+    assert.equal((await U.ivy_lumen.post('/earnings/convert', { all: true, idempotencyKey: key() })).status, 400);
+    const ov = (await U.nexus_admin.get('/admin/overview')).overview.creatorEarnings;
+    assert.ok(ov.earned >= e1.lifetime && ov.outstanding === ov.earned - ov.converted);
+  });
   test('test delivery: free, flagged as test, recipient notified', async () => {
     const g = await gift('royal-crown');
     const b0 = await balance(U.nexus_admin);
@@ -370,7 +412,7 @@ describe('role-based access control', () => {
   });
   test('admin statistics & activity logs', async () => {
     const s = (await U.nexus_admin.get('/admin/stats/gifts')).stats;
-    assert.ok(s.top.length > 0 && s.byCategory.length === 10);
+    assert.ok(s.top.length > 0 && s.byCategory.length === 11);
     const l = (await U.nexus_admin.get('/admin/logs')).logs;
     assert.ok(l.some((x) => x.action === 'gift.send'));
   });

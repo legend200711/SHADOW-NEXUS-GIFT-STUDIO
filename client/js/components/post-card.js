@@ -16,7 +16,7 @@ export function postCard(p) {
     <div class="post-actions">
       <button class="btn ghost ${p.liked ? 'liked' : ''}" data-action="post-like" data-id="${p.id}" aria-pressed="${p.liked}">${ic('heart')} <span>${fmt(p.likes)}</span></button>
       <button class="btn ghost" data-action="post-comments" data-id="${p.id}">${ic('comment')} ${fmt(p.commentCount)}</button>
-      ${p.isOwn ? '' : html`<button class="btn ghost" data-action="post-gift" data-id="${p.id}" style="color:#ffe2a3">${ic('gift')} Send gift</button>`}
+      ${p.isOwn ? '' : html`<button class="btn ghost" data-action="post-gift" data-id="${p.id}" style="color:var(--coin)">${ic('gift')} Send gift</button>`}
     </div>
     <div class="comments" data-comments hidden>
       ${p.comments.map((c) => html`<div class="comment">${avatar(c.author, 30)}<div class="bubble"><a href="#/u/${c.author.username}"><strong>${c.author.displayName}</strong></a>${c.body} <small class="text-muted">· ${timeAgo(c.createdAt)}</small></div></div>`)}

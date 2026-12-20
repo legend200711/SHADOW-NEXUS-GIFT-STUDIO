@@ -1,16 +1,17 @@
 # Shadow Nexus Gift Studio
 
-A standalone social network and virtual-gifting **development studio**. You can design, test and tune collectible gifts and their animations here, then export the finished gift system for integration somewhere else.
+A standalone social network and virtual-gifting **development studio**, built as a **tablet-native gifting control center** for Android tablets (8–14″, landscape first, portrait supported, touch-only). You can design, test and tune collectible gifts and their animations here, then export the finished gift system for integration somewhere else.
 
 - Social layer: profiles, cover and avatar pictures, bios, follows, posts with images, likes, comments, direct messages, notifications and online status.
-- Gifting: 10 categories and 39 gifts, sent from profiles, posts, conversations or the shop, with a select → preview → message → confirm flow.
+- Gifting: 10 categories plus the **Founder's Collection** (6 limited-edition gifts, 500 of each) — 45 gifts in all, sent from profiles, posts, conversations or the shop, with a select → preview → message → confirm flow.
 - Animation engine: 10 independently configurable effects. Gifts arrive live through Server-Sent Events. A reduced-motion mode is included.
-- Simulated wallet (**Nexus Coins**): starting balance, daily rewards with streaks, promo codes, history. Balances never go negative and transactions are never duplicated.
+- Simulated wallet (**Shadow Coins**, SC): starting balance, daily rewards with streaks, promo codes, history. Balances never go negative and transactions are never duplicated.
+- **Simulated creator earnings**: whoever receives a gift earns a share of its price (50% by default), with a Creator Earnings page (14-day chart, top gifts, top supporters) and a 1:1 conversion into Shadow Coins. No payouts and no real money.
 - Inventory: received gifts, favorites, a profile showcase, collection stats and 15 achievements.
-- **Gift Laboratory** for designers: create and edit gifts, upload artwork, use a procedural art editor, edit animations visually, set speed, test deliveries and notifications, compare phone and desktop side by side, and publish or disable gifts. Previews never spend coins.
+- **Gift Laboratory** for designers: create and edit gifts, upload artwork, use a procedural art editor, edit animations visually, set speed, test deliveries and notifications, compare 8″ and 11″ tablets in landscape and portrait side by side, and publish or disable gifts. Previews never spend coins.
 - **Administration** with role-based permissions: users, roles, suspensions, gifts, categories, transactions, coin adjustments, promo codes, moderation, gift statistics and activity logs.
 
-**Live animation demo:** <https://legend200711.github.io/SHADOW-NEXUS-GIFT-STUDIO/>. This static GitHub Pages build lets you browse all 39 gifts and play their animations. Accounts, the wallet and live gifting need the full studio below.
+**Live animation demo:** <https://legend200711.github.io/SHADOW-NEXUS-GIFT-STUDIO/>. This static GitHub Pages build lets you browse all 45 gifts and play their animations. Accounts, the wallet and live gifting need the full studio below.
 
 > **Isolation.** This project is completely independent. It has no Firebase, Cloudflare or other cloud dependency and no shared configuration. Its only external code comes from two npm packages (`express`, `multer`). It uses its own local SQLite database file, and it has no code path to any Shadow Nexus Social service. Every account is a test account (`@test.nexus.local`). Coins are simulated, and nothing in the code handles real money. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#isolation).
 
@@ -49,6 +50,7 @@ On first start the server creates `data/studio.db` and seeds the demo data. Open
 | `STUDIO_DB_PATH` | `./data/studio.db` | Local SQLite file (`:memory:` for throwaway runs) |
 | `STUDIO_UPLOAD_DIR` | `./data/uploads` | Uploaded avatars, covers, post images and gift artwork |
 | `STARTING_BALANCE` | `5000` | Coins given to each new account |
+| `CREATOR_SHARE` | `0.5` | Share of a received gift's price credited as creator earnings (0–1) |
 | `DAILY_REWARD` | `250` | Base daily reward (+25 per streak day, up to +150) |
 | `SESSION_TTL_HOURS` | `168` | How long a sign-in lasts |
 | `AUTO_SEED` | `true` | Seed demo data when the DB is empty |
@@ -60,6 +62,19 @@ On first start the server creates `data/studio.db` and seeds the demo data. Open
 | `DEVICE_RESET` | `false` | Remove every approved device at the next start (lost or reset device) |
 
 ---
+
+## Tablet-only interface
+
+The interface is designed only for Android tablets:
+
+- **Landscape:** a persistent full sidebar with labels, a full-screen dashboard and a side-by-side Gift Lab (editor | live preview).
+- **Portrait:** a persistent rail with icons and short labels. The Lab stacks the preview above the editor.
+- Tested at the common Android tablet sizes in CSS pixels: 962×601 (8″), 1280×800 (10–11″), 1480×924 (12–14″) and their portrait versions.
+- Touch targets are at least 48 px, body text is 16 px, and hover effects are replaced by press feedback.
+- When the on-screen keyboard opens, the layout shrinks to fit and the focused field scrolls into view.
+- Gift animations are capped in size so they never take over a large screen.
+- Phone-sized screens get a "Designed for tablets" notice. You can still continue past it.
+- In Chrome, **⋮ → Add to Home screen** installs it full-screen, without the browser bar.
 
 ## Running it on an Android tablet
 
@@ -107,7 +122,7 @@ Promo codes to try on the Wallet page: `WELCOME500`, `NEXUSLAUNCH`, `STORM250`. 
 The automated suite does the same things headlessly (see [docs/TESTING.md](docs/TESTING.md)):
 
 ```bash
-npm test      # 57 tests: API + wallet integrity + RBAC + realtime + persistence + public mode + device lock + Playwright UI flows
+npm test      # 63 tests: API + wallet integrity + RBAC + realtime + persistence + public mode + device lock + Playwright UI flows
 ```
 
 ---

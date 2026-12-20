@@ -11,7 +11,7 @@ const NOTIF_TEXT = {
   comment: (n) => `${n.actor?.displayName ?? 'Someone'} commented: ${n.data.excerpt ?? ''}`,
   follow: (n) => `${n.actor?.displayName ?? 'Someone'} started following you`,
   achievement: (n) => `Achievement unlocked: ${n.data.name}`,
-  coins: (n) => `You received ${n.data.amount} Nexus Coins`,
+  coins: (n) => `You received ${n.data.amount} Shadow Coins`,
   system: (n) => n.data.text ?? 'System notification',
 };
 

@@ -14,9 +14,9 @@ export async function render(el, _p, query) {
   const { categories } = await api.get('/gifts/categories');
 
   root.innerHTML = String(html`
-    <div class="page-head"><div class="titles"><h1>Nexus Gift Marketplace</h1><p>${categories.reduce((s, c) => s + c.giftCount, 0)} collectible gifts across ${categories.length} collections. Preview any animation for free.</p></div>
-      <a class="coin-pill" href="#/wallet">${coin(22)}<span data-bal>${fmt(store.user.wallet.balance)}</span></a></div>
-    <div class="chips" style="margin-bottom:14px" data-cats>
+    <div class="page-head"><div class="titles"><h1>Shadow Gift Marketplace</h1><p>${categories.reduce((s, c) => s + c.giftCount, 0)} collectible gifts across ${categories.length} collections. Preview any animation for free.</p></div></div>
+    <div data-founders></div>
+    <div class="chips scroller" style="margin-bottom:14px" data-cats>
       <button class="chip ${!f.category ? 'active' : ''}" data-action="cat" data-id="">All collections</button>
       ${categories.map((c) => html`<button class="chip ${f.category === c.id ? 'active' : ''}" style="--c:${c.accent}" data-action="cat" data-id="${c.id}"><span class="swatch"></span>${c.name} <span class="text-muted">${c.giftCount}</span></button>`)}
     </div>
@@ -33,7 +33,18 @@ export async function render(el, _p, query) {
     root.querySelector('[data-cat-info]').innerHTML = cat ? String(html`<div class="notice" style="margin-bottom:16px;border-color:${cat.accent}55">${ic('tag')}<div><strong style="color:${cat.accent}">${cat.name}</strong> — ${cat.description}</div></div>`) : '';
     root.querySelector('[data-grid]').innerHTML = gifts.length ? gifts.map((g) => giftCard(g)).join('') : String(empty('search', 'No gifts match those filters.'));
   };
-  const load = async () => { gifts = (await api.get(`/gifts?${qs(f)}`)).gifts; draw(); };
+  const load = async () => { gifts = (await api.get(`/gifts?${qs(f)}`)).gifts; draw(); drawFounders().catch(() => {}); };
+  const founders = categories.find((c) => c.id === 'founders');
+  const drawFounders = async () => {
+    const box = root.querySelector('[data-founders]');
+    if (!founders || f.category || f.q || f.rarity) { box.innerHTML = ''; return; }
+    const list = (await api.get('/gifts?category=founders&sort=price-asc')).gifts;
+    if (!list.length) { box.innerHTML = ''; return; }
+    box.innerHTML = String(html`<section class="founders" data-testid="founders">
+      <div class="founders-head"><div><h2 class="gradient-text">${founders.name}</h2><p>${founders.description}</p></div><span class="spacer"></span>
+        <button class="btn" data-action="cat" data-id="founders">View collection</button></div>
+      <div class="founders-row">${list.map((g) => giftCard(g))}</div></section>`);
+  };
 
   let t;
   root.querySelector('[data-q]').addEventListener('input', (e) => { f.q = e.target.value; clearTimeout(t); t = setTimeout(load, 250); });
@@ -49,7 +60,7 @@ export async function render(el, _p, query) {
           <div class="row wrap" style="margin-bottom:6px">${rarityBadge(g.rarity)}${g.isMystery ? html`<span class="badge" style="color:#9fb3c8">Mystery reveal</span>` : ''}${g.availability !== 'always' ? html`<span class="badge" style="color:#ff7ad9">${g.availability}${g.stock !== null ? ` · ${g.stock} left` : ''}</span>` : ''}</div>
           <h2 class="display" style="font-size:24px">${g.name}</h2>
           <p class="text-2">${g.description}</p>
-          <div style="font-size:22px;font-weight:800;color:#ffe2a3;display:flex;gap:8px;align-items:center;margin:10px 0">${coin(24)}${fmt(g.price)} <span class="text-muted" style="font-size:12px;font-weight:500">Nexus Coins</span></div>
+          <div style="font-size:22px;font-weight:800;color:var(--coin);display:flex;gap:8px;align-items:center;margin:10px 0">${coin(24)}${fmt(g.price)} <span class="text-muted" style="font-size:12px;font-weight:500">Shadow Coins</span></div>
           <div class="text-muted" style="font-size:12.5px">Animation: ${g.animation.effects.map((e) => e.type).join(' · ')} · ${(g.animation.duration / 1000).toFixed(1)}s</div>
           <div class="mono text-muted" style="font-size:11px;margin-top:4px">ID ${g.id} · SKU ${g.sku}</div>
         </div></div>`,
@@ -60,7 +71,7 @@ export async function render(el, _p, query) {
   };
 
   onAction(root, {
-    cat: ({ id }, btn) => { f.category = id; root.querySelectorAll('[data-action="cat"]').forEach((b) => b.classList.toggle('active', b === btn)); load(); },
+    cat: ({ id }) => { f.category = id; root.querySelectorAll('[data-cats] [data-action="cat"]').forEach((b) => b.classList.toggle('active', b.dataset.id === id)); load(); },
     'gift-open': ({ id }) => openDetail(gifts.find((g) => g.id === id)),
   });
   const off = store.on('wallet', (w) => { const b = root.querySelector('[data-bal]'); if (b) b.textContent = fmt(w.balance); });

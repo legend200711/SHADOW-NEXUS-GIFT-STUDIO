@@ -27,7 +27,7 @@ shadow-nexus-gift-studio/
 │   ├── gift-art.js          procedural SVG gift artwork (icons × frames × colours)
 │   └── animation-schema.js  effect schema, presets, normalizeAnimation()
 ├── client/                  Frontend (vanilla ES modules, no build step)
-│   ├── index.html, css/     theme, layout (desktop / tablet / mobile), components, engine.css
+│   ├── index.html, css/     theme, layout (tablet landscape / portrait), components, engine, tablet.css (touch sizing)
 │   ├── engine/              Nexus Gift Animation Engine + 10 effect plugins
 │   └── js/                  router, API client, store, realtime, UI kit, views/, components/
 ├── scripts/                 seed / reset, create-demo-user, export-gift-system
@@ -44,7 +44,16 @@ Defined in `server/src/db/schema.sql`. SQLite runs in WAL mode with foreign keys
 - **Social:** `users`, `sessions`, `follows`, `posts`, `post_likes`, `comments`, `messages`, `notifications`, `moderation_reports`
 - **Gifting:** `gift_categories`, `gifts` (art spec JSON, animation JSON, rarity, price, availability window, stock, mystery pool), `gift_transactions`, `inventory_items`, `user_achievements`
 - **Wallet:** `wallets` (`CHECK (balance >= 0)`), `coin_transactions` (`UNIQUE idempotency_key`), `promo_codes`, `promo_redemptions`
+- **Creator earnings (simulated):** `creator_earnings`, a signed ledger: `+gift` rows (`UNIQUE gift_transaction_id`) and `−conversion` rows (`UNIQUE idempotency_key`). The available balance is the sum of those rows, and a conversion can never exceed it.
 - **Ops:** `activity_logs`, `meta`
+
+### Upgrading existing databases
+
+`server/src/db/migrations.js` runs once per database at startup, and each completed step is recorded in `meta` as `migration:<id>`. A step never runs twice, so your later edits (for example, deleting a gift) are never undone. A freshly seeded database marks them all as done.
+
+- `catalog:founders-collection-v1` adds the Founder's Collection category and any missing Founder's gifts.
+- `wallet:coin-types-v2` rebuilds `coin_transactions` so its type check allows `earnings_conversion`. SQLite can't change a CHECK in place, so the table is copied into a new one. The copy is verified by row count and `PRAGMA foreign_key_check` before it is committed, and rolled back otherwise.
+- `earnings:backfill-v1` credits creator earnings for gifts received before earnings existed.
 
 ## Wallet guarantees
 
@@ -56,10 +65,11 @@ The wallet is a ledger. Every balance change is a row in `coin_transactions`, an
    - daily reward: `daily:<user>:<UTC date>`
    - promo code: `promo:<user>:<code>`
    - gift purchase: `gift:<sender>:<client key>`
+   - earnings conversion: `convert:<user>:<client key>`
 
    A unique index makes a replayed request return the original transaction (`duplicate: true`) and charge nothing. The client creates the gift key once per confirmation screen, so double-clicks and network retries are both safe.
 3. **Atomic gifting.** One transaction covers the debit, the gift transaction, the inventory item, stock decrement and achievements. If any step fails, the whole send rolls back.
-4. **Simulated only.** No payment provider exists anywhere in the code. Coins come only from the starting balance, daily rewards, promo codes and admin adjustments.
+4. **Simulated only.** No payment provider exists anywhere in the code. Coins come only from the starting balance, daily rewards, promo codes, admin adjustments and converted (simulated) creator earnings.
 
 The tests check all four, including 10 concurrent sends that try to overspend a balance and a replayed request after a restart.
 
@@ -83,7 +93,7 @@ The **server** enforces these with `requirePermission()` on every route, and any
 
 ## Frontend
 
-The frontend is a hash-routed single-page app with lazily imported views. Every route declares the permission it needs. Rendering uses an auto-escaping `html` tagged template, so user content is never inserted as raw HTML, and events are handled by delegated `data-action` handlers. The layout has three breakpoints: a full sidebar (>1100 px), an icon sidebar (tablet) and a drawer with a bottom navigation bar (≤720 px).
+The frontend is a hash-routed single-page app with lazily imported views. Every route declares the permission it needs. Rendering uses an auto-escaping `html` tagged template, so user content is never inserted as raw HTML, and events are handled by delegated `data-action` handlers. The layout is tablet-only and keyed on orientation. Landscape gets a persistent full sidebar (228 px on 8″, 248 px on 10–11″, 280 px on 12–14″). Portrait gets a persistent rail with icons and short labels. There is no phone layout: a screen whose short side is under 560 CSS px (measured from `screen`, so split-screen and the keyboard never trigger it) gets a "Designed for tablets" notice. The viewport uses `interactive-widget=resizes-content` and `dvh` units, and a focus handler keeps the focused field visible when the keyboard opens. A web app manifest (`client/manifest.webmanifest`) lets Chrome install it full-screen.
 
 ## Isolation
 

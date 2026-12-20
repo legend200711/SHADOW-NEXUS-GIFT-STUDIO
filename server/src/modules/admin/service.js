@@ -25,6 +25,7 @@ export function makeAdmin(ctx) {
         coinsInCirculation: c('SELECT COALESCE(SUM(balance),0) n FROM wallets'),
         coinsSpentOnGifts: c('SELECT COALESCE(SUM(price_paid),0) n FROM gift_transactions WHERE is_test = 0'),
         openReports: c("SELECT COUNT(*) n FROM moderation_reports WHERE status = 'open'"),
+        creatorEarnings: ctx.earnings.totals(),
       };
     },
 

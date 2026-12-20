@@ -1,4 +1,4 @@
-// Nexus Coin wallet — SIMULATED currency. No real money, no payment provider.
+// Shadow Coin wallet — SIMULATED currency. No real money, no payment provider.
 // Guarantees:
 //   • balances can never go negative (validated in code AND by a CHECK constraint)
 //   • every transaction has a unique idempotency key, so a replayed request is never applied twice
@@ -40,7 +40,7 @@ export function makeWallet(ctx) {
         dailyClaimedToday: !!db.get('SELECT 1 FROM coin_transactions WHERE idempotency_key = ?', `daily:${userId}:${today}`),
         dailyStreak: api.streak(userId),
         nextDailyReward: api.dailyAmount(userId),
-        currency: 'NXC (simulated)',
+        currency: 'SC (simulated)',
       };
     },
 
@@ -61,7 +61,7 @@ export function makeWallet(ctx) {
         const w = db.get('SELECT balance FROM wallets WHERE user_id = ?', userId);
         if (!w) throw notFound('Wallet');
         const next = w.balance + amount;
-        if (next < 0) throw new AppError(402, 'insufficient_funds', `Not enough Nexus Coins (balance ${w.balance}, need ${-amount}).`, { balance: w.balance, required: -amount });
+        if (next < 0) throw new AppError(402, 'insufficient_funds', `Not enough Shadow Coins (balance ${w.balance}, need ${-amount}).`, { balance: w.balance, required: -amount });
         db.run(`UPDATE wallets SET balance = ?, lifetime_earned = lifetime_earned + ?, lifetime_spent = lifetime_spent + ?, updated_at = ? WHERE user_id = ?`,
           next, Math.max(amount, 0), Math.max(-amount, 0), now(), userId);
         const id = newId('ctx');

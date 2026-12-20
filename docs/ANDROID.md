@@ -32,14 +32,16 @@ termux-setup-storage
 bash ~/shadow-nexus-gift-studio/scripts/android/start.sh
 ```
 
-This starts the studio in the background and opens it in your browser. Pick a demo account (password `nexus123`) or create your own. In Chrome, use **⋮ → Add to Home screen** to make a shortcut that opens the studio directly.
+This starts the studio in the background and opens it in your browser. Pick a demo account (password `nexus123`) or create your own. In Chrome, use **⋮ → Add to Home screen** (or **Install app**). The studio then opens full-screen like a native app, in landscape or portrait.
+
+The studio is designed for the tablet's screen: a full sidebar in landscape, an icon rail in portrait, and large touch targets throughout. Rotate the tablet whenever you like; the layout adapts.
 
 | To… | Run (or tap the widget) |
 |---|---|
 | Start and open the studio | `bash ~/shadow-nexus-gift-studio/scripts/android/start.sh` (widget: **Gift Studio - Start**) |
 | Stop it | `bash ~/shadow-nexus-gift-studio/scripts/android/stop.sh` (widget: **Gift Studio - Stop**) |
 | Back up | `bash ~/shadow-nexus-gift-studio/scripts/android/backup.sh` (widget: **Gift Studio - Backup**) |
-| Update to the latest version | `bash ~/shadow-nexus-gift-studio/scripts/android/install.sh` (keeps your data) |
+| Update to the latest version | `bash ~/shadow-nexus-gift-studio/scripts/android/install.sh` (keeps your data; your database is upgraded automatically on the next start) |
 
 To add the widget: long-press the home screen → Widgets → **Termux:Widget**, and drop it on the screen. It lists the three Gift Studio shortcuts.
 

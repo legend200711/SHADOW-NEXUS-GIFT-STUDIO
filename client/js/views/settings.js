@@ -43,7 +43,7 @@ export async function render(el) {
         <ul class="text-2" style="font-size:13.5px;padding-left:18px;margin:0">
           <li>Standalone project — its own SQLite database${store.config?.publicMode ? " on this server" : ""}.</li>
           <li>Not connected to Shadow Nexus Social, Firebase or Cloudflare.</li>
-          <li>All accounts are test accounts; Nexus Coins are simulated.</li>
+          <li>All accounts are test accounts; Shadow Coins are simulated.</li>
           <li>Permissions: ${store.user.permissions.length ? store.user.permissions.join(', ') : 'standard member'}</li>
         </ul>
       </div>

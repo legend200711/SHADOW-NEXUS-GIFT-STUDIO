@@ -2,21 +2,22 @@
 import { store } from './store.js';
 
 export const ROUTES = [
-  { path: '/dashboard', view: 'dashboard', title: 'Dashboard', icon: 'dashboard', nav: 'main' },
-  { path: '/feed', view: 'feed', title: 'Social Feed', icon: 'feed', nav: 'main' },
-  { path: '/explore', view: 'explore', title: 'Explore Members', icon: 'explore', nav: 'main' },
-  { path: '/messages', view: 'messages', title: 'Messages', icon: 'message', nav: 'main', badge: 'messages' },
+  { path: '/dashboard', short: 'Home', view: 'dashboard', title: 'Dashboard', icon: 'dashboard', nav: 'main' },
+  { path: '/feed', short: 'Feed', view: 'feed', title: 'Social Feed', icon: 'feed', nav: 'main' },
+  { path: '/explore', short: 'Explore', view: 'explore', title: 'Explore Members', icon: 'explore', nav: 'main' },
+  { path: '/messages', short: 'Messages', view: 'messages', title: 'Messages', icon: 'message', nav: 'main', badge: 'messages' },
   { path: '/messages/:userId', view: 'messages', title: 'Messages' },
-  { path: '/notifications', view: 'notifications', title: 'Notifications', icon: 'bell', nav: 'main', badge: 'notifications' },
+  { path: '/notifications', short: 'Alerts', view: 'notifications', title: 'Notifications', icon: 'bell', nav: 'main', badge: 'notifications' },
   { path: '/u/:username', view: 'profile', title: 'Profile' },
-  { path: '/shop', view: 'marketplace', title: 'Gift Marketplace', icon: 'store', nav: 'gifts' },
-  { path: '/inventory', view: 'inventory', title: 'Gift Inventory', icon: 'box', nav: 'gifts' },
-  { path: '/wallet', view: 'wallet', title: 'Nexus Wallet', icon: 'wallet', nav: 'gifts' },
-  { path: '/lab', view: 'lab', title: 'Gift Laboratory', icon: 'flask', nav: 'studio', perm: 'lab.access' },
+  { path: '/shop', short: 'Gifts', view: 'marketplace', title: 'Gift Marketplace', icon: 'store', nav: 'gifts' },
+  { path: '/inventory', short: 'Inventory', view: 'inventory', title: 'Gift Inventory', icon: 'box', nav: 'gifts' },
+  { path: '/wallet', short: 'Wallet', view: 'wallet', title: 'Shadow Wallet', icon: 'wallet', nav: 'gifts' },
+  { path: '/earnings', short: 'Earnings', view: 'earnings', title: 'Creator Earnings', icon: 'chart', nav: 'gifts' },
+  { path: '/lab', short: 'Lab', view: 'lab', title: 'Gift Laboratory', icon: 'flask', nav: 'studio', perm: 'lab.access' },
   { path: '/lab/:giftId', view: 'lab', title: 'Gift Laboratory', perm: 'lab.access' },
-  { path: '/admin', view: 'admin', title: 'Administration', icon: 'shield', nav: 'studio', perm: 'admin.access' },
+  { path: '/admin', short: 'Admin', view: 'admin', title: 'Administration', icon: 'shield', nav: 'studio', perm: 'admin.access' },
   { path: '/admin/:tab', view: 'admin', title: 'Administration', perm: 'admin.access' },
-  { path: '/settings', view: 'settings', title: 'Settings', icon: 'settings', nav: 'studio' },
+  { path: '/settings', short: 'Settings', view: 'settings', title: 'Settings', icon: 'settings', nav: 'studio' },
 ];
 
 function match(path) {

@@ -33,6 +33,8 @@ export function loadConfig(overrides = {}) {
     dbPath: resolvePath(env.STUDIO_DB_PATH ?? './data/studio.db'),
     uploadDir: resolvePath(env.STUDIO_UPLOAD_DIR ?? './data/uploads'),
     startingBalance: Number(env.STARTING_BALANCE ?? 5000),
+    // Simulated creator earnings: share of each received gift's price credited to the recipient (0–1).
+    creatorShare: Math.min(1, Math.max(0, Number(env.CREATOR_SHARE ?? 0.5))),
     dailyReward: Number(env.DAILY_REWARD ?? 250),
     sessionTtlHours: Number(env.SESSION_TTL_HOURS ?? 168),
     autoSeed: (env.AUTO_SEED ?? 'true') !== 'false',

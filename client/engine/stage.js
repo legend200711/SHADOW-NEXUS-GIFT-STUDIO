@@ -52,7 +52,8 @@ export async function createStage({ container, delivery, rarity, placement, inte
   ctx.scale(dpr, dpr);
 
   const img = await loadImage(gift.artworkUrl);
-  const scale = Math.max(0.45, Math.min(1.35, Math.min(w, h) / 720));
+  // Capped so a gift never overwhelms a large (12–14") tablet screen.
+  const scale = Math.max(0.45, Math.min(1.2, Math.min(w, h) / 720));
   const toast = placement === 'toast';
   const cx = toast ? w - 150 * scale - 20 : w / 2;
   const cy = toast ? h - 150 * scale - 20 : h / 2;

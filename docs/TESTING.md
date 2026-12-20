@@ -10,8 +10,8 @@ Every test run starts its own server on a random port, with a fresh **temporary*
 
 ## What is covered
 
-**API (`tests/api.test.js`)**: 34 tests
-- **Platform:** the server reports standalone mode with simulated payments. The seed has ≥10 demo users and ≥30 gifts across all 10 categories, and every gift has an id, name, description, price, rarity, artwork, animation, category and availability. Artwork renders as SVG.
+**API (`tests/api.test.js`)**: 35 tests
+- **Platform:** the server reports standalone mode with simulated payments. The seed has ≥10 demo users and ≥30 gifts across all 10 categories plus the Founder's Collection (6 limited gifts, stock 500 each), and every gift has an id, name, description, price, rarity, artwork, animation, category and availability. Artwork renders as SVG.
 - **Auth:** every demo account can log in independently, wrong passwords are rejected, registration creates a test account with the starting balance, and unauthenticated API calls are refused.
 - **Social:**
   - create a post, like it and comment on it, and the author is notified
@@ -45,6 +45,10 @@ Every test run starts its own server on a random port, with a fresh **temporary*
   - an admin can view statistics and activity logs
 - **Realtime:** a recipient with an open SSE stream receives the live `gift` event.
 
+**Creator earnings (in `api.test.js`)**: the recipient earns exactly the share. Replays and Lab test deliveries earn nothing. Converting more than is available is refused, an exact conversion moves coins 1:1 and shows in the wallet, a replayed conversion is a no-op, and *convert all* empties earnings. The admin totals add up.
+
+**Upgrade (`tests/persistence.test.js`)**: takes a database, turns it back into the earlier format (old ledger rule, no earnings table, no Founder's gifts), and restarts. Checks that balances are untouched, the ledger was rebuilt with every row and clean foreign keys, the 6 Founder's gifts were added, past gifts were credited as earnings and conversions work, and nothing runs a second time.
+
 **Persistence (`tests/persistence.test.js`)**: creates posts, gifts and wallet activity, restarts the server on the same DB file, and checks that everything is still there. Replaying a gift's idempotency key *after* the restart still returns `duplicate`.
 
 **Public mode (`tests/public-mode.test.js`)**:
@@ -70,17 +74,24 @@ Every test run starts its own server on a random port, with a fresh **temporary*
 3. Send a message and a gift inside a conversation.
 4. Claim the daily reward in the wallet: the balance and history update, and the button turns off.
 5. A member has no Lab or Admin navigation, and `#/admin` and `#/lab` show "Access restricted". An admin sees the user table.
-6. Lab preview and device comparison play, the gift card is sized differently on phone and desktop, and the designer's balance is unchanged.
+6. Lab preview and the tablet comparison (8″ landscape, 11″ landscape, 11″ portrait) play, the gift card is sized for each tablet, and the designer's balance is unchanged.
 7. Turning on reduced motion makes test playback fade-only, with the canvas hidden.
-8. On an iPhone 13 viewport: the bottom navigation shows, the sidebar is off-canvas, the drawer opens, and 10 routes have no horizontal overflow.
-9. No uncaught page errors in any of the above.
+8. **Tablet layouts** at 962×601, 1280×800, 1480×924, 601×962, 800×1280 and 924×1480 (touch enabled):
+   - the sidebar is persistent, with full labels in landscape and short labels in portrait
+   - on 11 routes there is no horizontal overflow and no visible button, field, tab or nav item shorter than 40 px
+   - body text is 16 px
+9. Gift Lab: the slide-over gift picker searches and selects. The preview sits beside the editor in landscape (including 8″) and above it in portrait.
+10. On-screen keyboard: with the gift dialog open, the viewport shrinks to 380 px tall, and the focused message field and the dialog both stay fully visible.
+11. Creator earnings: *Convert all* moves the seeded earnings into the coin balance, and the wallet shows *Earnings converted*.
+12. A phone-sized screen (Pixel 7) gets the *Designed for tablets* notice, which can be dismissed.
+13. No uncaught page errors in any of the above.
 
 ## Manual checklist
 
 | Area | How |
 |---|---|
 | Multi-user live gifting | Two browser profiles (Kai and Luna), as described in the README |
-| Responsive layout | Resize from desktop to tablet (≤1100 px: icon sidebar) to mobile (≤720 px: drawer and bottom navigation) |
+| Tablet layout | On the tablet, rotate between landscape (full sidebar, Lab side by side) and portrait (icon rail, Lab stacked). Open a text field and check that it stays above the keyboard |
 | Animations | Gift Laboratory → pick a gift → Play, at each intensity and at 0.5×/2× speed |
 | Reduced motion | Settings → Reduced motion, or the OS "reduce motion" setting |
 | Upload artwork | Lab → Artwork → Upload (PNG/WebP/SVG). Profile → Edit → avatar or cover. Feed composer → image |

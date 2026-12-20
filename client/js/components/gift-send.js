@@ -67,7 +67,7 @@ export async function openGiftFlow(o = {}) {
           <div class="row wrap" style="margin-bottom:6px">${rarityBadge(g.rarity)}<span class="badge" style="color:${g.category.accent}">${g.category.name}</span>${g.isMystery ? html`<span class="badge" style="color:#9fb3c8">Mystery reveal</span>` : ''}</div>
           <h2 class="display" style="font-size:22px">${g.name}</h2>
           <p class="text-2">${g.description}</p>
-          <div class="row wrap"><span class="price" style="font-size:20px;font-weight:800;color:#ffe2a3;display:inline-flex;gap:6px;align-items:center">${coin(22)}${fmt(g.price)}</span>
+          <div class="row wrap"><span class="price" style="font-size:20px;font-weight:800;color:var(--coin);display:inline-flex;gap:6px;align-items:center">${coin(22)}${fmt(g.price)}</span>
             <button class="btn sm" data-preview>${ic('play')} Preview animation</button><button class="btn sm ghost" data-change>Change gift</button></div>
           <p class="text-muted" style="font-size:12px;margin-top:6px">Previews are free — no coins are spent.</p>
         </div>
@@ -102,7 +102,7 @@ export async function openGiftFlow(o = {}) {
           <div class="line"><span>Balance after</span><strong class="${after < 0 ? 'text-danger' : 'text-green'}">${coin(14)} ${fmt(after)}</strong></div>
         </div>
       </div>
-      ${after < 0 ? html`<div class="notice warn" style="margin-top:14px">${ic('info')}<div>Not enough Nexus Coins. Claim your daily reward or redeem a promo code in your <a href="#/wallet" data-close-flow>Nexus Wallet</a>.</div></div>` : ''}
+      ${after < 0 ? html`<div class="notice warn" style="margin-top:14px">${ic('info')}<div>Not enough Shadow Coins. Claim your daily reward or redeem a promo code in your <a href="#/wallet" data-close-flow>Shadow Wallet</a>.</div></div>` : ''}
       <div class="notice" style="margin-top:14px">${ic('lock')}<div>Simulated coins only — this prototype never charges real money.</div></div>`);
     m.setFoot(html`<button class="btn" data-back>Back</button><button class="btn gift lg" data-confirm ${after < 0 ? 'disabled' : ''}>${ic('gift')} Confirm &amp; send</button>`);
   };
@@ -141,7 +141,7 @@ export async function openGiftFlow(o = {}) {
         store.setWallet(res.wallet);
         m.close();
         if (state.gift.availability === 'limited') invalidateCatalog();
-        toast({ title: `${res.delivery.gift.name} delivered!`, body: `Sent to ${state.recipient.displayName}. New balance: ${fmt(res.wallet.balance)} NXC`, image: res.delivery.gift.artworkUrl, kind: 'success' });
+        toast({ title: `${res.delivery.gift.name} delivered!`, body: `Sent to ${state.recipient.displayName}. New balance: ${fmt(res.wallet.balance)} SC`, image: res.delivery.gift.artworkUrl, kind: 'success' });
         o.onSent?.(res);
         store.emit('gift:sent', res);
         playDelivery(res.delivery);

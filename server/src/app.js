@@ -24,6 +24,8 @@ import { artRoutes } from './modules/catalog/art-routes.js';
 import { makeGifting } from './modules/gifting/service.js';
 import { giftingRoutes } from './modules/gifting/routes.js';
 import { makeWallet } from './modules/wallet/service.js';
+import { makeEarnings } from './modules/earnings/service.js';
+import { earningsRoutes } from './modules/earnings/routes.js';
 import { walletRoutes } from './modules/wallet/routes.js';
 import { makeInventory } from './modules/inventory/service.js';
 import { inventoryRoutes } from './modules/inventory/routes.js';
@@ -43,6 +45,7 @@ export function createContext(config) {
   ctx.social = makeSocial(ctx);
   ctx.messages = makeMessages(ctx);
   ctx.catalog = makeCatalog(ctx);
+  ctx.earnings = makeEarnings(ctx);
   ctx.gifting = makeGifting(ctx);
   ctx.inventory = makeInventory(ctx);
   ctx.lab = makeLab(ctx);
@@ -77,6 +80,7 @@ export function createApp(ctx) {
   api.use('/gifts', giftingRoutes(ctx));   // /gifts/send, /gifts/history (registered before /:id catalog lookups)
   api.use('/gifts', catalogRoutes(ctx));
   api.use('/wallet', walletRoutes(ctx));
+  api.use('/earnings', earningsRoutes(ctx));
   api.use('/inventory', inventoryRoutes(ctx));
   api.use('/lab', labRoutes(ctx));
   api.use('/admin', adminRoutes(ctx));

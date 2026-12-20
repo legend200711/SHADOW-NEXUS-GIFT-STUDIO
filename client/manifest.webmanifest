@@ -1,0 +1,17 @@
+{
+  "name": "Shadow Nexus Gift Studio",
+  "short_name": "Gift Studio",
+  "description": "Tablet-native gifting control center (test accounts, simulated Shadow Coins).",
+  "start_url": "/#/dashboard",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#04060c",
+  "theme_color": "#04060c",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -11,6 +11,7 @@ import { parseArgs } from 'node:util';
 import { ROOT, loadConfig } from '../server/src/config.js';
 import { createContext } from '../server/src/app.js';
 import { seedIfEmpty } from '../server/src/db/seed.js';
+import { runMigrations } from '../server/src/db/migrations.js';
 import { renderGiftSVG } from '../shared/gift-art.js';
 import { RARITIES, RARITY_META } from '../shared/rarity.js';
 import { EFFECTS, COMMON_PARAMS, PRESETS } from '../shared/animation-schema.js';
@@ -20,6 +21,7 @@ const OUT = path.resolve(a.out ?? path.join(ROOT, 'dist/gift-system-export'));
 const config = loadConfig(a.fresh ? { dbPath: ':memory:' } : {});
 const ctx = createContext(config);
 seedIfEmpty(ctx);
+await runMigrations(ctx);
 
 fs.rmSync(OUT, { recursive: true, force: true });
 const write = (rel, data) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); };
@@ -47,7 +49,7 @@ const gifts = ctx.catalog.list({ includeAll: true })
   });
 const catalog = {
   format: 'shadow-nexus-gift-catalog', version: 1, generatedAt: new Date().toISOString(),
-  currency: { name: 'Nexus Coins', simulated: true, note: 'Prices are in simulated coins. No real-money pricing is defined.' },
+  currency: { name: 'Shadow Coins', simulated: true, note: 'Prices are in simulated coins. No real-money pricing is defined.' },
   rarities: RARITIES.map((id) => ({ id, ...RARITY_META[id] })),
   categories: categories.map((c) => ({ id: c.id, name: c.name, description: c.description, accent: c.accent, icon: c.icon, active: c.active ?? true })),
   gifts,

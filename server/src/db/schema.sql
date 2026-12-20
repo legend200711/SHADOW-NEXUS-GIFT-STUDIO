@@ -128,7 +128,7 @@ CREATE TABLE IF NOT EXISTS gifts (
 );
 CREATE INDEX IF NOT EXISTS idx_gifts_category ON gifts(category_id, status);
 
--- ── Nexus Coin wallet (simulated currency — no real money) ────────────
+-- ── Shadow Coin wallet (simulated currency — no real money) ────────────
 CREATE TABLE IF NOT EXISTS wallets (
   user_id         TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   balance         INTEGER NOT NULL DEFAULT 0 CHECK (balance >= 0),
@@ -140,7 +140,7 @@ CREATE TABLE IF NOT EXISTS wallets (
 CREATE TABLE IF NOT EXISTS coin_transactions (
   id              TEXT PRIMARY KEY,
   user_id         TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  type            TEXT NOT NULL CHECK (type IN ('starting_balance','daily_reward','promo_reward','gift_purchase','admin_grant','admin_deduct','refund')),
+  type            TEXT NOT NULL CHECK (type IN ('starting_balance','daily_reward','promo_reward','gift_purchase','admin_grant','admin_deduct','refund','earnings_conversion')),
   amount          INTEGER NOT NULL CHECK (amount <> 0),
   balance_after   INTEGER NOT NULL CHECK (balance_after >= 0),
   idempotency_key TEXT NOT NULL UNIQUE,  -- prevents duplicate transactions
@@ -242,3 +242,20 @@ CREATE TABLE IF NOT EXISTS trusted_devices (
   created_at    TEXT NOT NULL,
   last_seen_at  TEXT NOT NULL
 );
+
+-- ── Creator earnings (SIMULATED) ─────────────────────────────────────
+-- Recipients earn a share of every gift they receive. Ledger: +gift rows, -conversion rows.
+CREATE TABLE IF NOT EXISTS creator_earnings (
+  id                  TEXT PRIMARY KEY,
+  user_id             TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type                TEXT NOT NULL CHECK (type IN ('gift','conversion')),
+  amount              INTEGER NOT NULL CHECK (amount <> 0),
+  gross               INTEGER NOT NULL DEFAULT 0,      -- gift price the share was taken from
+  share               REAL NOT NULL DEFAULT 0,
+  gift_transaction_id TEXT UNIQUE REFERENCES gift_transactions(id) ON DELETE CASCADE, -- one earning per gift
+  sender_id           TEXT,
+  gift_id             TEXT,
+  idempotency_key     TEXT NOT NULL UNIQUE,
+  created_at          TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_earnings_user ON creator_earnings(user_id, created_at);

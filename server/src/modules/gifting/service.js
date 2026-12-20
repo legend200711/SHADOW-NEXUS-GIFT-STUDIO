@@ -110,7 +110,8 @@ export function makeGifting(ctx) {
         db.run('INSERT INTO inventory_items (id, owner_id, gift_id, gift_transaction_id, received_at) VALUES (?,?,?,?,?)',
           newId('inv'), recipient.id, revealed?.id ?? g.id, id, input.createdAt ?? now());
         if (contextType === 'message') ctx.messages.insert(senderId, recipient.id, message, id, input.createdAt);
-        return { id, duplicate: false, recipientId: recipient.id, gift: g, revealed };
+        const earned = ctx.earnings.creditGift({ giftTransactionId: id, recipientId: recipient.id, senderId, giftId: g.id, pricePaid: g.price, createdAt: input.createdAt });
+        return { id, duplicate: false, recipientId: recipient.id, gift: g, revealed, earned: earned?.amount ?? 0 };
       });
 
       const tx = transactionView(result.id);
@@ -118,7 +119,7 @@ export function makeGifting(ctx) {
         const shown = result.revealed ?? result.gift;
         ctx.notifications.create(result.recipientId, 'gift', {
           actorId: senderId, entityType: 'gift_transaction', entityId: result.id,
-          data: { giftName: shown.name, giftId: shown.id, rarity: shown.rarity, message, contextType, mystery: !!result.revealed, artworkUrl: tx.revealedGift?.artworkUrl ?? tx.gift.artworkUrl },
+          data: { giftName: shown.name, giftId: shown.id, rarity: shown.rarity, message, contextType, mystery: !!result.revealed, earned: result.earned, artworkUrl: tx.revealedGift?.artworkUrl ?? tx.gift.artworkUrl },
         });
         publish(result.recipientId, 'gift', deliveryPayload(tx));
         ctx.activity.log(senderId, 'gift.send', 'gift_transaction', result.id, { gift: result.gift.name, to: result.recipientId, price: result.gift.price, context: contextType });

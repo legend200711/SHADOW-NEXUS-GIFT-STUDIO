@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { loadConfig } from '../server/src/config.js';
 import { createContext } from '../server/src/app.js';
 import { seedIfEmpty } from '../server/src/db/seed.js';
+import { runMigrations } from '../server/src/db/migrations.js';
 import { DEMO_PASSWORD } from '../server/src/db/seed-data.js';
 
 const config = loadConfig();
@@ -19,6 +20,7 @@ if (reset) {
 
 const ctx = createContext(config);
 const result = seedIfEmpty(ctx);
+for (const m of await runMigrations(ctx)) console.log(`Migration ${m}`);
 const count = (t) => ctx.db.get(`SELECT COUNT(*) n FROM ${t}`).n;
 console.log(result ? 'Seeded demo data.' : 'Database already contains data; nothing seeded (use `npm run reset` to start over).');
 console.log(`  users: ${count('users')}  posts: ${count('posts')}  gifts: ${count('gifts')}  categories: ${count('gift_categories')}  gift transactions: ${count('gift_transactions')}`);

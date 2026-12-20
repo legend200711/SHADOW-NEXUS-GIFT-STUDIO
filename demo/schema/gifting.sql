@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS gifts (
 
 CREATE INDEX IF NOT EXISTS idx_gifts_category ON gifts(category_id, status);
 
--- ── Nexus Coin wallet (simulated currency — no real money) ────────────
+-- ── Shadow Coin wallet (simulated currency — no real money) ────────────
 CREATE TABLE IF NOT EXISTS wallets (
   user_id         TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   balance         INTEGER NOT NULL DEFAULT 0 CHECK (balance >= 0),
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS wallets (
 CREATE TABLE IF NOT EXISTS coin_transactions (
   id              TEXT PRIMARY KEY,
   user_id         TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  type            TEXT NOT NULL CHECK (type IN ('starting_balance','daily_reward','promo_reward','gift_purchase','admin_grant','admin_deduct','refund')),
+  type            TEXT NOT NULL CHECK (type IN ('starting_balance','daily_reward','promo_reward','gift_purchase','admin_grant','admin_deduct','refund','earnings_conversion')),
   amount          INTEGER NOT NULL CHECK (amount <> 0),
   balance_after   INTEGER NOT NULL CHECK (balance_after >= 0),
   idempotency_key TEXT NOT NULL UNIQUE,  -- prevents duplicate transactions

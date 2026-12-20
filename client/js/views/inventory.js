@@ -20,7 +20,7 @@ export async function render(el, _p, query) {
     const { stats } = await api.get('/inventory/me/stats');
     root.querySelector('[data-stats]').innerHTML = String(html`<div class="grid grid-4">
       <div class="stat"><div class="k">Gifts received</div><div class="v">${stats.total}</div><div class="sub">${stats.unique} unique</div></div>
-      <div class="stat" style="--c:#ffb02e"><div class="k">Collection value</div><div class="v">${fmt(stats.value)}</div><div class="sub">Nexus Coins</div></div>
+      <div class="stat" style="--c:#ffb02e"><div class="k">Collection value</div><div class="v">${fmt(stats.value)}</div><div class="sub">Shadow Coins</div></div>
       <div class="stat" style="--c:#ff4d8d"><div class="k">Favorites</div><div class="v">${stats.favorites}</div><div class="sub">${stats.displayed}/6 on profile</div></div>
       <div class="stat" style="--c:#39ff88"><div class="k">Achievements</div><div class="v">${stats.achievementsUnlocked}/${stats.achievementsTotal}</div><div class="sub">${stats.sent} gifts sent</div></div></div>`);
     return stats;
@@ -34,7 +34,7 @@ export async function render(el, _p, query) {
         <select class="select" data-rar style="width:auto" aria-label="Rarity"><option value="">All rarities</option>${['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'].map((r) => html`<option value="${r}" ${f.rarity === r ? 'selected' : ''}>${r}</option>`)}</select></div>
       ${items.length ? html`<div class="gift-grid">${items.map((i) => giftCard(i.gift, {
         action: 'replay', dataId: i.id,
-        corner: html`<span role="button" tabindex="0" class="icon-btn" style="width:32px;height:32px;${i.favorite ? 'color:#ff4d8d;border-color:#ff4d8d' : ''}" data-action="fav" data-id="${i.id}" title="${i.favorite ? 'Unfavorite' : 'Favorite'}" aria-label="Toggle favorite">${ic('star')}</span><span role="button" tabindex="0" class="icon-btn" style="width:32px;height:32px;${i.displayed ? 'color:#2ee6ff;border-color:#2ee6ff' : ''}" data-action="display" data-id="${i.id}" title="${i.displayed ? 'Remove from profile' : 'Display on profile'}" aria-label="Toggle display on profile">${ic('eye')}</span>`,
+        corner: html`<span role="button" tabindex="0" class="icon-btn" style="width:44px;height:44px;${i.favorite ? 'color:#ff4d8d;border-color:#ff4d8d' : ''}" data-action="fav" data-id="${i.id}" title="${i.favorite ? 'Unfavorite' : 'Favorite'}" aria-label="Toggle favorite">${ic('star')}</span><span role="button" tabindex="0" class="icon-btn" style="width:44px;height:44px;${i.displayed ? 'color:#2ee6ff;border-color:#2ee6ff' : ''}" data-action="display" data-id="${i.id}" title="${i.displayed ? 'Remove from profile' : 'Display on profile'}" aria-label="Toggle display on profile">${ic('eye')}</span>`,
         extra: html`<span class="text-muted" style="font-size:12px;margin-top:6px">from ${i.sender.displayName} · ${timeAgo(i.receivedAt)}${i.fromMystery ? ' · mystery' : ''}</span>`,
       }))}</div>` : empty('box', 'No gifts here yet.')}`);
     body().querySelector('[data-cat]').onchange = (e) => { f.category = e.target.value; loadItems(); };

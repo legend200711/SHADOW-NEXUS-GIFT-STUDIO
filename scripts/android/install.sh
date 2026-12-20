@@ -25,6 +25,18 @@ if (maj < 22 || (maj === 22 && min < 13)) { console.error("Node.js " + process.v
 try { require("node:sqlite"); } catch { console.error("This Node.js build has no built-in SQLite (node:sqlite), which the studio needs."); process.exit(1); }
 console.log("Node.js " + process.versions.node + " with built-in SQLite: OK");'
 
+if [ -f "$DIR/data/studio.db" ]; then
+  say "Backing up your data before updating"
+  bash "$DIR/scripts/android/backup.sh" || echo "(backup failed; continuing)"
+fi
+
+WAS_RUNNING=0
+if [ -f "$DIR/data/server.pid" ] && kill -0 "$(cat "$DIR/data/server.pid")" 2>/dev/null; then
+  say "Stopping the running studio so the update can load"
+  WAS_RUNNING=1
+  bash "$DIR/scripts/android/stop.sh" || true
+fi
+
 say "Getting the latest studio code"
 if [ -d "$DIR/.git" ]; then git -C "$DIR" pull --ff-only || echo "(could not update; continuing with the code you have)"; fi
 cd "$DIR"
@@ -37,6 +49,11 @@ for s in start stop backup; do
   printf '#!/usr/bin/env bash\nbash "%s/scripts/android/%s.sh"\n' "$DIR" "$s" > "$HOME/.shortcuts/Gift Studio - ${s^}"
   chmod +x "$HOME/.shortcuts/Gift Studio - ${s^}"
 done
+
+if [ "$WAS_RUNNING" = 1 ]; then
+  say "Starting the updated studio"
+  bash "$DIR/scripts/android/start.sh" || true
+fi
 
 say "Done"
 cat <<MSG

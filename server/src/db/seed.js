@@ -2,7 +2,17 @@ import { hashPassword } from '../auth/passwords.js';
 import { now } from '../core/ids.js';
 import { normalizeAnimation } from '../../../shared/animation-schema.js';
 import { normalizeArt } from '../../../shared/gift-art.js';
+import { markMigrationsDone } from './migrations.js';
 import { CATEGORIES, GIFTS, USERS, POSTS, COMMENTS, FOLLOWS, MESSAGES, GIFT_SENDS, PROMO_CODES, DEMO_PASSWORD } from './seed-data.js';
+
+// Catalog row from seed-data → catalog.create() input (shared with migrations).
+export function giftInput([sku, name, description, price, rarity, category, art, effects, extra = {}]) {
+  return {
+    sku, name, description, price, rarity, categoryId: category, status: 'published',
+    art: normalizeArt(art), animation: normalizeAnimation({ duration: extra.duration ?? (rarity === 'common' ? 2600 : rarity === 'uncommon' ? 3000 : 3600), effects }),
+    availability: extra.availability ?? 'always', stock: extra.stock ?? null, isMystery: !!extra.mystery,
+  };
+}
 
 const ago = (hours) => new Date(Date.now() - hours * 3600e3).toISOString();
 
@@ -28,13 +38,9 @@ export function seed(ctx) {
     });
 
     const admin = ids.nexus_admin;
-    for (const [sku, name, description, price, rarity, category, art, effects, extra = {}] of GIFTS) {
-      const g = ctx.catalog.create(admin, {
-        sku, name, description, price, rarity, categoryId: category, status: 'published',
-        art: normalizeArt(art), animation: normalizeAnimation({ duration: extra.duration ?? (rarity === 'common' ? 2600 : rarity === 'uncommon' ? 3000 : 3600), effects }),
-        availability: extra.availability ?? 'always', stock: extra.stock ?? null, isMystery: !!extra.mystery, createdAt: ago(300),
-      });
-      giftIds[sku] = g.id;
+    for (const row of GIFTS) {
+      const g = ctx.catalog.create(admin, { ...giftInput(row), createdAt: ago(300) });
+      giftIds[row[0]] = g.id;
     }
     for (const [sku, , , , , , , , extra = {}] of GIFTS) {
       if (extra.mystery) ctx.catalog.update(admin, giftIds[sku], { mysteryPool: extra.mystery.map((s) => giftIds[s]) });
@@ -77,6 +83,7 @@ export function seed(ctx) {
     db.run(`UPDATE notifications SET read_at = ? WHERE user_id = ? AND id NOT IN (SELECT id FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 3)`, now(), id, id);
   }
   db.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('seeded_at', ?)", now());
+  markMigrationsDone(ctx); // a fresh seed already contains everything the migrations would add
   ctx.activity.log(ids.nexus_admin, 'system.seed', null, null, { users: USERS.length, gifts: GIFTS.length });
   return { users: USERS.length, gifts: GIFTS.length, posts: POSTS.length, ids, giftIds, postIds };
 }

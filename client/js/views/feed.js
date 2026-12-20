@@ -82,7 +82,7 @@ export async function render(el, _params, query) {
   api.get('/users?filter=suggested').then(({ users }) => {
     root.querySelector('[data-side]').innerHTML = String(html`<div class="card"><div class="card-head">${ic('users')}<h3>Who to follow</h3></div>
       <div class="stack" style="--gap:12px">${users.slice(0, 6).map((u) => html`<div class="row">${userLine(u, { size: 36 })}<span class="spacer"></span><button class="btn sm" data-action="follow" data-id="${u.id}">Follow</button></div>`)}</div></div>
-      <div class="card"><div class="card-head">${ic('gift')}<h3>Gift a post</h3></div><p class="text-2" style="font-size:13.5px">Tap <strong style="color:#ffe2a3">Send gift</strong> on any post to reward its author. Gifts appear on the post and play a live animation for the recipient.</p></div>`);
+      <div class="card"><div class="card-head">${ic('gift')}<h3>Gift a post</h3></div><p class="text-2" style="font-size:13.5px">Tap <strong style="color:var(--coin)">Send gift</strong> on any post to reward its author. Gifts appear on the post and play a live animation for the recipient.</p></div>`);
   }).catch(() => {});
 
   await load();

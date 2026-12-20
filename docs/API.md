@@ -45,6 +45,18 @@ In public mode, `/demo-login` and `/demo-accounts` return 404, `/register` retur
 ## Wallet – `/api/wallet`
 `GET /` · `GET /transactions?type=` · `POST /daily` · `POST /promo { code }`
 
+Ledger types: `starting_balance`, `daily_reward`, `promo_reward`, `gift_purchase`, `admin_grant`, `admin_deduct`, `refund`, `earnings_conversion`.
+
+## Creator earnings – `/api/earnings` (simulated)
+When a gift is sent, its recipient earns `floor(price × CREATOR_SHARE)` (50% by default) in the same database transaction as the purchase. Lab test deliveries and free gifts earn nothing, and a replayed send never earns twice.
+
+| Endpoint | |
+|---|---|
+| `GET /` | `{ earnings: { available, lifetime, giftsCounted, converted, sharePercent, byDay[14], topGifts, topSupporters, recent } }` |
+| `POST /convert` | `{ amount \| all: true, idempotencyKey }` → moves earnings into the wallet 1:1 as an `earnings_conversion` transaction. Returns `{ converted, earnings, wallet, duplicate }`. Asking for more than is available returns 400. A replayed key converts nothing. |
+
+The admin overview (`GET /api/admin/overview`) includes `creatorEarnings: { earned, converted, outstanding, sharePercent, topCreators }`. Gift notifications carry `data.earned`.
+
 ## Inventory – `/api/inventory`
 `GET /:userId` (respects the owner's privacy setting) · `GET /:userId/showcase` · `GET /:userId/stats` · `GET /:userId/achievements` · `PUT /me/items/:id/favorite { value }` · `PUT /me/items/:id/display { value }` (max 6 displayed)
 

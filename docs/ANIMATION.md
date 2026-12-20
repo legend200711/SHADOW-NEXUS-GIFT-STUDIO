@@ -24,7 +24,7 @@ engine.skip(); engine.stop();
 
 Deliveries **queue**, so several gifts arriving at once play one after another. Clicking the card or pressing <kbd>Esc</kbd> skips the current one. Each animation draws on a DPR-aware canvas plus a DOM card, and the layer is removed once it finishes.
 
-The engine sizes the gift from the container's layout size: `scale = clamp(min(w, h) / 720, 0.45, 1.35)`. Because the Laboratory's device frames lay out at real logical resolutions (390×844 and 1280×800) and are only shrunk visually, the comparison you see there matches what each device would show.
+The engine sizes the gift from the container's layout size: `scale = clamp(min(w, h) / 720, 0.45, 1.2)`. The 1.2 cap keeps a gift from overwhelming a 12–14″ tablet. Because the Laboratory's device frames lay out at real tablet resolutions (962×601, 1280×800 and 800×1280) and are only shrunk visually, the comparison you see there matches what each device would show.
 
 ## Animation config
 

@@ -1,7 +1,10 @@
 // Demo content for the standalone studio. All accounts are TEST accounts.
 export const DEMO_PASSWORD = 'nexus123';
 
+export const FOUNDERS_CATEGORY = { id: 'founders', name: "Founder's Collection", description: 'Six original gifts from the founding of the studio. Limited editions, each with a signature reveal.', accent: '#5ff3ff', icon: 'gem' };
+
 export const CATEGORIES = [
+  FOUNDERS_CATEGORY,
   { id: 'hearts', name: 'Hearts and Appreciation', description: 'Say thank you, I care, and everything in between.', accent: '#ff4d8d', icon: 'heart' },
   { id: 'flowers', name: 'Flowers', description: 'Luminous blooms that never wilt.', accent: '#ff7ad9', icon: 'rose' },
   { id: 'animals', name: 'Animals', description: 'Companions from across the Nexus.', accent: '#ffb02e', icon: 'paw' },
@@ -28,7 +31,16 @@ const fx = {
 };
 
 // [sku, name, description, price, rarity, category, art, effects, extra]
+export const FOUNDERS_SKUS = ['founders-sigil', 'first-light', 'nexus-keystone', 'shadow-founders-crown', 'genesis-storm', 'the-first-flame'];
+
 export const GIFTS = [
+  // Founder's Collection — limited editions (500 each)
+  ['founders-sigil', "Founder's Sigil", 'The mark of the first builders, etched in living light.', 750, 'rare', 'founders', { icon: 'shield', primary: '#5ff3ff', secondary: '#39ff88', glow: '#2ee6ff', frame: 'shield' }, [fx.energy({ color: '#5ff3ff', rings: 2 }), fx.fly({ path: 'straight', from: 'bottom', size: 1.3, trailColor: '#5ff3ff' }), fx.particles({ color: '#5ff3ff', color2: '#39ff88', count: 60 })], { availability: 'limited', stock: 500 }],
+  ['first-light', 'First Light', 'The first spark that ever crossed the Nexus.', 450, 'rare', 'founders', { icon: 'star', primary: '#ffffff', secondary: '#5ff3ff', glow: '#bff9ff', frame: 'circle' }, [fx.fly({ path: 'spiral', size: 1.2, trailColor: '#bff9ff' }), fx.particles({ color: '#ffffff', color2: '#5ff3ff', count: 70, spread: 1.4 })], { availability: 'limited', stock: 500 }],
+  ['nexus-keystone', 'Nexus Keystone', 'The crystal that holds the whole network together.', 1500, 'epic', 'founders', { icon: 'gem', primary: '#5ff3ff', secondary: '#8b5cff', glow: '#5ff3ff', frame: 'hex' }, [fx.energy({ color: '#8b5cff', rings: 3, orbiters: 16 }), fx.lightning({ bolts: 3, color: '#5ff3ff', flash: false }), fx.fly({ path: 'arc', size: 1.4, trailColor: '#8b5cff' }), fx.particles({ color: '#5ff3ff', color2: '#8b5cff', count: 80 })], { availability: 'limited', stock: 500, duration: 3800 }],
+  ['shadow-founders-crown', "Shadow Founder's Crown", 'Obsidian and lightning, worn by the first of the Nexus.', 3500, 'legendary', 'founders', { icon: 'crown', primary: '#5ff3ff', secondary: '#1b1f3a', glow: '#2ee6ff', frame: 'diamond', background: '#03050c' }, [fx.reveal({ title: 'name', rayColor: '#5ff3ff', hold: 1600 }), fx.legendary({ aura: '#5ff3ff', beams: 12 }), fx.particles({ color: '#5ff3ff', color2: '#ffffff', count: 90 })], { availability: 'limited', stock: 500, duration: 4800 }],
+  ['genesis-storm', 'Genesis Storm', 'The storm the studio was born in. Blue lightning, green fire.', 5000, 'legendary', 'founders', { icon: 'stormOrb', primary: '#2ee6ff', secondary: '#39ff88', glow: '#2ee6ff', frame: 'diamond', background: '#020410' }, [fx.reveal({ rayColor: '#2ee6ff', hold: 1600 }), fx.lightning({ bolts: 6, thickness: 3 }), fx.flames({ color: '#b8ffd9', color2: '#39ff88', density: 60, height: 1.4 }), fx.particles({ color: '#2ee6ff', color2: '#39ff88', count: 100 })], { availability: 'limited', stock: 500, duration: 5000 }],
+  ['the-first-flame', 'The First Flame', 'The original fire of the Nexus. Only five hundred will ever exist.', 9000, 'mythic', 'founders', { icon: 'flame', primary: '#5ff3ff', secondary: '#39ff88', glow: '#5ff3ff', frame: 'diamond', background: '#020410' }, [fx.reveal({ rayColor: '#5ff3ff', hold: 2200 }), fx.legendary({ aura: '#5ff3ff', beams: 18, scale: 1.8 }), fx.flames({ color: '#d9fdff', color2: '#2ee6ff', density: 80, height: 1.8 }), fx.lightning({ bolts: 4, flash: false }), fx.particles({ color: '#5ff3ff', color2: '#ffffff', count: 120 })], { availability: 'limited', stock: 500, duration: 5600 }],
   // Hearts & Appreciation
   ['spark-heart', 'Spark Heart', 'A tiny heart that crackles with warmth.', 10, 'common', 'hearts', { icon: 'heart', primary: '#ff4d8d', secondary: '#ff9ccf', glow: '#ff4d8d' }, [fx.fly({ trailColor: '#ff4d8d' }), fx.hearts({ count: 10 })]],
   ['gratitude-star', 'Gratitude Star', 'For the people who light up your feed.', 25, 'common', 'hearts', { icon: 'star', primary: '#ffe066', secondary: '#ff9ccf', glow: '#ffd84a' }, [fx.fly({ path: 'spiral', trailColor: '#ffe066' }), fx.particles({ color: '#ffe066', color2: '#ffffff', count: 40 })]],

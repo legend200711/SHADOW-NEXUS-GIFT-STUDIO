@@ -1,4 +1,5 @@
-// Browser end-to-end tests (Playwright, pre-installed Chromium). Two live users, real UI, real animations.
+// Browser end-to-end tests (Playwright, pre-installed Chromium). Two live users, real UI, real animations,
+// on Android tablet viewports (the studio is tablet-only).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -12,7 +13,11 @@ const pageErrors = [];
 before(async () => { S = await boot(); browser = await chromium.launch(); });
 after(async () => { await browser?.close(); await S?.close(); });
 
-async function signIn(username, contextOpts = { viewport: { width: 1366, height: 860 } }) {
+// Common Android tablet sizes in CSS pixels (8" / 10–11" / 12–14"), landscape and portrait.
+const TABLETS = { land8: [962, 601], land11: [1280, 800], land14: [1480, 924], port8: [601, 962], port11: [800, 1280], port14: [924, 1480] };
+const tablet = (name) => { const [width, height] = TABLETS[name]; return { viewport: { width, height }, screen: { width, height }, hasTouch: true, isMobile: true }; };
+
+async function signIn(username, contextOpts = tablet('land11')) {
   const ctx = await browser.newContext(contextOpts);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => pageErrors.push(`${username}: ${e.message}`));
@@ -132,7 +137,7 @@ test('members cannot access administration or the lab', async () => {
   await admin.context().close();
 });
 
-test('Gift Lab preview plays without spending coins; mobile/desktop compare renders', async () => {
+test('Gift Lab preview plays without spending coins; tablet size comparison renders', async () => {
   const aria = await signIn('aria_designs');
   const b0 = await balanceOf(aria);
   await aria.goto(S.base + '/#/lab/storm-orb');
@@ -141,10 +146,9 @@ test('Gift Lab preview plays without spending coins; mobile/desktop compare rend
   await aria.waitForSelector('[data-stage] .nge-layer canvas');
   await aria.click('[data-action="tab"][data-tab="devices"]');
   await aria.click('[data-action="play-devices"]');
-  await aria.waitForSelector('[data-device="phone"] .nge-card');
-  await aria.waitForSelector('[data-device="desktop"] .nge-card');
-  const [phoneW, deskW] = await Promise.all(['phone', 'desktop'].map((d) => aria.$eval(`[data-device="${d}"] .nge-card`, (e) => e.offsetWidth)));
-  assert.ok(phoneW < deskW, `gift card is sized for each device (${phoneW} < ${deskW})`);
+  for (const d of ['t-land8', 't-land11', 't-port11']) await aria.waitForSelector(`[data-device="${d}"] .nge-card`);
+  const [smallW, largeW] = await Promise.all(['t-land8', 't-land11'].map((d) => aria.$eval(`[data-device="${d}"] .nge-card`, (e) => e.offsetWidth)));
+  assert.ok(smallW < largeW, `gift card is sized for each tablet (${smallW} < ${largeW})`);
   await aria.goto(S.base + '/#/wallet');
   await aria.waitForSelector('[data-testid="wallet-balance"]');
   assert.equal(Number((await aria.textContent('[data-testid="wallet-balance"]')).replace(/,/g, '')), b0);
@@ -164,22 +168,93 @@ test('reduced-motion setting replaces motion with a fade', async () => {
   await rook.context().close();
 });
 
-test('mobile layout: bottom navigation, drawer, no horizontal overflow', async () => {
-  const phone = await signIn('sable_night', { ...devices['iPhone 13'] });
-  assert.equal(await phone.isVisible('.bottom-nav'), true);
-  const sidebarX = await phone.$eval('.sidebar', (e) => e.getBoundingClientRect().right);
-  assert.ok(sidebarX <= 0, 'sidebar off-canvas');
-  for (const r of ['dashboard', 'feed', 'shop', 'inventory', 'wallet', 'messages', 'u/sable_night', 'notifications', 'settings', 'explore']) {
-    await phone.goto(S.base + '/#/' + r);
-    await phone.waitForTimeout(500);
-    const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    assert.ok(overflow <= 1, `${r} overflows horizontally by ${overflow}px`);
+test('tablet layouts: persistent sidebar, touch-sized controls, no horizontal overflow (8–14", both orientations)', async () => {
+  for (const name of Object.keys(TABLETS)) {
+    const page = await signIn('sable_night', tablet(name));
+    const portrait = name.startsWith('port');
+    for (const r of ['dashboard', 'feed', 'shop', 'inventory', 'wallet', 'earnings', 'messages', 'u/sable_night', 'notifications', 'settings', 'explore']) {
+      await page.goto(S.base + '/#/' + r);
+      await page.waitForTimeout(350);
+      const m = await page.evaluate(() => {
+        const sb = document.querySelector('.sidebar').getBoundingClientRect();
+        const visible = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+        const small = [...document.querySelectorAll('#main .btn, #main .input, #main .select, #main .tab, .nav-link, .icon-btn')]
+          .filter(visible).filter((e) => e.getBoundingClientRect().height < 40).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().height));
+        return { overflow: document.documentElement.scrollWidth - window.innerWidth, sbLeft: sb.left, sbWidth: sb.width, small, fontSize: parseFloat(getComputedStyle(document.body).fontSize) };
+      });
+      assert.ok(m.overflow <= 1, `${name} ${r} overflows horizontally by ${m.overflow}px`);
+      assert.equal(m.sbLeft, 0, `${name}: sidebar is persistent`);
+      assert.ok(portrait ? m.sbWidth >= 96 : m.sbWidth >= 220, `${name}: sidebar width ${m.sbWidth}`);
+      assert.deepEqual(m.small, [], `${name} ${r}: controls smaller than 40px`);
+      assert.ok(m.fontSize >= 16);
+    }
+    const labels = await page.$eval('.nav-link[href="#/shop"]', (a) => ({ full: getComputedStyle(a.querySelector('.l-full')).display, short: getComputedStyle(a.querySelector('.l-short')).display }));
+    assert.equal(labels.full === 'none', portrait, `${name}: ${portrait ? 'short' : 'full'} labels`);
+    assert.equal(await page.isVisible('.tablet-only'), false);
+    await page.context().close();
   }
-  await phone.click('.bottom-nav [data-action="drawer"]');
-  await phone.waitForFunction(() => document.querySelector('.sidebar').getBoundingClientRect().left >= 0);
-  await phone.click('.sidebar a[href="#/shop"]');
-  await phone.waitForSelector('.gift-card');
-  await phone.context().close();
+});
+
+test('Gift Lab: gift picker, editor and preview side by side in landscape, stacked in portrait', async () => {
+  for (const [name, side] of [['land11', true], ['land8', true], ['port8', false]]) {
+    const aria = await signIn('aria_designs', tablet(name));
+    await aria.goto(S.base + '/#/lab');
+    await aria.waitForSelector('.lab-preview [data-stage]');
+    await aria.click('[data-testid="lab-choose"]');
+    await aria.waitForSelector('.lab.picker-open .lab-item');
+    await aria.fill('[data-lq]', 'genesis');
+    await aria.click('.lab-item:has-text("Genesis Storm")');
+    await aria.waitForSelector('.lab:not(.picker-open)');
+    await aria.waitForSelector('.lab-bar strong:has-text("Genesis Storm")');
+    const [ed, pv] = await Promise.all(['.lab-editor > .card', '.lab-preview'].map((sel) => aria.$eval(sel, (e) => e.getBoundingClientRect().toJSON())));
+    if (side) assert.ok(pv.left >= ed.right && Math.abs(pv.top - ed.top) < 2, `${name}: preview beside editor`);
+    else assert.ok(pv.bottom <= ed.top + 1, `${name}: preview above editor`);
+    await aria.context().close();
+  }
+});
+
+test('on-screen keyboard: the focused field stays visible and dialogs fit the shrunken viewport', async () => {
+  const kai = await signIn('kai_storm');
+  await kai.goto(S.base + '/#/u/luna_shade');
+  await kai.click('[data-action="gift"]');
+  await kai.waitForSelector('.modal .gift-card');
+  await kai.click('.modal .gift-card:has-text("Storm Orb")');
+  await kai.click('.modal [data-next]');
+  // Simulate the keyboard: Android resizes the layout viewport (interactive-widget=resizes-content).
+  await kai.setViewportSize({ width: 1280, height: 380 });
+  const field = kai.locator('.modal [data-message]');
+  await field.focus();
+  await kai.waitForTimeout(700);
+  const r = await field.evaluate((e) => { const b = e.getBoundingClientRect(); const m = document.querySelector('.modal').getBoundingClientRect(); return { top: b.top, bottom: b.bottom, mTop: m.top, mBottom: m.bottom, h: innerHeight }; });
+  assert.ok(r.top >= 0 && r.bottom <= r.h, `focused field visible (${r.top}–${r.bottom} of ${r.h})`);
+  assert.ok(r.mTop >= 0 && r.mBottom <= r.h, 'dialog fits above the keyboard');
+  await kai.context().close();
+});
+
+test('creator earnings page converts earnings into Shadow Coins', async () => {
+  const luna = await signIn('luna_shade');
+  const b0 = await balanceOf(luna);
+  await luna.goto(S.base + '/#/earnings');
+  await luna.waitForSelector('[data-testid="earnings-available"]');
+  const avail = Number((await luna.textContent('[data-testid="earnings-available"]')).replace(/,/g, ''));
+  assert.ok(avail > 0, 'seeded gifts earned something');
+  await luna.click('[data-action="convert-all"]');
+  await luna.waitForFunction(() => document.querySelector('[data-testid="earnings-available"]')?.textContent.trim() === '0');
+  assert.equal(await balanceOf(luna), b0 + avail);
+  await luna.goto(S.base + '/#/wallet');
+  await luna.waitForSelector('[data-testid="tx-table"] td:has-text("Earnings converted")');
+  await luna.context().close();
+});
+
+test('phone-sized screens get the tablet-only notice', async () => {
+  const ctx = await browser.newContext({ ...devices['Pixel 7'] });
+  const page = await ctx.newPage();
+  await page.goto(S.base + '/');
+  await page.waitForSelector('.tablet-only');
+  assert.match(await page.textContent('.tablet-only'), /Designed for tablets/);
+  await page.click('.tablet-only [data-ok]');
+  assert.equal(await page.isVisible('.tablet-only'), false);
+  await ctx.close();
 });
 
 test('no uncaught page errors occurred', () => {

@@ -12,6 +12,7 @@ export async function render(el) {
     api.get('/inventory/me/stats'), api.get('/gifts/history?direction=received'), api.get('/users/online'),
     api.get('/gifts?sort=popular'), api.get('/notifications'), api.get('/auth/me'),
   ]);
+  const earn = (await api.get('/earnings').catch(() => ({ earnings: null }))).earnings;
   store.setUser(me.user);
   const w = me.user.wallet;
   const s = stats.stats;
@@ -32,10 +33,11 @@ export async function render(el) {
       </div>
     </section>
 
-    <div class="grid grid-4" style="margin-top:18px">
-      <div class="stat" style="--c:#ffb02e"><div class="k">Nexus Coins</div><div class="v">${fmt(w.balance)}</div><div class="sub">Streak: ${w.dailyStreak} day${w.dailyStreak === 1 ? '' : 's'}</div></div>
-      <div class="stat" style="--c:#2ee6ff"><div class="k">Gifts received</div><div class="v">${fmt(s.total)}</div><div class="sub">${s.unique} unique · ${fmt(s.value)} NXC value</div></div>
-      <div class="stat" style="--c:#39ff88"><div class="k">Gifts sent</div><div class="v">${fmt(s.sent)}</div><div class="sub">${fmt(s.spent)} NXC spent</div></div>
+    <div class="stat-row" style="margin-top:18px">
+      <div class="stat" style="--c:#2ee6ff"><div class="k">Shadow Coins</div><div class="v">${fmt(w.balance)}</div><div class="sub">Streak: ${w.dailyStreak} day${w.dailyStreak === 1 ? '' : 's'}</div></div>
+      <a class="stat" href="#/earnings" style="--c:#39ff88"><div class="k">Creator earnings</div><div class="v">${fmt(earn?.available)}</div><div class="sub">${fmt(earn?.lifetime)} SC lifetime · ${earn?.sharePercent ?? 0}% share</div></a>
+      <div class="stat" style="--c:#ff3df2"><div class="k">Gifts received</div><div class="v">${fmt(s.total)}</div><div class="sub">${s.unique} unique · ${fmt(s.value)} SC value</div></div>
+      <div class="stat" style="--c:#ffb02e"><div class="k">Gifts sent</div><div class="v">${fmt(s.sent)}</div><div class="sub">${fmt(s.spent)} SC spent</div></div>
       <div class="stat" style="--c:#b45cff"><div class="k">Achievements</div><div class="v">${s.achievementsUnlocked}/${s.achievementsTotal}</div><div class="sub">${me.user.stats.followers} followers</div></div>
     </div>
 
@@ -72,7 +74,7 @@ export async function render(el) {
       btn.disabled = true;
       const res = await api.post('/wallet/daily');
       store.setWallet(res.wallet);
-      toast({ title: `+${res.transaction.amount} Nexus Coins`, body: 'Daily reward claimed. See you tomorrow!', kind: 'success', iconName: 'coins' });
+      toast({ title: `+${res.transaction.amount} Shadow Coins`, body: 'Daily reward claimed. See you tomorrow!', kind: 'success', iconName: 'coins' });
       w.dailyClaimedToday = true; w.balance = res.wallet.balance; draw();
     },
     send: ({ id }) => openGiftFlow({ giftId: id, contextType: 'shop' }),
@@ -84,13 +86,13 @@ export async function render(el) {
 export function notifText(n) {
   const a = n.actor?.displayName ?? 'Someone';
   switch (n.type) {
-    case 'gift': return `${a} sent you ${n.data.giftName}${n.data.mystery ? ' (mystery reveal)' : ''}${n.isTest ? ' [TEST]' : ''}`;
+    case 'gift': return `${a} sent you ${n.data.giftName}${n.data.mystery ? ' (mystery reveal)' : ''}${n.data.earned ? ` · +${n.data.earned} SC earnings` : ''}${n.isTest ? ' [TEST]' : ''}`;
     case 'like': return `${a} liked your post`;
     case 'comment': return `${a} commented: “${n.data.excerpt ?? ''}”`;
     case 'follow': return `${a} started following you`;
     case 'message': return `${a} sent you a message`;
     case 'achievement': return `Achievement unlocked: ${n.data.name}`;
-    case 'coins': return `${a} granted you ${n.data.amount} Nexus Coins`;
+    case 'coins': return `${a} granted you ${n.data.amount} Shadow Coins`;
     default: return n.data.text ?? 'Notification';
   }
 }

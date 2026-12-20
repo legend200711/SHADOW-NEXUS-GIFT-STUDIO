@@ -1,8 +1,8 @@
 {
   "name": "shadow-nexus-gift-system",
-  "generatedAt": "2026-12-20T03:53:33.142Z",
-  "gifts": 39,
-  "categories": 10,
+  "generatedAt": "2026-12-20T05:04:35.992Z",
+  "gifts": 45,
+  "categories": 11,
   "files": [
     {
       "path": "INTEGRATION.md",
@@ -49,8 +49,20 @@
       "sha256": "9757afac799e2f13a38ca1dfec8e3f57e043d9c2a258760e2277b727c1d46253"
     },
     {
+      "path": "artwork/first-light.svg",
+      "sha256": "ecbcee73357908fb890ae9727bbc19ce682d252df912416399a4aae6a5c427ed"
+    },
+    {
+      "path": "artwork/founders-sigil.svg",
+      "sha256": "667801db8d4b7398fb2295853db757f64273ac51ff7c06b2a9e7a07b92baeb27"
+    },
+    {
       "path": "artwork/frostflake.svg",
       "sha256": "323878715a9b082ca014f5bf1ea231ce75c2d0ed390c607c6a9672c803ed8601"
+    },
+    {
+      "path": "artwork/genesis-storm.svg",
+      "sha256": "ef49133a710922c9d6a82a6f8e9aaa0df107a120d9d52b90417f66da707790f5"
     },
     {
       "path": "artwork/golden-chalice.svg",
@@ -93,6 +105,10 @@
       "sha256": "7800847e0058366e806c76c2399559a72b41f48ba417d393caff8660f26a7197"
     },
     {
+      "path": "artwork/nexus-keystone.svg",
+      "sha256": "856434633110d223d6a945a8ca1395a6c395c201fc325e4ede25372be2e9f8ff"
+    },
+    {
       "path": "artwork/nexus-kitten.svg",
       "sha256": "10d4b1983e1b538ae6c9680b3a4cfea6c125b0a0497dc423cd7242eb81cc8eb4"
     },
@@ -115,6 +131,10 @@
     {
       "path": "artwork/shadow-cache.svg",
       "sha256": "91235b5faac86b827bcdfef996875db341e17a5cd0fd7f2353c8150a5c63a994"
+    },
+    {
+      "path": "artwork/shadow-founders-crown.svg",
+      "sha256": "0affccc703d50bb820758d1cc60e98054af9fa0b8b6bf7adf24ea7801dc9b4e8"
     },
     {
       "path": "artwork/shadow-raven.svg",
@@ -155,6 +175,10 @@
     {
       "path": "artwork/surprise-box.svg",
       "sha256": "61848422697018ed6e4bd70d0a7d8bc21ae9e0b1f91f901031dc7469a3c91eca"
+    },
+    {
+      "path": "artwork/the-first-flame.svg",
+      "sha256": "fc9b96f95f314b56bb3c5b89cdae5cf44e27ee0c1857da1ed3a6682837f35bca"
     },
     {
       "path": "artwork/thunder-aegis.svg",
@@ -206,7 +230,7 @@
     },
     {
       "path": "catalog.json",
-      "sha256": "c326f4a775994498637fffded0dbea317a34d3106a364f0849cc5f00704135b5"
+      "sha256": "482a3bb92d0b059d1c1d18af7c27b5c8f1fead257b0d65f60ca20d3543164540"
     },
     {
       "path": "engine/effects/box-explode.js",
@@ -258,7 +282,7 @@
     },
     {
       "path": "engine/stage.js",
-      "sha256": "53dfdd8a8f7357daf11dcc3f0e9cfda2b1d2bc9fbf85392e63618fea3c0b4513"
+      "sha256": "65448e6abc0fd78264733d62745523a585576d275323944a36e97f7561573249"
     },
     {
       "path": "favicon.svg",
@@ -266,11 +290,11 @@
     },
     {
       "path": "index.html",
-      "sha256": "af80f80916c8532fa06bec3882de86ea3b202a56643f419ebf620219eb7f0343"
+      "sha256": "06c60c6f1972b8902925ae1cfa5ff4c91ad87efd6c0b3621cebaeda85ddc65b7"
     },
     {
       "path": "schema/gifting.sql",
-      "sha256": "544cc983676b677f80010d260e83f9c7adbf5f3091b039f7bb112d30ba59c623"
+      "sha256": "a65129d48e86282c2acb56fd81f149883571018d97ec92d9cca78493bed03a17"
     },
     {
       "path": "shared/animation-schema.js",

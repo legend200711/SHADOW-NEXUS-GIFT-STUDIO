@@ -3,6 +3,7 @@
 import { loadConfig } from './src/config.js';
 import { createContext, createApp } from './src/app.js';
 import { seedIfEmpty } from './src/db/seed.js';
+import { runMigrations } from './src/db/migrations.js';
 import { preparePublicMode } from './src/auth/public-mode.js';
 
 export async function startServer(overrides = {}) {
@@ -12,6 +13,7 @@ export async function startServer(overrides = {}) {
     const seeded = seedIfEmpty(ctx);
     if (seeded && !overrides.quiet) console.log(`[studio] seeded demo data: ${seeded.users} users, ${seeded.gifts} gifts, ${seeded.posts} posts`);
   }
+  for (const m of await runMigrations(ctx)) if (!overrides.quiet) console.log(`[studio] migration ${m}`);
   if (config.publicMode) {
     const p = preparePublicMode(ctx); // throws (and the server refuses to start) if the owner account is not configured
     if (!overrides.quiet) console.log(`[studio] PUBLIC MODE: owner admin @${p.owner}${p.created ? ' created' : ''}; demo login off; registration ${config.allowRegistration ? 'open' : 'closed'}${p.scrambled ? `; demo password disabled on ${p.scrambled} accounts` : ''}`);

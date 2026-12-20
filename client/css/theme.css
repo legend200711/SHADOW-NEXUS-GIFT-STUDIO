@@ -13,6 +13,7 @@
   --text-2: #b8c7e0;
   --muted: #7d8eac;
   --blue: #2ee6ff;
+  --coin: #c9f6ff;            /* Shadow Coin amounts */
   --blue-2: #1f6bff;
   --blue-3: #4cc9ff;
   --green: #39ff88;
@@ -30,16 +31,17 @@
   --font: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   --display: 'Orbitron', 'Inter', 'Segoe UI', sans-serif;
   --sidebar: 264px;
-  --topbar: 64px;
+  --topbar: 72px;
   --ease: cubic-bezier(.2, .8, .2, 1);
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body {
   font-family: var(--font);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
