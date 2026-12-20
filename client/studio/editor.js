@@ -30,6 +30,8 @@ export const TOOL_LIST = [
 
 export async function openEditor(root, projectId, { mode = null } = {}) {
   const { project } = await api.get(`/projects/${projectId}`);
+  // 3D gifts are edited in the 3D studio
+  if (project.doc?.kind === '3d') { location.replace(`/#/project/${project.id}`); return () => {}; }
   const prefs = store.user?.settings ?? {};
   const E = {
     root, project, doc: norm(project.doc), revision: project.revision,

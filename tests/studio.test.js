@@ -235,7 +235,8 @@ describe('gift testing laboratory', () => {
 
 describe("Founder's Hologram Series", () => {
   const SERIES = { 'holo-wolf': ['Hologram Wolf', 100, 'legendary'], 'holo-black-cat': ['Hologram Black Cat', 10, 'rare'], 'holo-raven': ['Hologram Raven', 50, 'epic'], 'holo-phoenix': ['Hologram Phoenix', 200, 'legendary'], 'holo-reaper': ['Hologram Reaper', 200, 'epic'], 'holo-dragon': ['Hologram Dragon', 500, 'exclusive'] };
-  const layerSig = (doc) => doc.layers.map((l) => `${l.type}:${l.name}:${l.shape?.fill?.color ?? ''}`).join('|');
+  const layerSig = (doc) => doc.scene.objects.map((o) => `${o.type}:${o.name}:${o.creature?.kind ?? o.primitive?.kind ?? ''}:${o.material.color}`).join('|') + '#' + doc.scene.effects.map((f) => f.type).join(',');
+  const CREATURE = { 'holo-wolf': 'wolf', 'holo-black-cat': 'cat', 'holo-raven': 'raven', 'holo-phoenix': 'phoenix', 'holo-reaper': 'reaper', 'holo-dragon': 'dragon' };
 
   test('six preloaded hologram gifts are published with editable animation documents', async () => {
     const { gifts } = await member.get('/gifts?category=holograms');
@@ -244,18 +245,27 @@ describe("Founder's Hologram Series", () => {
       const g = gifts.find((x) => x.sku === sku);
       assert.ok(g, `${sku} exists`);
       assert.deepEqual([g.name, g.price, g.rarity, g.status, g.protected, g.template], [name, price, rarity, 'published', false, sku]);
-      assert.ok(g.hasCreatorDoc, `${name} plays its layered animation`);
-      assert.match(g.thumbnailUrl, /^\/img\/holograms\/holo-[a-z-]+\.webp$/);
+      assert.ok(g.hasCreatorDoc, `${name} plays its 3D hologram`);
+      assert.match(g.thumbnailUrl, /^\/img\/holograms3d\/holo-[a-z-]+\.webp$/);
       assert.equal((await fetch(S.base + g.thumbnailUrl)).status, 200);
     }
     const { templates } = await designer.get('/templates');
     assert.deepEqual(templates.map((t) => t.sku), Object.keys(SERIES));
+    const materials = new Set(), envs = new Set();
     for (const t of templates) {
-      assert.ok(t.doc.layers.some((l) => l.name.startsWith('Hologram')), 'hologram figure layer');
-      assert.ok(t.doc.animation.effects.some((f) => f.type === 'holographic'), 'holographic effect');
-      assert.ok(t.doc.animation.simple.presets.length >= 2, 'Simple animation presets');
+      assert.equal(t.doc.kind, '3d');
+      const c = t.doc.scene.objects.find((o) => o.type === 'creature');
+      assert.equal(c?.creature.kind, CREATURE[t.sku], 'its own creature model, not a recolor');
+      assert.ok(t.doc.scene.objects.some((o) => o.primitive?.kind === 'platform'), 'energy platform');
+      assert.ok(t.doc.scene.effects.length >= 2, '3D effects');
+      assert.ok(t.doc.scene.timeline.presets.length >= 1 && t.doc.scene.timeline.tracks.length >= 2, 'Simple presets and Advanced part tracks');
+      assert.ok(t.doc.scene.timeline.tracks.some((tr) => tr.target.includes(':')), 'creature part animation');
       assert.equal(t.doc.meta.templateSku, t.sku);
+      assert.ok(t.legacy2d?.doc.layers.length >= 6, 'the earlier 2D design is kept as a legacy template');
+      materials.add(c.material.preset); envs.add(t.doc.scene.environment.preset);
     }
+    assert.equal(materials.size, 6, 'six distinct materials');
+    assert.ok(envs.size >= 5, 'distinct lighting environments');
   });
 
   test('each opens in the editor as layers; rarity and price can be changed and republished', async () => {
@@ -263,7 +273,8 @@ describe("Founder's Hologram Series", () => {
     for (const g of gifts) {
       const o = await admin.post(`/gifts/${g.id}/project`, {});
       assert.equal(o.status, 200, JSON.stringify(o.error));
-      assert.ok(o.project.doc.layers.length >= 6, `${g.name} has editable layers`);
+      assert.equal(o.project.doc.kind, '3d', `${g.name} opens as a 3D project`);
+      assert.ok(o.project.doc.scene.objects.length >= 2);
       assert.equal(o.project.doc.meta.templateSku, g.sku);
     }
     const raven = gifts.find((g) => g.sku === 'holo-raven');
@@ -282,8 +293,8 @@ describe("Founder's Hologram Series", () => {
     const p = (await admin.post(`/gifts/${wolf.id}/project`, {})).project;
     const pristine = (await admin.get('/templates')).templates.find((t) => t.sku === 'holo-wolf').template;
     const doc = structuredClone(p.doc);
-    doc.layers = doc.layers.filter((l) => !l.name.startsWith('Projector'));
-    doc.layers.find((l) => l.name === 'Hologram Wolf').shape.fill.color = '#ff3df2aa';
+    doc.scene.effects = doc.scene.effects.slice(1);
+    doc.scene.objects.find((o) => o.type === 'creature').material.color = '#ff3df2';
     const s = await admin.put(`/projects/${p.id}`, { doc, baseRevision: p.revision });
     assert.equal(s.status, 200, JSON.stringify(s.error));
     const t2 = (await admin.get('/templates')).templates.find((t) => t.sku === 'holo-wolf');
@@ -308,6 +319,9 @@ describe("Founder's Hologram Series", () => {
     assert.equal(n.project.gift.category.id, 'creations');
     assert.equal(n.project.doc.meta.templateSku, 'holo-dragon');
     assert.equal((await designer.post('/templates/holo-unicorn/new', {})).status, 404);
+    const old = await designer.post('/templates/holo-dragon/new', { legacy2d: true });
+    assert.equal(old.status, 201, JSON.stringify(old.error));
+    assert.ok(old.project.doc.kind !== '3d' && old.project.doc.layers.length >= 6, 'the 2D design can still be started');
     const cat = (await admin.get('/gifts?category=holograms')).gifts.find((g) => g.sku === 'holo-black-cat');
     const p = (await admin.post(`/gifts/${cat.id}/project`, {})).project;
     const d = await admin.post(`/projects/${p.id}/duplicate`);
@@ -327,7 +341,8 @@ describe("Founder's Hologram Series", () => {
     assert.equal(o.project.doc.meta.templateSku, 'holo-phoenix');
     const again = await member.post(`/gifts/${phoenix.id}/project`, {});
     assert.equal(again.project.id, o.project.id, 'the same copy is reopened');
-    const doc = { ...o.project.doc, layers: o.project.doc.layers.slice(1) };
+    const doc = structuredClone(o.project.doc);
+    doc.scene.effects = [];
     assert.equal((await member.put(`/projects/${o.project.id}`, { doc, baseRevision: o.project.revision })).status, 200);
     assert.equal((await member.post(`/projects/${o.project.id}/restore-template`)).status, 200, 'members can restore their own copy');
     const t = (await member.get('/templates')).templates.find((x) => x.sku === 'holo-phoenix');
@@ -366,7 +381,7 @@ describe("Founder's Hologram Series", () => {
       assert.equal(r.state.sender.wallet.balance, before.sender.wallet.balance - g.price);
       const d = await designer.get(`/testlab/gift-doc/${g.id}?source=published`);
       assert.equal(d.status, 200);
-      assert.ok(d.doc.layers.length >= 6 && d.doc.animation.effects.length >= 3, `${g.name} plays its hologram animation`);
+      assert.ok(d.doc.kind === '3d' && d.doc.scene.effects.length >= 2, `${g.name} plays its 3D hologram`);
     }
   });
 });

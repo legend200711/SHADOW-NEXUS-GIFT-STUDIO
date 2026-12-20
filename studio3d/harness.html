@@ -1,0 +1,22 @@
+<!doctype html><html><body style="margin:0;background:#000"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { buildCreature } from './src/engine/creatures.js';
+import { holographize } from './src/engine/holoMaterial.js';
+import { MATERIAL_PRESETS } from '@shared/hologram-presets.js';
+const q = new URLSearchParams(location.search);
+const c = document.getElementById('c'); const r = new THREE.WebGLRenderer({ canvas: c, antialias: true });
+r.setSize(innerWidth, innerHeight, false); r.setClearColor('#03060c');
+const s = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100);
+const kinds = (q.get('k') || 'wolf,cat,raven,phoenix,reaper,dragon').split(',');
+const yaw = Number(q.get('yaw') || 0.5);
+s.add(new THREE.AmbientLight('#335', 1)); const dl = new THREE.DirectionalLight('#fff', 2); dl.position.set(3, 5, 4); s.add(dl);
+const ctrls = [];
+kinds.forEach((k, i) => { const cr = buildCreature(k); const col = kinds.length > 3 ? i % 3 : i; const row = kinds.length > 3 ? Math.floor(i / 3) : 0;
+  cr.root.position.set((col - (Math.min(3, kinds.length) - 1) / 2) * 2.6, -row * 2.7, 0); cr.root.rotation.y = yaw; s.add(cr.root);
+  const h = holographize(cr.root); ctrls.push([cr, h]); });
+const rows = kinds.length > 3 ? 2 : 1; cam.position.set(0, 1.1 - (rows - 1) * 1.35, rows > 1 ? 11 : 6.5); cam.lookAt(0, 1.0 - (rows - 1) * 1.35, 0);
+const mode = q.get('mode') || 'hologram'; const t = Number(q.get('t') || 1.2);
+for (const [cr, h] of ctrls) { cr.motion(t, 1); h.update({ ...MATERIAL_PRESETS.electricBlue.params, mode }, { time: t * 1000 }); }
+r.render(s, cam); window.done = true;
+</script></body></html>

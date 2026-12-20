@@ -68,7 +68,7 @@ export function makeCatalog(ctx) {
     if (has('availableFrom')) out.available_from = input.availableFrom || null;
     if (has('availableUntil')) out.available_until = input.availableUntil || null;
     if (has('artworkUrl')) out.artwork_url = input.artworkUrl ? str(input.artworkUrl, 'Artwork', { max: 300, pattern: /^\/(uploads|art|assets)\// }) : null;
-    if (has('thumbnailUrl')) out.thumbnail_url = input.thumbnailUrl ? str(input.thumbnailUrl, 'Thumbnail', { max: 300, pattern: /^\/(assets\/|img\/holograms\/)/ }) : null;
+    if (has('thumbnailUrl')) out.thumbnail_url = input.thumbnailUrl ? str(input.thumbnailUrl, 'Thumbnail', { max: 300, pattern: /^\/(assets\/|img\/holograms(3d)?\/)/ }) : null;
     if (has('art')) out.art_json = JSON.stringify(normalizeArt(input.art));
     if (has('animation')) out.animation_json = JSON.stringify(normalizeAnimation(input.animation));
     if (has('isMystery')) out.is_mystery = input.isMystery ? 1 : 0;

@@ -5,6 +5,7 @@ import { requireAuth } from '../../auth/middleware.js';
 import { str } from '../../core/validate.js';
 import { newId, now } from '../../core/ids.js';
 import { EFFECT_DEFS, effectParams } from '../../../../shared/effect-defs.js';
+import { normalizeScene, normMaterial } from '../../../../shared/scene-schema.js';
 
 export function projectRoutes(ctx) {
   const r = express.Router();
@@ -45,18 +46,34 @@ export function templateRoutes(ctx) {
 }
 
 // Effects library: reusable, named effect settings.
+const PRESET3D = ['material3d', 'environment3d', 'effect3d', 'animation3d'];
+function clean3d(type, c) {
+  if (JSON.stringify(c).length > 32768) throw badRequest('Preset is too large.');
+  if (type === 'material3d') return normMaterial(c);
+  if (type === 'environment3d') { const s = normalizeScene({ environment: c.environment, lights: Array.isArray(c.lights) ? c.lights : undefined }); return { environment: s.environment, lights: s.lights }; }
+  if (type === 'effect3d') { const f = normalizeScene({ effects: [c] }).effects[0]; if (!f) throw badRequest('Unknown 3D effect type.'); delete f.id; delete f.target; return f; }
+  const tl = normalizeScene({ timeline: c }).timeline;
+  return { presets: tl.presets, duration: tl.duration, loop: tl.loop, speed: tl.speed };
+}
+
 export function presetRoutes(ctx) {
   const r = express.Router();
   const { db } = ctx;
   const view = (p) => ({ id: p.id, name: p.name, type: p.type, config: JSON.parse(p.config_json), updatedAt: p.updated_at });
   const clean = (body) => {
     const type = body.type;
+    if (PRESET3D.includes(type)) return { type, name: str(body.name, 'Preset name', { min: 1, max: 60 }), config: JSON.stringify(clean3d(type, body.config ?? {})) };
     if (!EFFECT_DEFS[type]) throw badRequest('Unknown effect type.');
     const c = body.config ?? {};
     return { type, name: str(body.name, 'Preset name', { min: 1, max: 60 }), config: JSON.stringify({ params: effectParams(type, c.params), place: c.place === 'below' ? 'below' : 'above', blend: typeof c.blend === 'string' ? c.blend.slice(0, 20) : EFFECT_DEFS[type].blend, opacity: Math.min(1, Math.max(0, Number(c.opacity ?? 1))) }) };
   };
   r.use(requireAuth);
-  r.get('/', (req, res) => res.json({ presets: db.all('SELECT * FROM effect_presets WHERE owner_id = ? ORDER BY updated_at DESC', req.user.id).map(view) }));
+  // ?scope=3d lists the 3D studio's presets (materials, environments, effects, animations); the default lists 2D effect presets.
+  r.get('/', (req, res) => {
+    const three = req.query.scope === '3d';
+    const rows = db.all('SELECT * FROM effect_presets WHERE owner_id = ? ORDER BY updated_at DESC', req.user.id).filter((p) => PRESET3D.includes(p.type) === three);
+    res.json({ presets: rows.map(view) });
+  });
   r.post('/', ah((req, res) => {
     const c = clean(req.body ?? {});
     const id = newId('efp');

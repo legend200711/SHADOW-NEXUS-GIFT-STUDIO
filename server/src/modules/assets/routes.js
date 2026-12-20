@@ -5,10 +5,10 @@ import { requireAuth } from '../../auth/middleware.js';
 
 export function assetRoutes(ctx) {
   const r = express.Router();
-  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: ctx.config.assetMaxBytes, files: 20 } });
+  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: Math.max(ctx.config.assetMaxBytes, ctx.config.modelMaxBytes), files: 20 } });
   r.use(requireAuth);
   r.post('/', upload.array('files', 20), ah((req, res) => {
-    if (!req.files?.length) throw badRequest('Choose at least one image.');
+    if (!req.files?.length) throw badRequest('Choose at least one image or 3D model.');
     const kind = req.body.kind || 'original';
     const out = [], errors = [];
     for (const f of req.files) {
@@ -18,7 +18,7 @@ export function assetRoutes(ctx) {
     if (!out.length) throw badRequest(errors[0]?.message ?? 'Upload failed.', { errors });
     res.status(201).json({ assets: out, errors });
   }));
-  r.get('/', ah((req, res) => res.json({ assets: ctx.assets.list(req.user.id, { kind: req.query.kind || 'original', q: req.query.q || '', archived: req.query.archived === '1' }) })));
+  r.get('/', ah((req, res) => res.json({ assets: ctx.assets.list(req.user.id, { kind: req.query.kind || 'original', q: req.query.q || '', archived: req.query.archived === '1', media: ['image', 'model', 'any'].includes(req.query.media) ? req.query.media : 'image' }) })));
   r.get('/:id', ah((req, res) => res.json({ asset: ctx.assets.get(req.params.id), usage: ctx.assets.usage(req.params.id) })));
   r.patch('/:id', ah((req, res) => res.json({ asset: ctx.assets.update(req.params.id, req.body ?? {}) })));
   r.post('/:id/preview', upload.single('file'), ah((req, res) => {

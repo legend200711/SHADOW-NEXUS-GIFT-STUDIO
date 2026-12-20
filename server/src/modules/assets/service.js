@@ -5,7 +5,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { newId, now } from '../../core/ids.js';
 import { badRequest, notFound } from '../../core/errors.js';
-import { imageInfo, videoInfo } from './image-info.js';
+import { imageInfo, videoInfo, modelInfo } from './image-info.js';
 
 export const ASSET_KINDS = ['original', 'layer', 'thumbnail', 'render'];
 const MAX_DIM = 16384;
@@ -35,7 +35,15 @@ export function makeAssets(ctx) {
         const v = videoInfo(buffer);
         if (v) info = { ...v, width: Math.max(0, Number(width) | 0), height: Math.max(0, Number(height) | 0), frames: 1 };
       }
-      if (!info) throw badRequest('Unsupported file. Upload PNG, JPG, WebP or GIF images.');
+      if (!info && kind === 'original') {
+        const m = modelInfo(buffer);
+        if (m?.invalid) throw badRequest(m.invalid);
+        if (m) {
+          if (buffer.length > config.modelMaxBytes) throw badRequest(`3D model is too large (max ${Math.round(config.modelMaxBytes / 1048576)} MB). Reduce texture sizes or polygon count.`);
+          info = m;
+        }
+      }
+      if (!info) throw badRequest('Unsupported file. Upload PNG, JPG, WebP or GIF images, or GLB / GLTF 3D models.');
       if (info.mime.startsWith('image/') && (!info.width || !info.height || info.width > MAX_DIM || info.height > MAX_DIM)) throw badRequest(`Image dimensions must be between 1 and ${MAX_DIM} pixels.`);
       if (sourceId && !row(sourceId)) throw badRequest('Unknown source asset.');
       const sha = crypto.createHash('sha256').update(buffer).digest('hex');
@@ -57,9 +65,12 @@ export function makeAssets(ctx) {
 
     get(id) { const a = row(id); if (!a) throw notFound('Artwork'); return view(a); },
 
-    list(ownerId, { kind = 'original', q = '', archived = false, limit = 200, all = false } = {}) {
+    list(ownerId, { kind = 'original', q = '', archived = false, limit = 200, all = false, media = 'image' } = {}) {
       const where = ['kind = ?', 'archived = ?'];
       const p = [kind, archived ? 1 : 0];
+      // media: 'image' (default, so 2D pickers never see models), 'model', or 'any'
+      if (media === 'image') where.push("mime NOT LIKE 'model/%'");
+      else if (media === 'model') where.push("mime LIKE 'model/%'");
       if (!all) { where.push('owner_id IS ?'); p.push(ownerId); }
       if (q) { where.push('name LIKE ?'); p.push(`%${q}%`); }
       return db.all(`SELECT * FROM assets WHERE ${where.join(' AND ')} ORDER BY created_at DESC LIMIT ?`, ...p, Math.min(500, limit)).map(view);

@@ -1,14 +1,36 @@
 # Testing
 
 ```bash
-npm test          # everything (serially): 77 tests — API + creator studio + persistence + browser E2E
+npm test          # everything (serially): 96 tests — API + creator studio + 3D studio + persistence + browser E2E (2D and 3D)
 npm run test:api  # API, studio projects/assets/testing lab, wallet integrity, RBAC, realtime, persistence, public mode, device lock
-npm run test:e2e  # Playwright editor flows on tablet viewports (~1–2 min)
+npm run test:e2e  # Playwright flows on tablet viewports: 2D editor (/classic.html) and 3D studio (/) (~1–2 min)
 ```
 
 Every test run starts its own server on a random port, with a fresh **temporary** database, upload folder and artwork folder. Tests never touch `data/studio.db` or `data/assets`. The E2E tests use Playwright's Chromium. Install it once with `npx playwright install chromium` if your machine doesn't have it.
 
 ## What is covered
+
+**3D studio API (`tests/studio3d.test.js`)**: 8 tests
+- **Models:**
+  - GLB upload, served byte-for-byte and listed separately from images
+  - truncated GLB, glTF 1.0 and `.gltf` files with external files rejected with clear reasons
+- **3D projects:**
+  - scenes (model, image and creature objects; effects; part keyframes) save and reload intact
+  - stale saves give 409, and missing assets are refused
+  - a 3D project can't be overwritten by a 2D document, or the reverse
+  - `.snxproj` packages carry their models to a new project
+- **Templates:** the six templates are distinct creatures with their 2D concepts kept, and new gifts can be made in 3D or from the 2D concept.
+- **3D presets:** material, environment and effect presets are private and separate from 2D presets; invalid ones are rejected.
+- **Upgrade:**
+  - an older database's 2D hologram gifts become 3D once
+  - the 2D designs are kept as versions
+  - the thumbnails switch to the 3D renders
+
+**3D studio browser flows (`tests/e2e3d.test.js`)**: 3 tests, with real WebGL via SwiftShader
+- **Full workflow:** Library → new gift from the Raven template → the 10-step workflow → Neon Green material → Energy Waves → a keyframe on the raven's head, with undo/redo → save, reload and check what persisted → PNG and GLB exports (checked by file signature) → simulated gift delivery.
+- **Portrait tablet:** panels become one-at-a-time drawers, with no horizontal overflow.
+- **Errors:** no page or console errors.
+
 
 **API (`tests/api.test.js`)**: 35 tests
 - **Platform:** the server reports standalone mode with simulated payments. The seed has ≥10 demo users and ≥30 gifts across all 10 categories plus the Founder's Collection (6 limited gifts, stock 500 each), and every gift has an id, name, description, price, rarity, artwork, animation, category and availability. Artwork renders as SVG.

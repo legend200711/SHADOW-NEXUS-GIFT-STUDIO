@@ -1,6 +1,6 @@
 // One-time data migrations for databases created by earlier versions (e.g. the copy on your tablet).
 // Each runs once and is recorded in `meta`, so later edits you make (deleting a gift, etc.) are never undone.
-import { ensureHolograms } from '../modules/catalog/holograms.js';
+import { ensureHolograms, upgradeHologramsTo3d } from '../modules/catalog/holograms.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -113,6 +113,14 @@ const MIGRATIONS = [
       const admin = ctx.db.get("SELECT id FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1");
       const r = ensureHolograms(ctx, { actorId: admin?.id ?? null });
       return `hologram series: ${r.created} added, ${r.kept} kept`;
+    },
+  },
+  {
+    // The hologram series becomes real 3D gifts. Earlier 2D designs are kept in each project's version history.
+    id: 'catalog:holograms-3d-v1',
+    run(ctx) {
+      const r = upgradeHologramsTo3d(ctx);
+      return `hologram series 3D: ${r.upgraded} upgraded, ${r.skipped} already 3D`;
     },
   },
   {

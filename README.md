@@ -2,6 +2,16 @@
 
 A professional **artwork and animated virtual-gift creation studio** for Android tablets (8–14″, landscape, touch). Upload artwork, build it up with layers and tools, bring it to life with blue lightning, flames and particles, then export it or publish it and test it with simulated Shadow Coins. It is an art studio first, not a social network.
 
+**New: the 3D Holographic Gift Production Lab** opens at `/`. It is a real-time Three.js studio with a 3D viewport, assets and layers on the left, properties and labs on the right, and a keyframe timeline at the bottom. It works through a 10-step workflow: Create, Import, Customize, Materials, Lighting, Effects, Animate, Gift info, Preview, Save/export.
+
+- **3D content:** import GLB/GLTF models and turn photos or 2D artwork into holographic images.
+- **Labs:** a Material Lab (8 hologram presets and your own), a Lighting Lab (7 environments), an Effects Lab (15 effects) and Simple or Advanced animation, with tracks for objects, creature parts, lights, effects and the camera.
+- **Preview Lab:** entrance and exit, a phone recipient view, a performance meter and simulated gifting.
+- **Export Center:** PNG, GIF, WebP, MP4, GLB/GLTF with baked animation, the project file, and export profiles.
+- **Six 3D gifts:** Wolf, Black Cat, Raven, Phoenix, Reaper and Dragon, each a distinct creature.
+
+The 2D studio described below is still available at `/classic.html`: it is the **2D artwork editor** and hosts the Testing Lab and Administration. See [docs/ARCHITECTURE-3D.md](docs/ARCHITECTURE-3D.md).
+
 - **Photoshop-style editor:** a tool bar on the left (Selection, Move, Transform, Crop, Brush, Eraser, Shapes, Text, Paint bucket, Color picker, Zoom, Hand), the canvas in the middle (pinch zoom, transparency checkerboard, grid, guides, safe area, snapping), panels on the right (Layers, Properties, Style, Color, Effects, Gift) and an animation timeline at the bottom. Undo/redo (120 steps), copy/paste, and layers you can duplicate, rename, lock, hide, reorder and group.
 - **Artwork upload:** PNG, JPG/JPEG, WebP and GIF from the Android file picker, several at a time, or by drag-and-drop or paste. Crop, resize, rotate and flip. Background removal, transparency, replace image, import layers from other projects, and combining several images. **Your original uploads are never changed or overwritten.** Edits are made on copies, and the original can always be restored.
 - **Simple animation mode:** 8 tap-to-apply presets: Blue Lightning, Blue Flames, Neon Glow, Magical Particles, Floating Gift, Energy Explosion, Legendary Entrance and Shadow Reveal. Each has color, speed and intensity controls, and you can stack overlays with one motion preset.
@@ -40,7 +50,8 @@ On first start the server creates `data/studio.db` and seeds the demo data. Open
 | `npm run backup` / `npm run restore -- <folder>` | Back up the database and uploads (safe while running) / restore a backup (studio stopped) |
 | `npm run export` | Export the gift system to `dist/gift-system-export/` ([details](docs/INTEGRATION.md)) |
 | `npm run build:pages` | Rebuild the static GitHub Pages demo in `demo/` (plus the root `index.html` redirect) from the pristine seeded catalog |
-| `npm test` | Full test suite: API, persistence and browser end-to-end |
+| `npm run build:app` | Rebuild the 3D studio (`studio3d/` → `client/app`, run `npm install` in `studio3d/` once). The built app is committed, so this is only needed after changing its source |
+| `npm test` | Full test suite: API, persistence and browser end-to-end (2D and 3D) |
 | `npm run test:api` / `npm run test:e2e` | Run only the API tests or only the browser tests |
 
 ### Configuration (`.env`)
@@ -120,7 +131,7 @@ Every account uses the password **`nexus123`** when running locally. In public m
 The automated suite does all of this headlessly (see [docs/TESTING.md](docs/TESTING.md)):
 
 ```bash
-npm test      # 77 tests: API, projects and assets, testing lab, persistence, public mode, device lock, and Playwright editor flows
+npm test      # 96 tests: API, projects and assets, 3D documents and models, testing lab, persistence, public mode, device lock, and Playwright flows for the 2D editor and the 3D studio (real WebGL via SwiftShader)
 ```
 
 ---
@@ -139,6 +150,7 @@ The export contains `catalog.json` (every category and gift with its art and ani
 
 ## Documentation
 
+- [docs/ARCHITECTURE-3D.md](docs/ARCHITECTURE-3D.md): the 3D studio: rendering pipeline, scene documents, Founder's Hologram Series, storage, saving, versions, recovery and backups
 - [docs/EDITOR.md](docs/EDITOR.md): the editor: tools, layers, panels, animation modes, effects, exports, autosave and recovery
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): module layout, data model, roles and permissions, wallet guarantees, realtime, isolation
 - [docs/API.md](docs/API.md): REST and Server-Sent Events reference

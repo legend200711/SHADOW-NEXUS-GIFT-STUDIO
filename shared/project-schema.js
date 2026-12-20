@@ -1,4 +1,5 @@
 // Editable gift project document — the single source of truth for a gift's artwork and animation.
+import { normalizeScene, sceneAssetIds, remapSceneAssets } from './scene-schema.js';
 // Plain JSON. Shared by the editor, the renderer, exports and the server (which validates with normalizeDoc).
 //
 // Pixels are never stored in the document: image/raster layers reference immutable assets by id, so
@@ -300,12 +301,20 @@ export function normalizeDoc(input, opts = {}) {
   d = isObj(d) ? d : {};
   const state = { count: 0, ids: new Set() };
   const layers = normLayers(d.layers, 0, state);
-  return {
+  const out = {
     version: DOC_VERSION,
     width: int(d.width, 1024, LIMITS.minSize, LIMITS.maxSize), height: int(d.height, 1024, LIMITS.minSize, LIMITS.maxSize),
     background: normBackground(d.background), layers,
     animation: normalizeAnimation(d.animation, state.ids, opts), view: normView(d.view), meta: normMeta(d.meta),
   };
+  if (d.kind === '3d') {
+    // 3D gift: the scene holds the content; the 2D animation mirrors its timing for generic code paths.
+    out.kind = '3d';
+    out.scene = normalizeScene(d.scene);
+    const tl = out.scene.timeline;
+    Object.assign(out.animation, { duration: tl.duration, fps: tl.fps, loop: tl.loop, poster: tl.poster });
+  }
+  return out;
 }
 
 // ── traversal helpers ───────────────────────────────────────────────
@@ -326,7 +335,7 @@ export function layerIdSet(doc) { return new Set(allLayers(doc).map((l) => l.id)
 
 /** Every asset id referenced by the document (originals included). */
 export function collectAssetIds(doc, { includeLocal = true } = {}) {
-  const ids = new Set();
+  const ids = new Set(sceneAssetIds(doc.scene).filter((a) => includeLocal || !LOCAL_ASSET_RE.test(a)));
   walkLayers(doc.layers, (l) => {
     for (const k of ['assetId', 'originalAssetId']) if (l[k] && (includeLocal || !LOCAL_ASSET_RE.test(l[k]))) ids.add(l[k]);
   });
@@ -335,6 +344,7 @@ export function collectAssetIds(doc, { includeLocal = true } = {}) {
 /** Replace asset ids throughout the document (e.g. local → uploaded). Mutates and returns doc. */
 export function remapAssets(doc, map) {
   walkLayers(doc.layers, (l) => { for (const k of ['assetId', 'originalAssetId']) if (l[k] && map[l[k]]) l[k] = map[l[k]]; });
+  if (doc.scene) remapSceneAssets(doc.scene, map);
   return doc;
 }
 export const cloneDoc = (doc) => JSON.parse(JSON.stringify(doc));

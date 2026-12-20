@@ -18,7 +18,9 @@ export function exportSize(doc, width) {
   const w = Math.max(16, Math.round(width));
   return { w, h: Math.max(16, Math.round((doc.height * w) / doc.width)) };
 }
+// `renderer` is the 2D renderer, or a function (t, { w, h, background }) → canvas (used by the 3D studio).
 function renderFrame(renderer, doc, t, { w, h, background }) {
+  if (typeof renderer === 'function') return renderer(t, { w, h, background });
   const d = background ? doc : { ...doc, background: { type: 'transparent' } };
   return renderToCanvas(renderer, d, t, { width: w, height: h, background: true });
 }
@@ -332,7 +334,8 @@ async function exportWithRecorder(renderer, doc, { w, h, fps, times, onProgress,
   rec.start();
   for (let i = 0; i < times.length; i++) {
     if (signal?.aborted) { rec.stop(); throw new DOMException('Export cancelled', 'AbortError'); }
-    renderer.render(ctx, doc, times[i], { scale: w / doc.width, background: true });
+    if (typeof renderer === 'function') { ctx.clearRect(0, 0, w, h); ctx.drawImage(renderer(times[i], { w, h, background: true }), 0, 0, w, h); }
+    else renderer.render(ctx, doc, times[i], { scale: w / doc.width, background: true });
     track.requestFrame?.();
     onProgress((i + 1) / times.length, `Recording frame ${i + 1} of ${times.length}`);
     await new Promise((r) => setTimeout(r, 1000 / fps));

@@ -116,7 +116,7 @@ export function artworkPicker(E, { title = 'Artwork library', multiple = true, o
 // ── import layers from another project ────────────────────────────────
 async function importLayers(E) {
   const { projects } = await api.get('/projects');
-  const others = projects.filter((p) => p.id !== E.project.id);
+  const others = projects.filter((p) => p.id !== E.project.id && p.kind !== '3d');
   const m = sheet({ title: 'Import layers from another project', body: others.length ? html`<div class="proj-pick">${others.map((p) => html`<button class="proj-tile" data-id="${p.id}">${p.thumbnailUrl ? html`<img src="${p.thumbnailUrl}" alt="">` : html`<span class="ph-img">${ic('image')}</span>`}<strong>${p.name}</strong><small>${p.stats.layers} layers</small></button>`)}</div>` : html`<p class="muted">You have no other projects yet.</p>` });
   m.body.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-id]');

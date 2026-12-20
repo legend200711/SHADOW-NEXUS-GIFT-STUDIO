@@ -107,7 +107,7 @@ export async function render(el) {
     delpreset: async () => { if (!(await confirmDialog({ title: 'Delete this preset?', text: 'Gifts that already use it keep their effect.', confirmLabel: 'Delete', danger: true }))) return; await api.del(`/presets/${st.presetId}`); st.presetId = null; await loadPresets(); drawDetail(); },
     apply: async () => {
       const { projects } = await api.get('/projects');
-      const m = modal({ title: 'Add this effect to a gift', wide: true, body: projects.length ? html`<div class="proj-pick">${projects.filter((p) => p.status !== 'archived').map((p) => html`<button class="proj-tile" data-id="${p.id}">${p.thumbnailUrl || p.gift?.artworkUrl ? html`<img src="${p.thumbnailUrl || p.gift.artworkUrl}" alt="">` : html`<span class="ph-img">${ic('image')}</span>`}<strong>${p.name}</strong><small>${p.stats.effects} effects</small></button>`)}</div>` : empty('image', 'Create a gift first.') });
+      const m = modal({ title: 'Add this effect to a gift', wide: true, body: projects.length ? html`<div class="proj-pick">${projects.filter((p) => p.status !== 'archived' && p.kind !== '3d').map((p) => html`<button class="proj-tile" data-id="${p.id}">${p.thumbnailUrl || p.gift?.artworkUrl ? html`<img src="${p.thumbnailUrl || p.gift.artworkUrl}" alt="">` : html`<span class="ph-img">${ic('image')}</span>`}<strong>${p.name}</strong><small>${p.stats.effects} effects</small></button>`)}</div>` : empty('image', 'Create a gift first.') });
       m.body.addEventListener('click', async (e) => {
         const b = e.target.closest('[data-id]');
         if (!b) return;

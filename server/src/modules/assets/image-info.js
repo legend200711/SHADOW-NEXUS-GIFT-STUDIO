@@ -99,3 +99,25 @@ export function videoInfo(b) {
   if (b.length >= 4 && b.readUInt32BE(0) === 0x1a45dfa3) return { mime: 'video/webm', ext: 'webm' };
   return null;
 }
+
+/**
+ * Identify a 3D model: binary glTF 2.0 (.glb) or self-contained JSON glTF 2.0 (.gltf with embedded data: URIs).
+ * Returns { mime, ext, width: 0, height: 0, frames: 1 } or null; throws { reason } for a glTF that can't be used on its own.
+ */
+export function modelInfo(b) {
+  if (b.length >= 20 && b.toString('ascii', 0, 4) === 'glTF') {
+    const version = b.readUInt32LE(4), total = b.readUInt32LE(8);
+    if (version !== 2) return { invalid: `This GLB is glTF version ${version}; only glTF 2.0 models are supported.` };
+    if (total > b.length) return { invalid: 'This GLB file is incomplete (it is shorter than its header says).' };
+    return { mime: 'model/gltf-binary', ext: 'glb', width: 0, height: 0, frames: 1 };
+  }
+  const head = b.toString('utf8', 0, Math.min(b.length, 64)).trimStart();
+  if (!head.startsWith('{')) return null;
+  let j;
+  try { j = JSON.parse(b.toString('utf8')); } catch { return null; }
+  if (!j || typeof j !== 'object' || !j.asset) return null;
+  if (String(j.asset.version ?? '').split('.')[0] !== '2') return { invalid: 'Only glTF 2.0 models are supported.' };
+  const ext = [...(j.buffers ?? []), ...(j.images ?? [])].map((x) => x?.uri).filter((u) => u && !String(u).startsWith('data:'));
+  if (ext.length) return { invalid: `This .gltf needs ${ext.length} separate file${ext.length > 1 ? 's' : ''} (${ext.slice(0, 3).join(', ')}). Export it as a single .glb, or as .gltf with embedded resources.` };
+  return { mime: 'model/gltf+json', ext: 'gltf', width: 0, height: 0, frames: 1 };
+}

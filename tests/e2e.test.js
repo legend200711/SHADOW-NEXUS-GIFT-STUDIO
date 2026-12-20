@@ -31,7 +31,7 @@ async function signIn(username, contextOpts = tablet('land11')) {
   const ctx = await browser.newContext(contextOpts);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => pageErrors.push(`${username}: ${e.message}`));
-  await page.goto(S.base + '/');
+  await page.goto(S.base + '/classic.html');
   await page.click(`[data-demo="${username}"]`);
   await page.waitForSelector('.hero-create');
   return page;
@@ -52,7 +52,7 @@ test('studio pages on tablets: persistent sidebar, no horizontal overflow (8–1
   for (const name of Object.keys(TABLETS)) {
     const page = await signIn('aria_designs', tablet(name));
     for (const r of ['home', 'library', 'holograms', 'artwork', 'effects', 'testlab', 'settings']) {
-      await page.goto(S.base + '/#/' + r);
+      await page.goto(S.base + '/classic.html#/' + r);
       await page.waitForTimeout(400);
       const m = await page.evaluate(() => {
         const sb = document.querySelector('.sidebar').getBoundingClientRect();
@@ -224,7 +224,7 @@ test('publish a gift and test it in the lab: deduction, 90/10 earnings, delivery
   await page.click('.modal [data-yes]');
   await page.waitForFunction(() => window.__studioEditor.project.status === 'published', null, { timeout: 20000 });
   const giftId = await page.evaluate(() => window.__studioEditor.project.gift.id);
-  await page.goto(S.base + '/#/testlab');
+  await page.goto(S.base + '/classic.html#/testlab');
   await page.waitForSelector('[data-f=giftId]');
   await page.selectOption('[data-f=giftId]', giftId);
   await page.waitForTimeout(300);
@@ -252,7 +252,7 @@ test('Founders Collection opens in the editor with its identity protected', asyn
 
 test("Founder's Hologram Series: six live previews, opens in the editor (Advanced), recolor, restore, lab send", async () => {
   const page = await signIn('nexus_admin');
-  await page.goto(S.base + '/#/holograms');
+  await page.goto(S.base + '/classic.html#/holograms');
   await page.waitForSelector('.holo-card canvas');
   const names = await page.$$eval('.holo-card strong', (s) => s.map((x) => x.textContent));
   assert.deepEqual(names, ['Hologram Wolf', 'Hologram Black Cat', 'Hologram Raven', 'Hologram Phoenix', 'Hologram Reaper', 'Hologram Dragon']);
@@ -287,7 +287,7 @@ test("Founder's Hologram Series: six live previews, opens in the editor (Advance
   const restored = await page.evaluate(() => window.__studioEditor.doc.layers.find((l) => l.name === 'Hologram Raven').style.glow.color);
   assert.equal(restored, before, 'original template restored');
   // test it in the lab straight away
-  await page.goto(S.base + '/#/holograms');
+  await page.goto(S.base + '/classic.html#/holograms');
   await page.waitForSelector('.holo-card');
   await page.click('.holo-card[data-sku="holo-dragon"] .holo-art');
   await page.click('.holo-side [data-action="test"]');
@@ -303,7 +303,7 @@ test("Founder's Hologram Series: six live previews, opens in the editor (Advance
 test('members cannot open the testing lab or administration', async () => {
   const page = await signIn('kai_storm');
   for (const r of ['testlab', 'admin']) {
-    await page.goto(S.base + '/#/' + r);
+    await page.goto(S.base + '/classic.html#/' + r);
     await page.waitForTimeout(400);
     assert.match(await page.textContent('#main'), /permission|not allowed|access/i, r);
   }
@@ -313,7 +313,7 @@ test('members cannot open the testing lab or administration', async () => {
 test('phone-sized screens get the tablet-only notice', async () => {
   const ctx = await browser.newContext({ ...devices['Pixel 7'] });
   const page = await ctx.newPage();
-  await page.goto(S.base + '/');
+  await page.goto(S.base + '/classic.html');
   await page.waitForSelector('.tablet-only');
   assert.match(await page.textContent('.tablet-only'), /Designed for tablets/);
   await ctx.close();

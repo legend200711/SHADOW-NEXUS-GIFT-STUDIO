@@ -18,14 +18,15 @@ export async function render(el) {
   const manager = store.can('gifts.manage');
   let list = [];
   try {
-    list = (await api.get('/templates')).templates;
+    // the series is 3D now; this classic page shows the original 2D concept designs
+    list = (await api.get('/templates')).templates.map((t) => ({ ...t, is3d: t.doc?.kind === '3d', doc: t.doc?.kind === '3d' ? (t.legacy2d?.doc ?? t.template) : t.doc })).filter((t) => t.doc?.layers);
     await assets.loadAll(list.flatMap((t) => collectAssetIds(t.doc))).catch(() => {});
   } catch (e) { root.innerHTML = String(empty('info', e.message)); return () => renderer.dispose(); }
   const st = { sel: list[0]?.sku ?? null, playing: !reduced, time: 0, cardsPlaying: new Set(reduced ? [] : list.map((t) => t.sku)) };
   const T = () => list.find((t) => t.sku === st.sel);
 
   root.innerHTML = String(html`<div class="page-head"><div class="titles"><h1>${ic('sparkle')} Founder's Hologram Series</h1>
-      <p>Six preloaded hologram gifts — wolf, black cat, raven, phoenix, reaper and dragon — with original holographic artwork, blue energy and editable animation. Open any of them in the editor to recolor, replace artwork, add effects or change rarity and price.</p></div>
+      <p>Six preloaded hologram gifts — wolf, black cat, raven, phoenix, reaper and dragon. They are full 3D holograms now: “Edit this gift” opens the 3D studio. The original 2D concept artwork shown here is preserved, and you can start an editable 2D copy of any of them.</p></div>
       <span class="badge solid holo-badge">${ic('check')} All preloaded gifts are fully editable</span></div>
     <div class="holo-page">
       <div class="holo-grid" data-grid>${list.map((t) => card(t))}</div>
@@ -59,8 +60,9 @@ export async function render(el) {
       <div class="field"><span>Open the animation in</span><div class="seg" role="group" aria-label="Animation mode">
         <button data-action="mode" data-mode="simple" class="${t.doc.animation.mode === 'simple' ? 'active' : ''}">Simple</button>
         <button data-action="mode" data-mode="advanced" class="${t.doc.animation.mode === 'advanced' ? 'active' : ''}">Advanced</button></div></div>
-      <button class="btn primary lg block" data-action="edit" data-sku="${t.sku}">${ic('edit')} Edit this gift</button>
+      <button class="btn primary lg block" data-action="edit" data-sku="${t.sku}">${ic('edit')} Edit this gift${t.is3d ? ' in 3D' : ''}</button>
       <div class="btnrow wrap">
+        ${t.is3d ? html`<button class="btn" data-action="concept2d" data-sku="${t.sku}">${ic('layers')} Edit the 2D concept</button>` : ''}
         <button class="btn" data-action="fromtpl" data-sku="${t.sku}">${ic('copy')} New gift from template</button>
         ${canLab ? html`<button class="btn" data-action="test" data-sku="${t.sku}">${ic('test')} Test in lab</button>` : ''}
       </div>
@@ -109,20 +111,29 @@ export async function render(el) {
       if (!t.gift) throw new Error('This hologram gift is not in the catalog.');
       ({ project: { id } } = await api.post(`/gifts/${t.gift.id}/project`, {}));
     }
+    if (t.is3d) { location.href = `/#/project/${id}`; return; }
     location.hash = `#/editor/${id}${mode ? `?mode=${mode}` : ''}`;
+  };
+  // a new draft gift from the original 2D concept, edited in this (classic) editor
+  const concept2d = async (sku, mode = null) => {
+    const { project } = await api.post(`/templates/${sku}/new`, { legacy2d: true });
+    toastOk('2D concept copy created', `${project.name} — the original concept artwork, ready to edit.`);
+    location.hash = `#/editor/${project.id}${mode ? `?mode=${mode}` : ''}`;
   };
   onAction(root, {
     select: (d) => { if (st.sel !== d.sku) { st.sel = d.sku; st.time = 0; st.playing = !reduced; refreshCards(); drawSide(); } },
     cardplay: (d) => { st.cardsPlaying.has(d.sku) ? st.cardsPlaying.delete(d.sku) : st.cardsPlaying.add(d.sku); refreshCards(); },
     play: () => { st.playing = !st.playing; drawSide(); },
     edit: (d) => open(d.sku).catch(toastError),
-    layers: (d) => open(d.sku, 'advanced').catch(toastError),
-    mode: (d) => open(st.sel, d.mode).catch(toastError),
+    layers: (d) => (T()?.is3d ? concept2d(d.sku, 'advanced') : open(d.sku, 'advanced')).catch(toastError),
+    mode: (d) => (T()?.is3d ? concept2d(st.sel, d.mode) : open(st.sel, d.mode)).catch(toastError),
+    concept2d: (d) => concept2d(d.sku).catch(toastError),
     fromtpl: async (d) => {
       try {
         const { project } = await api.post(`/templates/${d.sku}/new`, {});
         toastOk('New gift created', `${project.name} — a draft built from the original template.`);
-        location.hash = `#/editor/${project.id}`;
+        if ((project.kind ?? project.doc?.kind) === '3d') location.href = `/#/project/${project.id}`;
+        else location.hash = `#/editor/${project.id}`;
       } catch (e) { toastError(e); }
     },
     test: (d) => { const t = list.find((x) => x.sku === d.sku); location.hash = `#/testlab?gift=${t?.gift?.id ?? ''}`; },

@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 // Composition root: wires the independent modules together and builds the HTTP app.
 import path from 'node:path';
 import express from 'express';
@@ -123,8 +124,11 @@ export function createApp(ctx) {
   app.use('/art', artRoutes(ctx));
   app.use('/uploads', express.static(ctx.config.uploadDir, { maxAge: '1h', setHeaders: (res, p) => { if (p.endsWith('.svg')) res.set('Content-Security-Policy', "script-src 'none'"); } }));
   app.use('/shared', express.static(path.join(ROOT, 'shared')));
-  app.use(express.static(path.join(ROOT, 'client'), { extensions: ['html'] }));
-  app.get(/^\/(?!api|art|assets|uploads|shared).*/, (_req, res) => res.sendFile(path.join(ROOT, 'client', 'index.html')));
+  app.use(express.static(path.join(ROOT, 'client'), { extensions: ['html'], index: false }));
+  // The 3D studio (client/app, built from studio3d/) is the main application. The 2D shell stays at /classic.html.
+  const APP_INDEX = path.join(ROOT, 'client', 'app', 'index.html');
+  const CLASSIC_INDEX = path.join(ROOT, 'client', 'classic.html');
+  app.get(/^\/(?!api|art|assets|uploads|shared).*/, (_req, res) => res.sendFile(fs.existsSync(APP_INDEX) ? APP_INDEX : CLASSIC_INDEX));
   app.use(errorHandler);
   return app;
 }

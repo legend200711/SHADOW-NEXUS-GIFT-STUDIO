@@ -96,11 +96,11 @@ export async function render(el, _params, query) {
     canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
     const ctx = canvas.getContext('2d');
     cancelAnimationFrame(raf);
-    if (!raw) { // older gift without an editable document: show its artwork
+    if (!raw || raw.kind === '3d') { // no 2D document (older gift, or a 3D hologram: previewed in the 3D studio): show its artwork
       const img = new Image(); img.src = g.artworkUrl; await img.decode().catch(() => {});
       const s = Math.min(canvas.width, canvas.height) * 0.7;
       ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, (canvas.width - s) / 2, (canvas.height - s) / 2, s, s);
-      mark('anim', true, 'Artwork shown (this gift has no animation project yet)');
+      mark('anim', true, raw ? 'Artwork shown — this is a 3D hologram: its animation plays in the 3D studio Preview Lab' : 'Artwork shown (this gift has no animation project yet)');
       return;
     }
     const doc = normalizeDoc(raw, { effectTypes: EFFECT_TYPES });

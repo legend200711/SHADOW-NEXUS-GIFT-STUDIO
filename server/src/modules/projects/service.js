@@ -8,7 +8,10 @@ import { normalizeDoc, collectAssetIds, remapAssets, newDoc, ASSET_RE } from '..
 import { EFFECT_TYPES } from '../../../../shared/effect-defs.js';
 import { RARITIES } from '../../../../shared/rarity.js';
 import { founderBySku } from '../../../../shared/founders.js';
-import { HOLOGRAMS, hologramBySku, templateDoc } from '../../../../shared/holograms.js';
+import { HOLOGRAMS, hologramBySku, templateDoc as templateDoc2d } from '../../../../shared/holograms.js';
+import { HOLOGRAMS_3D, hologram3dBySku, template3dDoc } from '../../../../shared/holograms3d.js';
+// the Founder's Hologram Series is 3D; the earlier 2D designs stay available as legacy templates
+const templateDoc = (sku, { legacy2d = false } = {}) => (legacy2d ? templateDoc2d(sku) : template3dDoc(sku));
 import { zipRead, zipWrite } from './zip.js';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -56,7 +59,10 @@ export function makeProjects(ctx) {
       gift: g ? ctx.catalog.view(g, { admin: true }) : null,
       status: g?.status ?? 'draft',
       unpublishedChanges: g ? g.status !== 'published' || g.published_revision !== p.revision : true,
-      stats: { width: doc.width, height: doc.height, layers: countLayers(doc.layers), duration: doc.animation.duration, effects: doc.animation.effects.length, mode: doc.animation.mode },
+      kind: doc.kind === '3d' ? '3d' : '2d',
+      stats: doc.kind === '3d'
+        ? { kind: '3d', objects: doc.scene.objects.length, creatures: doc.scene.objects.filter((o) => o.type === 'creature').map((o) => o.creature.kind), models: doc.scene.objects.filter((o) => o.type === 'model').length, images: doc.scene.objects.filter((o) => o.type === 'image').length, lights: doc.scene.lights.length, effects: doc.scene.effects.length, tracks: doc.scene.timeline.tracks.length, duration: doc.scene.timeline.duration, mode: doc.scene.timeline.mode, environment: doc.scene.environment.preset, material: doc.scene.objects.find((o) => o.type !== 'primitive')?.material.preset ?? null }
+        : { kind: '2d', width: doc.width, height: doc.height, layers: countLayers(doc.layers), duration: doc.animation.duration, effects: doc.animation.effects.length, mode: doc.animation.mode },
     };
     if (withDoc) out.doc = doc;
     return out;
@@ -119,10 +125,13 @@ export function makeProjects(ctx) {
     },
 
     /** Save. baseRevision must match (optimistic concurrency); a stale save gets 409 and nothing is lost. */
-    save(user, id, { doc, baseRevision, name, thumbnailAssetId, version } = {}) {
+    save(user, id, { doc, baseRevision, name, thumbnailAssetId, version } = {}, { allowKindChange = false } = {}) {
       return db.tx(() => {
         const p = access(user, id);
         if (Number(baseRevision) !== p.revision) throw Object.assign(conflict('This project was changed elsewhere. Reload it to get the latest version.', 'revision_conflict'), { details: { revision: p.revision, updatedAt: p.updated_at } });
+        // a 3D project is never silently overwritten by a 2D document (or the reverse) — e.g. an older client
+        const was3d = JSON.parse(p.doc_json)?.kind === '3d', is3d = doc?.kind === '3d';
+        if (was3d !== is3d && !allowKindChange) throw badRequest(was3d ? 'This is a 3D project: open it in the 3D studio to edit it.' : 'This is a 2D artwork project: open it in the 2D artwork editor to edit it.', { reason: 'project_kind_mismatch' });
         const d = norm(doc);
         const json = checkDoc(d);
         const t = now();
@@ -190,7 +199,7 @@ export function makeProjects(ctx) {
     restore(user, id, versionId) {
       const v = api.version(user, id, versionId);
       const p = row(id);
-      const r = api.save(user, id, { doc: v.doc, baseRevision: p.revision });
+      const r = api.save(user, id, { doc: v.doc, baseRevision: p.revision }, { allowKindChange: true });
       db.tx(() => addVersion(row(id), JSON.stringify(norm(v.doc)), 'restore', user.id, `Restored revision ${v.revision}`));
       return { ...r, project: api.get(user, id) };
     },
@@ -232,23 +241,24 @@ export function makeProjects(ctx) {
 
     /** The preloaded templates (Founder's Hologram Series) with their live gifts and pristine documents. */
     templates() {
-      return HOLOGRAMS.map((h) => {
+      return HOLOGRAMS_3D.map((h) => {
         const g = db.get('SELECT * FROM gifts WHERE sku = ?', h.sku);
         return {
-          sku: h.sku, name: h.name, description: h.description, price: h.price, rarity: h.rarity,
+          sku: h.sku, name: h.name, description: h.description, price: h.price, rarity: h.rarity, creature: h.creature, identity: h.identity,
           gift: g ? ctx.catalog.view(g, { admin: true }) : null,
           projectId: g ? db.get('SELECT id FROM projects WHERE gift_id = ?', g.id)?.id ?? null : null,
           doc: g?.creator_doc_json ? JSON.parse(g.creator_doc_json) : h.build(),
           template: h.build(),
+          legacy2d: hologramBySku(h.sku) ? { name: hologramBySku(h.sku).name, doc: templateDoc2d(h.sku) } : null,
         };
       });
     },
 
     /** A brand-new draft gift from a pristine template; the template and the live gift are untouched. */
-    fromTemplate(user, sku, { name } = {}) {
-      const h = hologramBySku(sku);
+    fromTemplate(user, sku, { name, legacy2d = false } = {}) {
+      const h = legacy2d ? hologramBySku(sku) : hologram3dBySku(sku);
       if (!h) throw notFound('Template');
-      const nm = str(name || `${h.name} (custom)`, 'Gift name', { min: 2, max: 60 });
+      const nm = str(name || `${h.name} (${legacy2d ? '2D ' : ''}custom)`, 'Gift name', { min: 2, max: 60 });
       const out = api.create(user, { name: nm, doc: h.build(), gift: { name: nm, description: h.description, price: h.price, rarity: h.rarity, categoryId: 'creations' }, versionLabel: `From template: ${h.name}` });
       return api.get(user, out.id);
     },
@@ -261,7 +271,7 @@ export function makeProjects(ctx) {
         const sku = cur.meta?.templateSku;
         if (!sku || !hologramBySku(sku)) throw badRequest('This project was not made from a preloaded template.');
         addVersion(p, p.doc_json, 'manual', user.id, 'Before restoring the original template');
-        const json = checkDoc(norm(templateDoc(sku)));
+        const json = checkDoc(norm(templateDoc(sku, { legacy2d: cur.kind !== '3d' })));
         db.run('UPDATE projects SET doc_json = ?, revision = revision + 1, updated_at = ? WHERE id = ?', json, now(), p.id);
         const np = row(p.id);
         addVersion(np, json, 'restore', user.id, 'Original template');
