@@ -7,6 +7,7 @@ import { ensureFounders } from '../modules/catalog/founders.js';
 import { ensureHolograms } from '../modules/catalog/holograms.js';
 import { ensureUniverse } from '../modules/catalog/universe.js';
 import { retireGifts } from '../modules/catalog/retire.js';
+import { ensureClassic3d } from '../modules/catalog/classic3d.js';
 import { CATEGORIES, RETIRED_GIFT_SKUS, GIFTS, USERS, POSTS, COMMENTS, FOLLOWS, MESSAGES, GIFT_SENDS, PROMO_CODES, DEMO_PASSWORD } from './seed-data.js';
 
 // Catalog row from seed-data → catalog.create() input (shared with migrations).
@@ -52,6 +53,7 @@ export function seed(ctx) {
     ensureFounders(ctx, { actorId: admin }); // the original six Founders gifts (editable creator projects)
     ensureHolograms(ctx, { actorId: admin }); // Founder's Hologram Series (six editable templates)
     ensureUniverse(ctx, { actorId: admin });  // the holographic gift universe: 10 categories, collections, 66 gifts
+    ensureClassic3d(ctx);                      // the original catalog gifts get their own editable 3D designs
     ctx.testlab.ensureAccounts();            // demo_sender + demo_creator for the gift testing laboratory
 
     for (const [who, list] of Object.entries(FOLLOWS)) {

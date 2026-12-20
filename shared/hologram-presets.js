@@ -160,6 +160,17 @@ export const CREATURES = {
   nest: { label: "Ember nest", group: 'Scenery', parts: ["nest"] },
   lantern: { label: "Lantern", group: 'Scenery', parts: ["lantern"] },
   crystalCluster: { label: "Crystal cluster", group: 'Scenery', parts: ["crystals"] },
+  fox: { label: "Fox", group: 'Creatures', parts: ["body", "head", "tail"] },
+  owl: { label: "Owl", group: 'Creatures', parts: ["branch", "body", "wingL", "wingR", "head"] },
+  lion: { label: "Lion (flame mane)", group: 'Creatures', parts: ["body", "head", "mane", "tail"] },
+  twinHearts: { label: "Twin Flame Hearts", group: 'Hearts', parts: ["heartL", "heartR", "flame"] },
+  tulip: { label: "Tulip", group: 'Flowers & nature', parts: ["stem", "bloom"] },
+  chalice: { label: "Chalice", group: 'Royalty & luxury', parts: ["cup"] },
+  scepter: { label: "Scepter", group: 'Royalty & luxury', parts: ["staff", "orb"] },
+  aegis: { label: "Shield (lightning)", group: 'Royalty & luxury', parts: ["shield"] },
+  voidMask: { label: "Masquerade Mask", group: 'Dark fantasy', parts: ["stand", "mask"] },
+  nexusEye: { label: "All-seeing Eye", group: 'Dark fantasy', parts: ["base", "eye", "ringA", "ringB"] },
+  gratitudeStar: { label: "Star", group: 'Celebrations', parts: ["star", "sparkles"] },
 };
 export const CREATURE_GROUPS = ["Creatures", "Hearts", "Flowers & nature", "Royalty & luxury", "Music", "Dark fantasy", "Celebrations", "Elements & energy", "Seasonal", "Legendary", "Scenery"];
 export const PRIMITIVES = [['platform', 'Hologram platform'], ['sphere', 'Sphere'], ['box', 'Box'], ['torus', 'Ring'], ['cylinder', 'Cylinder'], ['cone', 'Cone'], ['crystal', 'Crystal'], ['plane', 'Plane']];

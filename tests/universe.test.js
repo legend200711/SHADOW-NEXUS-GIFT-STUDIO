@@ -102,6 +102,31 @@ describe('gift universe in the studio', () => {
     assert.ok(halloween.some((g) => g.sku === 'nx-jack-o-lantern') && halloween.every((g) => g.collections.some((c) => c.id === 'halloween')));
   });
 
+  test('every live gift opens in the editor, for designers and members, and has rendered artwork', async () => {
+    const { gifts } = await admin.get('/lab/gifts');
+    const live = gifts.filter((g) => g.status === 'published');
+    assert.ok(live.length > 100);
+    for (const g of live) {
+      assert.ok(g.hasCreatorDoc, `${g.sku} has an editable design`);
+      const d = await designer.post(`/gifts/${g.id}/project`, {});
+      assert.ok(d.status < 300, `${g.sku} opens for a designer: ${d.error?.message}`);
+      const m = await member.post(`/gifts/${g.id}/project`, {});
+      assert.ok(m.status < 300, `${g.sku} opens for a member: ${m.error?.message}`);
+      if (!g.protected) assert.equal(d.project.doc.kind, '3d', `${g.sku} is 3D`);
+      assert.equal((await fetch(s.base + g.artworkUrl)).status, 200, `${g.sku} artwork`);
+    }
+  });
+
+  test('the original gifts each have their own 3D model, artwork and a working "restore original"', async () => {
+    const { CLASSIC_3D } = await import('../shared/classic3d.js');
+    for (const sku of Object.keys(CLASSIC_3D)) assert.ok(fs.statSync(path.join(root, 'client/img/gifts3d/classic', `${sku}.webp`)).size > 4000, `${sku} artwork`);
+    const fox = (await designer.get('/lab/gifts/ember-fox')).gift;
+    const { project } = await designer.post(`/gifts/${fox.id}/project`, {});
+    assert.equal(project.doc.scene.objects.find((o) => o.id === 'ob_gift').creature.kind, 'fox');
+    const r = await designer.post(`/projects/${project.id}/restore-template`, {});
+    assert.equal(r.project.doc.scene.objects.find((o) => o.id === 'ob_gift').creature.kind, 'fox');
+  });
+
   test('prices, names and rarity are edited in the catalog (not in the scene)', async () => {
     const { gift } = await designer.get('/lab/gifts/nx-blue-diamond');
     const r = await designer.patch(`/lab/gifts/${gift.id}`, { price: 333, name: 'Blue Diamond Deluxe', rarity: 'exclusive' });
@@ -181,7 +206,9 @@ test('an existing database gains the universe once: categories renamed, Music ad
     UPDATE gifts SET category_id = 'royal' WHERE category_id = 'music'; DELETE FROM gift_categories WHERE id = 'music';
     UPDATE gift_categories SET name = 'Royal Collection' WHERE id = 'royal'; UPDATE gift_categories SET name = 'My Shadow Picks' WHERE id = 'shadow';
     DELETE FROM meta WHERE key = 'migration:catalog:universe-v1';
-    UPDATE gifts SET status = 'published' WHERE sku IN ('phoenix-reborn', 'mystery-orb'); DELETE FROM meta WHERE key = 'migration:catalog:retire-flat-v1';`);
+    UPDATE gifts SET status = 'published' WHERE sku IN ('phoenix-reborn', 'mystery-orb'); DELETE FROM meta WHERE key = 'migration:catalog:retire-flat-v1';
+    UPDATE gifts SET creator_doc_json = NULL, thumbnail_url = NULL WHERE sku IN ('storm-orb', 'ember-fox'); UPDATE gifts SET artwork_url = '/uploads/mine.png' WHERE sku = 'ember-fox';
+    DELETE FROM meta WHERE key = 'migration:catalog:classic-3d-v1';`);
   const kept = db.prepare("SELECT price FROM gifts WHERE sku = 'black-cat'").get().price;
   db.close();
   s = await boot({ dir });
@@ -196,5 +223,8 @@ test('an existing database gains the universe once: categories renamed, Music ad
   assert.equal((await a.get('/gifts/collections')).collections.length, UNIVERSE_COLLECTIONS.length);
   assert.equal((await a.get('/lab/gifts/phoenix-reborn')).gift.status, 'archived', 'the retired flat-art gifts are archived on upgrade');
   assert.equal((await a.get('/lab/gifts/mystery-orb')).gift.status, 'archived');
+  const orb = (await a.get('/lab/gifts/storm-orb')).gift, fox = (await a.get('/lab/gifts/ember-fox')).gift;
+  assert.ok(orb.hasCreatorDoc && orb.artworkUrl === '/img/gifts3d/classic/storm-orb.webp', 'an original gift gains its 3D design on upgrade');
+  assert.ok(fox.hasCreatorDoc && fox.artworkUrl.startsWith('/uploads/'), 'artwork you uploaded is kept');
   await s.close();
 });

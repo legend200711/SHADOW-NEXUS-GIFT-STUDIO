@@ -1,5 +1,6 @@
 import { hologramBySku } from '../../../../shared/holograms.js';
 import { universeBySku } from '../../../../shared/gift-universe.js';
+import { CLASSIC_3D } from '../../../../shared/classic3d.js';
 import { newId, now } from '../../core/ids.js';
 import { badRequest, conflict, notFound } from '../../core/errors.js';
 import { str, int, oneOf } from '../../core/validate.js';
@@ -18,7 +19,7 @@ export function inSeason(start, end, today = new Date().toISOString().slice(5, 1
   if (!start || !end) return true;
   return start <= end ? today >= start && today <= end : today >= start || today <= end;
 }
-const isTemplateSku = (sku) => !!(hologramBySku(sku) || universeBySku(sku));
+const isTemplateSku = (sku) => !!(hologramBySku(sku) || universeBySku(sku) || CLASSIC_3D[sku]);
 
 export function makeCatalog(ctx) {
   const { db } = ctx;

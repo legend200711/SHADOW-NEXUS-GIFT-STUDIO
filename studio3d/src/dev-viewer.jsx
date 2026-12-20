@@ -5,12 +5,13 @@ import { GiftScene, createFrameRecord } from './engine/GiftScene.jsx';
 import { QUALITY } from './engine/loaders.js';
 import { template3dDoc } from '@shared/holograms3d.js';
 import { universeDoc, universe2dDoc } from '@shared/gift-universe.js';
+import { classic3dDoc } from '@shared/classic3d.js';
 import { newScene, defaultObject, defaultEffect, normalizeScene, environmentFromPreset, lightsFromPreset, defaultMaterial } from '@shared/scene-schema.js';
 const q = new URLSearchParams(location.search);
 const envId = q.get('env') || 'darkLaboratory';
 const base = newScene({ environment: envId });
 const kind = q.get('k') || 'wolf';
-const scene = q.get('u') ? (q.get('v2') ? universe2dDoc(q.get('u')) : universeDoc(q.get('u'))).scene : q.get('sku') ? template3dDoc(q.get('sku')).scene : normalizeScene({ ...base, objects: [...base.objects, defaultObject('creature', { name: kind, creature: { kind }, position: [0, 0.19, 0], rotation: [0, 30, 0], material: defaultMaterial(q.get('mat') || 'electricBlue') })],
+const scene = q.get('c') ? classic3dDoc(q.get('c')).scene : q.get('u') ? (q.get('v2') ? universe2dDoc(q.get('u')) : universeDoc(q.get('u'))).scene : q.get('sku') ? template3dDoc(q.get('sku')).scene : normalizeScene({ ...base, objects: [...base.objects, defaultObject('creature', { name: kind, creature: { kind }, position: [0, 0.19, 0], rotation: [0, 30, 0], material: defaultMaterial(q.get('mat') || 'electricBlue') })],
   effects: (q.get('fx') || '').split(',').filter(Boolean).map((t) => defaultEffect(t)), timeline: { presets: (q.get('p') || '').split(',').filter(Boolean).map((id) => ({ id })) } });
 // ?cut=1: the gift alone on a transparent background (the cut-out used by its 2D holographic version)
 if (q.get('cut')) {

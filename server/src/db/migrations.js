@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { ensureFounders } from '../modules/catalog/founders.js';
 import { ensureUniverse } from '../modules/catalog/universe.js';
 import { retireGifts } from '../modules/catalog/retire.js';
+import { ensureClassic3d } from '../modules/catalog/classic3d.js';
 import { RETIRED_GIFT_SKUS } from './seed-data.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -142,6 +143,15 @@ const MIGRATIONS = [
     run(ctx) {
       const admin = ctx.db.get("SELECT id FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1");
       return `retired gifts: ${retireGifts(ctx, RETIRED_GIFT_SKUS, { actorId: admin?.id ?? null }).archived} archived`;
+    },
+  },
+  {
+    // The original catalog gifts had only a flat 2D badge and no editable source, so "Edit 3D" failed on them.
+    // Each gets its own 3D design and artwork; gifts you already designed are kept as they are.
+    id: 'catalog:classic-3d-v1',
+    run(ctx) {
+      const r = ensureClassic3d(ctx);
+      return `original gifts in 3D: ${r.upgraded} upgraded, ${r.kept} already had a design`;
     },
   },
   {

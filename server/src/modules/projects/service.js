@@ -13,8 +13,9 @@ import { HOLOGRAMS_3D, hologram3dBySku, template3dDoc } from '../../../../shared
 // the Founder's Hologram Series is 3D; the earlier 2D designs stay available as legacy templates
 import { universeBySku, universeDoc, universe2dDoc } from '../../../../shared/gift-universe.js';
 // the gift universe (shared/gift-universe.js) adds 66 more preloaded templates, each with a 2D holographic variant
-const isTemplate = (sku) => !!(hologramBySku(sku) || universeBySku(sku));
-const templateDoc = (sku, { legacy2d = false } = {}) => (universeBySku(sku) ? (legacy2d ? universe2dDoc(sku) : universeDoc(sku)) : legacy2d ? templateDoc2d(sku) : template3dDoc(sku));
+import { CLASSIC_3D, classic3dDoc } from '../../../../shared/classic3d.js';
+const isTemplate = (sku) => !!(hologramBySku(sku) || universeBySku(sku) || CLASSIC_3D[sku]);
+const templateDoc = (sku, { legacy2d = false } = {}) => (CLASSIC_3D[sku] ? classic3dDoc(sku) : universeBySku(sku) ? (legacy2d ? universe2dDoc(sku) : universeDoc(sku)) : legacy2d ? templateDoc2d(sku) : template3dDoc(sku));
 import { zipRead, zipWrite } from './zip.js';
 import fs from 'node:fs';
 import crypto from 'node:crypto';

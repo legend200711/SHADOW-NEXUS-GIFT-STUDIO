@@ -4,8 +4,9 @@ import { CREATURE_BUILDERS } from './creatures.js';
 import { PROP_BUILDERS_A } from './props.js';
 import { PROP_BUILDERS_B } from './props2.js';
 import { PROP_BUILDERS_C } from './props3.js';
+import { PROP_BUILDERS_D } from './props4.js';
 
-export const MODEL_BUILDERS = { ...CREATURE_BUILDERS, ...PROP_BUILDERS_A, ...PROP_BUILDERS_B, ...PROP_BUILDERS_C };
+export const MODEL_BUILDERS = { ...CREATURE_BUILDERS, ...PROP_BUILDERS_A, ...PROP_BUILDERS_B, ...PROP_BUILDERS_C, ...PROP_BUILDERS_D };
 
 const cache = new Map();
 export function buildCreature(kind) {

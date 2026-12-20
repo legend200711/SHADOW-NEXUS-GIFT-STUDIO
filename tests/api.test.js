@@ -38,9 +38,11 @@ describe('platform', () => {
     }
     assert.equal(new Set(gifts.map((g) => g.id)).size, gifts.length, 'ids unique');
   });
-  test('gift artwork renders as SVG', async () => {
+  test('gift artwork: the 3D render, with the original SVG badge still served', async () => {
     const g = await gift('storm-orb');
-    const res = await fetch(S.base + g.artworkUrl);
+    assert.equal(g.artworkUrl, '/img/gifts3d/classic/storm-orb.webp');
+    assert.equal((await fetch(S.base + g.artworkUrl)).status, 200);
+    const res = await fetch(`${S.base}/art/gift/${g.id}.svg`);
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type'), /svg/);
     assert.match(await res.text(), /<svg/);
