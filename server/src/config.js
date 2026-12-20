@@ -32,9 +32,11 @@ export function loadConfig(overrides = {}) {
     host: env.HOST ?? '127.0.0.1',
     dbPath: resolvePath(env.STUDIO_DB_PATH ?? './data/studio.db'),
     uploadDir: resolvePath(env.STUDIO_UPLOAD_DIR ?? './data/uploads'),
+    assetDir: resolvePath(env.STUDIO_ASSET_DIR ?? './data/assets'),
+    assetMaxBytes: Number(env.ASSET_MAX_MB ?? 40) * 1024 * 1024,
     startingBalance: Number(env.STARTING_BALANCE ?? 5000),
     // Simulated creator earnings: share of each received gift's price credited to the recipient (0–1).
-    creatorShare: Math.min(1, Math.max(0, Number(env.CREATOR_SHARE ?? 0.5))),
+    creatorShare: Math.min(1, Math.max(0, Number(env.CREATOR_SHARE ?? 0.9))),
     dailyReward: Number(env.DAILY_REWARD ?? 250),
     sessionTtlHours: Number(env.SESSION_TTL_HOURS ?? 168),
     autoSeed: (env.AUTO_SEED ?? 'true') !== 'false',

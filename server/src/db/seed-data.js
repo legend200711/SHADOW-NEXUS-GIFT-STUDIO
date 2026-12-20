@@ -1,7 +1,11 @@
 // Demo content for the standalone studio. All accounts are TEST accounts.
 export const DEMO_PASSWORD = 'nexus123';
 
-export const FOUNDERS_CATEGORY = { id: 'founders', name: "Founder's Collection", description: 'Six original gifts from the founding of the studio. Limited editions, each with a signature reveal.', accent: '#5ff3ff', icon: 'gem' };
+export const FOUNDERS_CATEGORY = { id: 'founders', name: 'Founders Collection', description: 'The six original Shadow Nexus gifts. Their names and prices are preserved; their artwork and animations can be upgraded in the editor.', accent: '#5ff3ff', icon: 'gem' };
+
+// New gifts designed in the editor start here (any category can be chosen when publishing).
+export const STUDIO_CATEGORY = { id: 'creations', name: 'Studio Creations', description: 'Original gifts designed in the creator studio.', accent: '#2ee6ff', icon: 'star' };
+export const RETIRED_CATEGORY = { id: 'retired', name: 'Retired', description: 'Gifts that are no longer offered.', accent: '#5b6788', icon: 'feather' };
 
 export const CATEGORIES = [
   FOUNDERS_CATEGORY,
@@ -15,6 +19,7 @@ export const CATEGORIES = [
   { id: 'royal', name: 'Royal Collection', description: 'Regalia fit for Nexus nobility.', accent: '#f5c542', icon: 'crown' },
   { id: 'legendary', name: 'Legendary Collection', description: 'Mythical beings summoned in full-screen glory.', accent: '#ff3df2', icon: 'dragon' },
   { id: 'mystery', name: 'Mystery Gifts', description: 'Who knows what waits inside? Revealed on delivery.', accent: '#9fb3c8', icon: 'question' },
+  STUDIO_CATEGORY,
 ];
 
 const fx = {
@@ -30,17 +35,11 @@ const fx = {
   reveal: (o = {}) => ({ type: 'reveal', ...o }),
 };
 
-// [sku, name, description, price, rarity, category, art, effects, extra]
-export const FOUNDERS_SKUS = ['founders-sigil', 'first-light', 'nexus-keystone', 'shadow-founders-crown', 'genesis-storm', 'the-first-flame'];
+// Founder's gifts invented by an earlier version of this studio (replaced by the original six in shared/founders.js).
+export const LEGACY_FOUNDER_SKUS = ['founders-sigil', 'first-light', 'nexus-keystone', 'shadow-founders-crown', 'genesis-storm', 'the-first-flame'];
 
+// [sku, name, description, price, rarity, category, art, effects, extra]
 export const GIFTS = [
-  // Founder's Collection — limited editions (500 each)
-  ['founders-sigil', "Founder's Sigil", 'The mark of the first builders, etched in living light.', 750, 'rare', 'founders', { icon: 'shield', primary: '#5ff3ff', secondary: '#39ff88', glow: '#2ee6ff', frame: 'shield' }, [fx.energy({ color: '#5ff3ff', rings: 2 }), fx.fly({ path: 'straight', from: 'bottom', size: 1.3, trailColor: '#5ff3ff' }), fx.particles({ color: '#5ff3ff', color2: '#39ff88', count: 60 })], { availability: 'limited', stock: 500 }],
-  ['first-light', 'First Light', 'The first spark that ever crossed the Nexus.', 450, 'rare', 'founders', { icon: 'star', primary: '#ffffff', secondary: '#5ff3ff', glow: '#bff9ff', frame: 'circle' }, [fx.fly({ path: 'spiral', size: 1.2, trailColor: '#bff9ff' }), fx.particles({ color: '#ffffff', color2: '#5ff3ff', count: 70, spread: 1.4 })], { availability: 'limited', stock: 500 }],
-  ['nexus-keystone', 'Nexus Keystone', 'The crystal that holds the whole network together.', 1500, 'epic', 'founders', { icon: 'gem', primary: '#5ff3ff', secondary: '#8b5cff', glow: '#5ff3ff', frame: 'hex' }, [fx.energy({ color: '#8b5cff', rings: 3, orbiters: 16 }), fx.lightning({ bolts: 3, color: '#5ff3ff', flash: false }), fx.fly({ path: 'arc', size: 1.4, trailColor: '#8b5cff' }), fx.particles({ color: '#5ff3ff', color2: '#8b5cff', count: 80 })], { availability: 'limited', stock: 500, duration: 3800 }],
-  ['shadow-founders-crown', "Shadow Founder's Crown", 'Obsidian and lightning, worn by the first of the Nexus.', 3500, 'legendary', 'founders', { icon: 'crown', primary: '#5ff3ff', secondary: '#1b1f3a', glow: '#2ee6ff', frame: 'diamond', background: '#03050c' }, [fx.reveal({ title: 'name', rayColor: '#5ff3ff', hold: 1600 }), fx.legendary({ aura: '#5ff3ff', beams: 12 }), fx.particles({ color: '#5ff3ff', color2: '#ffffff', count: 90 })], { availability: 'limited', stock: 500, duration: 4800 }],
-  ['genesis-storm', 'Genesis Storm', 'The storm the studio was born in. Blue lightning, green fire.', 5000, 'legendary', 'founders', { icon: 'stormOrb', primary: '#2ee6ff', secondary: '#39ff88', glow: '#2ee6ff', frame: 'diamond', background: '#020410' }, [fx.reveal({ rayColor: '#2ee6ff', hold: 1600 }), fx.lightning({ bolts: 6, thickness: 3 }), fx.flames({ color: '#b8ffd9', color2: '#39ff88', density: 60, height: 1.4 }), fx.particles({ color: '#2ee6ff', color2: '#39ff88', count: 100 })], { availability: 'limited', stock: 500, duration: 5000 }],
-  ['the-first-flame', 'The First Flame', 'The original fire of the Nexus. Only five hundred will ever exist.', 9000, 'mythic', 'founders', { icon: 'flame', primary: '#5ff3ff', secondary: '#39ff88', glow: '#5ff3ff', frame: 'diamond', background: '#020410' }, [fx.reveal({ rayColor: '#5ff3ff', hold: 2200 }), fx.legendary({ aura: '#5ff3ff', beams: 18, scale: 1.8 }), fx.flames({ color: '#d9fdff', color2: '#2ee6ff', density: 80, height: 1.8 }), fx.lightning({ bolts: 4, flash: false }), fx.particles({ color: '#5ff3ff', color2: '#ffffff', count: 120 })], { availability: 'limited', stock: 500, duration: 5600 }],
   // Hearts & Appreciation
   ['spark-heart', 'Spark Heart', 'A tiny heart that crackles with warmth.', 10, 'common', 'hearts', { icon: 'heart', primary: '#ff4d8d', secondary: '#ff9ccf', glow: '#ff4d8d' }, [fx.fly({ trailColor: '#ff4d8d' }), fx.hearts({ count: 10 })]],
   ['gratitude-star', 'Gratitude Star', 'For the people who light up your feed.', 25, 'common', 'hearts', { icon: 'star', primary: '#ffe066', secondary: '#ff9ccf', glow: '#ffd84a' }, [fx.fly({ path: 'spiral', trailColor: '#ffe066' }), fx.particles({ color: '#ffe066', color2: '#ffffff', count: 40 })]],
@@ -85,7 +84,7 @@ export const GIFTS = [
   ['celestial-lion', 'Celestial Lion', 'Its mane is woven from solar flares.', 5000, 'legendary', 'legendary', { icon: 'lion', primary: '#ffb02e', secondary: '#ff4d1f', glow: '#ffb02e', frame: 'shield' }, [fx.reveal({ rayColor: '#ffb02e' }), fx.legendary({ aura: '#ffb02e', beams: 16 }), fx.flames({ color: '#ffe066', color2: '#ff4d1f', density: 50 }), fx.particles({ color: '#ffb02e', color2: '#ffffff', count: 150 })], { duration: 5800 }],
   ['phoenix-reborn', 'Phoenix Reborn', 'Rises from blue flame in a storm of light.', 6000, 'legendary', 'legendary', { icon: 'phoenix', primary: '#2ee6ff', secondary: '#ff7a1f', glow: '#2ee6ff', frame: 'diamond' }, [fx.reveal({ rayColor: '#2ee6ff' }), fx.flames({ density: 90, height: 1.8 }), fx.legendary({ aura: '#2ee6ff', beams: 14 }), fx.particles({ color: '#2ee6ff', color2: '#ff7a1f', count: 160, gravity: -0.03 })], { duration: 6000 }],
   ['starborn-unicorn', 'Starborn Unicorn', 'Its horn channels pure starlight. Limited to 25.', 7500, 'legendary', 'legendary', { icon: 'unicornHorn', primary: '#ffffff', secondary: '#ff7ad9', glow: '#b45cff', frame: 'shield' }, [fx.reveal({ rayColor: '#b45cff' }), fx.legendary({ aura: '#b45cff', beams: 18 }), fx.flowers({ count: 12, color: '#ff7ad9' }), fx.particles({ color: '#ffffff', color2: '#b45cff', count: 160 })], { availability: 'limited', stock: 25, duration: 6000 }],
-  ['azure-storm-dragon', 'Azure Storm Dragon', 'The apex legend of the Nexus. Lightning made flesh.', 10000, 'mythic', 'legendary', { icon: 'dragon', primary: '#2ee6ff', secondary: '#39ff88', glow: '#2ee6ff', frame: 'diamond', background: '#020410' }, [fx.reveal({ rayColor: '#2ee6ff', hold: 2400 }), fx.legendary({ aura: '#2ee6ff', beams: 22, scale: 2 }), fx.lightning({ bolts: 10, thickness: 3.5, flicker: 5 }), fx.flames({ density: 80, height: 1.6 }), fx.energy({ color: '#39ff88', rings: 4, orbiters: 30 }), fx.particles({ color: '#2ee6ff', color2: '#39ff88', count: 200 })], { duration: 7000 }],
+  ['azure-storm-dragon', 'Azure Storm Dragon', 'The apex legend of the Nexus. Lightning made flesh.', 10000, 'exclusive', 'legendary', { icon: 'dragon', primary: '#2ee6ff', secondary: '#39ff88', glow: '#2ee6ff', frame: 'diamond', background: '#020410' }, [fx.reveal({ rayColor: '#2ee6ff', hold: 2400 }), fx.legendary({ aura: '#2ee6ff', beams: 22, scale: 2 }), fx.lightning({ bolts: 10, thickness: 3.5, flicker: 5 }), fx.flames({ density: 80, height: 1.6 }), fx.energy({ color: '#39ff88', rings: 4, orbiters: 30 }), fx.particles({ color: '#2ee6ff', color2: '#39ff88', count: 200 })], { duration: 7000 }],
   // Mystery
   ['mystery-orb', 'Mystery Orb', 'Reveals a random common-to-rare gift.', 100, 'uncommon', 'mystery', { icon: 'question', primary: '#9fb3c8', secondary: '#2ee6ff', glow: '#9fb3c8', frame: 'hex' }, [fx.box({ boxColor: '#1b2133', ribbonColor: '#9fb3c8' }), fx.particles({ color: '#9fb3c8', color2: '#2ee6ff' })], { mystery: ['spark-heart', 'gratitude-star', 'moonlit-rose', 'neon-tulip', 'nexus-kitten', 'spirit-butterfly', 'ember-fox', 'static-bolt', 'storm-orb', 'shadow-raven', 'frostflake', 'lucky-clover', 'party-balloons'] }],
   ['shadow-cache', 'Shadow Cache', 'A sealed cache from the Shadow Collection.', 250, 'rare', 'mystery', { icon: 'giftbox', primary: '#5a3dff', secondary: '#39ff88', glow: '#8b5cff', frame: 'shield', background: '#07040f' }, [fx.box({ boxColor: '#120a24', ribbonColor: '#39ff88', shards: 60 }), fx.energy({ color: '#39ff88', rings: 2 }), fx.particles({ color: '#8b5cff', color2: '#39ff88' })], { mystery: ['void-mask', 'shadow-raven', 'eye-of-the-nexus', 'shadow-wolf-alpha'] }],

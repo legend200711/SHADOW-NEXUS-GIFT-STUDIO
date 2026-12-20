@@ -1,0 +1,17 @@
+<!doctype html><body style="background:#111;margin:0"><div id=o></div>
+<script type=module>
+import { FOUNDERS } from '/shared/founders.js';
+import { createRenderer } from '/studio/renderer.js';
+const r = createRenderer();
+const times = [300, 900, 1600, 2600];
+for (const f of FOUNDERS) {
+  const doc = f.build();
+  for (const t of times) {
+    const c = document.createElement('canvas'); c.width = c.height = 200; c.style.cssText='background:#05070d;margin:2px';
+    r.render(c.getContext('2d'), doc, t, { scale: 200/1024 });
+    document.getElementById('o').appendChild(c);
+  }
+  document.getElementById('o').appendChild(document.createElement('br'));
+}
+document.title='done';
+</script></body>

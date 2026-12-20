@@ -34,7 +34,7 @@ bash ~/shadow-nexus-gift-studio/scripts/android/start.sh
 
 This starts the studio in the background and opens it in your browser. Pick a demo account (password `nexus123`) or create your own. In Chrome, use **⋮ → Add to Home screen** (or **Install app**). The studio then opens full-screen like a native app, in landscape or portrait.
 
-The studio is designed for the tablet's screen: a full sidebar in landscape, an icon rail in portrait, and large touch targets throughout. Rotate the tablet whenever you like; the layout adapts.
+The studio is designed for the tablet's screen. Studio pages have a full sidebar in landscape and an icon rail in portrait. The **editor opens full-screen**, best in landscape: tools on the left, canvas in the middle, panels on the right, timeline at the bottom. Draw with a finger or a stylus and pinch with two fingers to zoom. Uploads use Android's file picker (Gallery, Files or Drive), and exports are saved to your **Download** folder.
 
 | To… | Run (or tap the widget) |
 |---|---|
@@ -55,7 +55,7 @@ To make it reliable:
 
 ## Your data and backups
 
-- Everything is in `~/shadow-nexus-gift-studio/data`, inside Termux's private storage on the tablet.
+- Everything is in `~/shadow-nexus-gift-studio/data` (the database plus `data/assets`, your artwork library with every original upload), inside Termux's private storage on the tablet. Backups include the artwork.
 - **Uninstalling Termux, or clearing its storage in Android settings, deletes that folder.** Keep backups.
 - **Backup** saves a complete copy to `Download/GiftStudioBackups/studio-backup-<date-time>/`. It's safe while the studio is running. Copy those folders to a computer or cloud drive now and then.
 - **To restore**, stop the studio, then run:

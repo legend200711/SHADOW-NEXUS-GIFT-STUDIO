@@ -5,7 +5,7 @@ import { newId, now } from '../../core/ids.js';
 import { AppError, badRequest, notFound } from '../../core/errors.js';
 import { str, oneOf } from '../../core/validate.js';
 import { publish } from '../../core/events.js';
-import { RARITY_META } from '../../../../shared/rarity.js';
+import { RARITY_META, normalizeRarity } from '../../../../shared/rarity.js';
 
 const CONTEXTS = ['profile', 'post', 'message', 'shop'];
 
@@ -35,9 +35,9 @@ export function makeGifting(ctx) {
     pool = pool.map((id) => ctx.catalog.row(id)).filter((x) => x && x.status === 'published' && !x.is_mystery);
     if (!pool.length) pool = db.all("SELECT * FROM gifts WHERE status = 'published' AND is_mystery = 0");
     if (!pool.length) return null;
-    const total = pool.reduce((s, x) => s + RARITY_META[x.rarity].weight, 0);
+    const total = pool.reduce((s, x) => s + RARITY_META[normalizeRarity(x.rarity)].weight, 0);
     let roll = Math.random() * total;
-    for (const x of pool) { roll -= RARITY_META[x.rarity].weight; if (roll <= 0) return x; }
+    for (const x of pool) { roll -= RARITY_META[normalizeRarity(x.rarity)].weight; if (roll <= 0) return x; }
     return pool[pool.length - 1];
   }
 
@@ -59,12 +59,12 @@ export function makeGifting(ctx) {
     transactionView,
     deliveryPayload,
 
-    send(senderId, input) {
+    send(senderId, input, { allowDraft = false, contexts = CONTEXTS, extra = null } = {}) {
       const clientKey = str(input.idempotencyKey, 'Transaction key', { min: 8, max: 100 });
       const key = `gift:${senderId}:${clientKey}`;
       const giftId = str(input.giftId, 'Gift', { min: 1 });
       const message = str(input.message ?? '', 'Message', { max: 280 });
-      const contextType = oneOf(input.contextType ?? 'shop', 'Context', CONTEXTS);
+      const contextType = oneOf(input.contextType ?? 'shop', 'Context', contexts);
       const contextId = input.contextId ? str(input.contextId, 'Context id', { max: 60 }) : null;
 
       const result = db.tx(() => {
@@ -74,7 +74,7 @@ export function makeGifting(ctx) {
         const g = ctx.catalog.row(giftId);
         if (!g) throw notFound('Gift');
         const avail = ctx.catalog.availabilityOf(g);
-        if (!avail.purchasable) throw badRequest(`This gift is unavailable: ${avail.reason}.`);
+        if (!avail.purchasable && !(allowDraft && g.status === 'draft')) throw badRequest(`This gift is unavailable: ${avail.reason}.`);
 
         let recipientId = input.recipientId ? str(input.recipientId, 'Recipient', { max: 60 }) : null;
         if (contextType === 'post') {
@@ -121,7 +121,7 @@ export function makeGifting(ctx) {
           actorId: senderId, entityType: 'gift_transaction', entityId: result.id,
           data: { giftName: shown.name, giftId: shown.id, rarity: shown.rarity, message, contextType, mystery: !!result.revealed, earned: result.earned, artworkUrl: tx.revealedGift?.artworkUrl ?? tx.gift.artworkUrl },
         });
-        publish(result.recipientId, 'gift', deliveryPayload(tx));
+        publish(result.recipientId, 'gift', { ...deliveryPayload(tx), ...(extra ?? {}) });
         ctx.activity.log(senderId, 'gift.send', 'gift_transaction', result.id, { gift: result.gift.name, to: result.recipientId, price: result.gift.price, context: contextType });
         ctx.inventory.evaluate(result.recipientId);
         ctx.inventory.evaluate(senderId);

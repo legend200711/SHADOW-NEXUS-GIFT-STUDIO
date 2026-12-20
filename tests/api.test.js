@@ -27,10 +27,11 @@ describe('platform', () => {
     const { gifts } = await U.kai_storm.get('/gifts');
     assert.ok(gifts.length >= 30, `got ${gifts.length}`);
     const { categories } = await U.kai_storm.get('/gifts/categories');
-    assert.deepEqual(categories.map((c) => c.name), ["Founder's Collection", 'Hearts and Appreciation', 'Flowers', 'Animals', 'Shadow Collection', 'Lightning Collection', 'Birthday Collection', 'Holiday Collection', 'Royal Collection', 'Legendary Collection', 'Mystery Gifts']);
+    assert.deepEqual(categories.map((c) => c.name), ['Founders Collection', 'Hearts and Appreciation', 'Flowers', 'Animals', 'Shadow Collection', 'Lightning Collection', 'Birthday Collection', 'Holiday Collection', 'Royal Collection', 'Legendary Collection', 'Mystery Gifts', 'Studio Creations']);
     const founders = gifts.filter((g) => g.category.id === 'founders');
     assert.equal(founders.length, 6, 'six Founder\'s Collection gifts');
-    for (const g of founders) assert.ok(g.availability === 'limited' && g.stock === 500 && g.purchasable, `${g.name} is a limited edition`);
+    assert.deepEqual(founders.map((g) => [g.name, g.price]).sort((a, b) => a[1] - b[1]), [['Black Cat', 10], ['Shadow Lightning', 25], ['Blue Flame', 50], ['Wolf', 100], ['Grim Reaper', 200], ['STAY LEGENDARY', 300]]);
+    for (const g of founders) assert.ok(g.protected && g.hasCreatorDoc && g.purchasable, `${g.name} is a protected, playable Founders gift`);
     for (const g of gifts) {
       for (const f of ['id', 'name', 'description', 'price', 'rarity', 'artworkUrl', 'animation', 'category', 'availability']) assert.ok(g[f] !== undefined && g[f] !== '', `${g.name} missing ${f}`);
       assert.ok(g.animation.effects.length > 0);
@@ -296,7 +297,7 @@ describe('gift laboratory', () => {
     assert.equal(e.gift.animation.speed, 2);
     assert.equal((await U.aria_designs.post(`/lab/gifts/${c.gift.id}/publish`)).gift.status, 'published');
     assert.ok((await U.kai_storm.get('/gifts')).gifts.some((g) => g.id === c.gift.id));
-    assert.equal((await U.aria_designs.post(`/lab/gifts/${c.gift.id}/disable`)).gift.status, 'disabled');
+    assert.equal((await U.aria_designs.post(`/lab/gifts/${c.gift.id}/disable`)).gift.status, 'archived');
     assert.ok(!(await U.kai_storm.get('/gifts')).gifts.some((g) => g.id === c.gift.id));
     const logs = (await U.nexus_admin.get('/admin/logs?action=gift.update')).logs;
     assert.ok(logs.some((l) => l.entityId === c.gift.id && l.details.price?.to === 77));
@@ -304,15 +305,15 @@ describe('gift laboratory', () => {
   test('creator earnings: recipient earns the share, test deliveries earn nothing, conversion is exact', async () => {
     const g = await gift('storm-orb');
     const e0 = (await U.ivy_lumen.get('/earnings')).earnings;
-    assert.equal(e0.sharePercent, 50);
+    assert.equal(e0.sharePercent, 90);
     const r = await U.ember_quinn.post('/gifts/send', { giftId: g.id, recipientId: U.ivy_lumen.user.id, contextType: 'profile', idempotencyKey: key() });
     assert.equal(r.status, 201);
     const e1 = (await U.ivy_lumen.get('/earnings')).earnings;
-    assert.equal(e1.available, e0.available + Math.floor(g.price / 2));
-    assert.equal(e1.lifetime, e0.lifetime + Math.floor(g.price / 2));
+    assert.equal(e1.available, e0.available + Math.floor(g.price * 0.9));
+    assert.equal(e1.lifetime, e0.lifetime + Math.floor(g.price * 0.9));
     assert.equal(e1.recent[0].sender.id, U.ember_quinn.user.id);
     assert.equal(e1.byDay.length, 14);
-    assert.equal((await U.ivy_lumen.get('/notifications')).notifications.find((n) => n.type === 'gift').data.earned, Math.floor(g.price / 2));
+    assert.equal((await U.ivy_lumen.get('/notifications')).notifications.find((n) => n.type === 'gift').data.earned, Math.floor(g.price * 0.9));
     // duplicate send never earns twice
     const k = key();
     await U.ember_quinn.post('/gifts/send', { giftId: g.id, recipientId: U.ivy_lumen.user.id, contextType: 'profile', idempotencyKey: k });
@@ -412,7 +413,7 @@ describe('role-based access control', () => {
   });
   test('admin statistics & activity logs', async () => {
     const s = (await U.nexus_admin.get('/admin/stats/gifts')).stats;
-    assert.ok(s.top.length > 0 && s.byCategory.length === 11);
+    assert.ok(s.top.length > 0 && s.byCategory.length === 12);
     const l = (await U.nexus_admin.get('/admin/logs')).logs;
     assert.ok(l.some((x) => x.action === 'gift.send'));
   });

@@ -15,7 +15,8 @@ if (reset) {
   if (config.dbPath === ':memory:') throw new Error('Nothing to reset for an in-memory database.');
   for (const f of [config.dbPath, `${config.dbPath}-wal`, `${config.dbPath}-shm`]) fs.rmSync(f, { force: true });
   fs.rmSync(config.uploadDir, { recursive: true, force: true });
-  console.log(`Removed local database ${config.dbPath} and uploads in ${config.uploadDir}`);
+  fs.rmSync(config.assetDir, { recursive: true, force: true });
+  console.log(`Removed local database ${config.dbPath}, uploads in ${config.uploadDir} and artwork in ${config.assetDir}`);
 }
 
 const ctx = createContext(config);

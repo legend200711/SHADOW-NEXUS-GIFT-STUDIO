@@ -1,7 +1,7 @@
 {
   "name": "shadow-nexus-gift-studio",
   "version": "1.0.0",
-  "description": "Standalone social network + virtual gifting development studio (simulated coins, local DB, test accounts only).",
+  "description": "Tablet artwork and animated virtual-gift creation studio (layers, effects, keyframes, exports, simulated Shadow Coins testing lab). Local DB, test accounts only.",
   "type": "module",
   "private": true,
   "engines": {
@@ -14,8 +14,8 @@
     "reset": "node --disable-warning=ExperimentalWarning scripts/seed.js --reset",
     "create-user": "node --disable-warning=ExperimentalWarning scripts/create-demo-user.js",
     "export": "node --disable-warning=ExperimentalWarning scripts/export-gift-system.js",
-    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 tests/api.test.js tests/persistence.test.js tests/public-mode.test.js tests/device-lock.test.js tests/e2e.test.js",
-    "test:api": "node --disable-warning=ExperimentalWarning --test tests/api.test.js tests/persistence.test.js tests/public-mode.test.js tests/device-lock.test.js",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 tests/api.test.js tests/persistence.test.js tests/public-mode.test.js tests/device-lock.test.js tests/studio.test.js tests/e2e.test.js",
+    "test:api": "node --disable-warning=ExperimentalWarning --test tests/api.test.js tests/persistence.test.js tests/public-mode.test.js tests/device-lock.test.js tests/studio.test.js",
     "test:e2e": "node --disable-warning=ExperimentalWarning --test tests/e2e.test.js",
     "build:pages": "node --disable-warning=ExperimentalWarning scripts/build-pages.js",
     "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js",

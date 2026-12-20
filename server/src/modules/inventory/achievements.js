@@ -7,7 +7,7 @@ export const ACHIEVEMENTS = [
   { id: 'well-rounded', name: 'Across the Nexus', description: 'Own gifts from 5 different collections.', icon: 'orb', target: 5, metric: 'categories' },
   { id: 'rare-finder', name: 'Rare Finder', description: 'Receive a Rare or better gift.', icon: 'gem', target: 1, metric: 'rarePlus' },
   { id: 'legend', name: 'Touched by Legend', description: 'Receive a Legendary gift.', icon: 'dragon', target: 1, metric: 'legendaryPlus' },
-  { id: 'mythic-touch', name: 'Mythic Aura', description: 'Receive a Mythic gift.', icon: 'phoenix', target: 1, metric: 'mythic' },
+  { id: 'mythic-touch', name: 'Exclusive Aura', description: 'Receive an Exclusive gift.', icon: 'phoenix', target: 1, metric: 'mythic' },
   { id: 'shadow-collector', name: 'Shadow Collector', description: 'Own 3 different Shadow Collection gifts.', icon: 'raven', target: 3, metric: 'cat:shadow' },
   { id: 'storm-chaser', name: 'Storm Chaser', description: 'Own 3 different Lightning Collection gifts.', icon: 'bolt', target: 3, metric: 'cat:lightning' },
   { id: 'mystery-solver', name: 'Mystery Solver', description: 'Receive a revealed Mystery Gift.', icon: 'question', target: 1, metric: 'mystery' },
@@ -23,9 +23,9 @@ export function metricValue(db, userId, metric) {
     case 'received': return q('SELECT COUNT(*) n FROM inventory_items WHERE owner_id = ?');
     case 'unique': return q('SELECT COUNT(DISTINCT gift_id) n FROM inventory_items WHERE owner_id = ?');
     case 'categories': return q('SELECT COUNT(DISTINCT g.category_id) n FROM inventory_items i JOIN gifts g ON g.id = i.gift_id WHERE i.owner_id = ?');
-    case 'rarePlus': return q("SELECT COUNT(*) n FROM inventory_items i JOIN gifts g ON g.id = i.gift_id WHERE i.owner_id = ? AND g.rarity IN ('rare','epic','legendary','mythic')");
-    case 'legendaryPlus': return q("SELECT COUNT(*) n FROM inventory_items i JOIN gifts g ON g.id = i.gift_id WHERE i.owner_id = ? AND g.rarity IN ('legendary','mythic')");
-    case 'mythic': return q("SELECT COUNT(*) n FROM inventory_items i JOIN gifts g ON g.id = i.gift_id WHERE i.owner_id = ? AND g.rarity = 'mythic'");
+    case 'rarePlus': return q("SELECT COUNT(*) n FROM inventory_items i JOIN gifts g ON g.id = i.gift_id WHERE i.owner_id = ? AND g.rarity IN ('rare','epic','legendary','exclusive')");
+    case 'legendaryPlus': return q("SELECT COUNT(*) n FROM inventory_items i JOIN gifts g ON g.id = i.gift_id WHERE i.owner_id = ? AND g.rarity IN ('legendary','exclusive')");
+    case 'mythic': return q("SELECT COUNT(*) n FROM inventory_items i JOIN gifts g ON g.id = i.gift_id WHERE i.owner_id = ? AND g.rarity = 'exclusive'");
     case 'mystery': return q('SELECT COUNT(*) n FROM gift_transactions WHERE recipient_id = ? AND revealed_gift_id IS NOT NULL AND is_test = 0');
     case 'displayed': return q('SELECT COUNT(*) n FROM inventory_items WHERE owner_id = ? AND displayed = 1');
     case 'sent': return q('SELECT COUNT(*) n FROM gift_transactions WHERE sender_id = ? AND is_test = 0');

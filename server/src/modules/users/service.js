@@ -15,6 +15,9 @@ export const DEFAULT_SETTINGS = {
   notifyFollows: true,
   notifyMessages: true,
   showInventoryPublicly: true,
+  performance: 'balanced',       // editor rendering quality: battery | balanced | high
+  autosave: true,                // autosave projects while editing
+  maxImageSize: 4096,            // longest side artwork is decoded at in the editor (memory saver)
 };
 
 const ONLINE_WINDOW_MS = 2 * 60 * 1000;
@@ -127,6 +130,8 @@ export function makeUsers(ctx) {
         const v = input[k];
         if (typeof def === 'boolean') next[k] = !!v;
         else if (k === 'animationIntensity') { if (['low', 'normal', 'high'].includes(v)) next[k] = v; else throw badRequest('Invalid animation intensity.'); }
+        else if (k === 'performance') { if (['battery', 'balanced', 'high'].includes(v)) next[k] = v; else throw badRequest('Invalid performance mode.'); }
+        else if (k === 'maxImageSize') { const n = Number(v); if (![1024, 2048, 4096].includes(n)) throw badRequest('Image size must be 1024, 2048 or 4096.'); next[k] = n; }
         else if (k === 'animationSpeed') { const n = Number(v); if (!(n >= 0.25 && n <= 3)) throw badRequest('Animation speed must be 0.25–3.'); next[k] = n; }
       }
       db.run('UPDATE users SET settings_json = ? WHERE id = ?', JSON.stringify(next), id);

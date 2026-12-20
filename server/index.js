@@ -14,6 +14,7 @@ export async function startServer(overrides = {}) {
     if (seeded && !overrides.quiet) console.log(`[studio] seeded demo data: ${seeded.users} users, ${seeded.gifts} gifts, ${seeded.posts} posts`);
   }
   for (const m of await runMigrations(ctx)) if (!overrides.quiet) console.log(`[studio] migration ${m}`);
+  try { const n = ctx.assets.collectGarbage(); if (n && !overrides.quiet) console.log(`[studio] removed ${n} unused derived image(s)`); } catch (e) { console.warn('[studio] asset cleanup skipped:', e.message); }
   if (config.publicMode) {
     const p = preparePublicMode(ctx); // throws (and the server refuses to start) if the owner account is not configured
     if (!overrides.quiet) console.log(`[studio] PUBLIC MODE: owner admin @${p.owner}${p.created ? ' created' : ''}; demo login off; registration ${config.allowRegistration ? 'open' : 'closed'}${p.scrambled ? `; demo password disabled on ${p.scrambled} accounts` : ''}`);

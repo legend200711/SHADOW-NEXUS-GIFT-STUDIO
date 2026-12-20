@@ -24,7 +24,9 @@ const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').sl
 const keep = (p) => { if (fs.existsSync(p)) fs.renameSync(p, `${p}.before-restore-${stamp}`); };
 for (const ext of ['', '-wal', '-shm']) keep(config.dbPath + ext); // keep the old database complete, with its journal
 keep(config.uploadDir);
+keep(config.assetDir);
 fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
 fs.copyFileSync(dbFile, config.dbPath);
 if (fs.existsSync(path.join(dir, 'uploads'))) fs.cpSync(path.join(dir, 'uploads'), config.uploadDir, { recursive: true });
+if (fs.existsSync(path.join(dir, 'assets'))) fs.cpSync(path.join(dir, 'assets'), config.assetDir, { recursive: true });
 console.log(`Restored ${dir}\n  previous data kept as *.before-restore-${stamp}. Start the studio again.`);

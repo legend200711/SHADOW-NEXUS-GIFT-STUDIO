@@ -110,18 +110,23 @@ CREATE TABLE IF NOT EXISTS gifts (
   name           TEXT NOT NULL,
   description    TEXT NOT NULL DEFAULT '',
   price          INTEGER NOT NULL CHECK (price >= 0),
-  rarity         TEXT NOT NULL CHECK (rarity IN ('common','uncommon','rare','epic','legendary','mythic')),
+  rarity         TEXT NOT NULL CHECK (rarity IN ('common','uncommon','rare','epic','legendary','exclusive')),
   category_id    TEXT NOT NULL REFERENCES gift_categories(id),
   artwork_url    TEXT,                 -- uploaded artwork (overrides procedural art)
-  art_json       TEXT NOT NULL DEFAULT '{}', -- procedural SVG art spec
-  animation_json TEXT NOT NULL DEFAULT '{}', -- animation engine config
-  status         TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft','published','disabled')),
+  art_json       TEXT NOT NULL DEFAULT '{}', -- procedural SVG art spec (fallback artwork)
+  animation_json TEXT NOT NULL DEFAULT '{}', -- legacy animation engine config
+  status         TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft','published','archived')),
   availability   TEXT NOT NULL DEFAULT 'always' CHECK (availability IN ('always','limited','seasonal')),
   stock          INTEGER CHECK (stock IS NULL OR stock >= 0),
   available_from TEXT,
   available_until TEXT,
   is_mystery     INTEGER NOT NULL DEFAULT 0,
   mystery_pool_json TEXT,              -- JSON array of gift ids revealed by a mystery gift
+  thumbnail_url  TEXT,                 -- rendered thumbnail of the published creator project
+  creator_doc_json TEXT,               -- published snapshot of the editable project (what plays when sent)
+  published_revision INTEGER,
+  published_at   TEXT,
+  protected      INTEGER NOT NULL DEFAULT 0, -- 1 = Founders Collection: name, SKU, price, category are preserved
   created_by     TEXT REFERENCES users(id) ON DELETE SET NULL,
   created_at     TEXT NOT NULL,
   updated_at     TEXT NOT NULL
@@ -259,3 +264,64 @@ CREATE TABLE IF NOT EXISTS creator_earnings (
   created_at          TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_earnings_user ON creator_earnings(user_id, created_at);
+
+-- ── Creator studio ──────────────────────────────────────────────────
+-- Artwork files are content-addressed and immutable: an upload is never modified or overwritten.
+-- Edits (background removal, painting) create NEW derived assets that point back via source_id.
+CREATE TABLE IF NOT EXISTS assets (
+  id          TEXT PRIMARY KEY,
+  owner_id    TEXT REFERENCES users(id) ON DELETE SET NULL,
+  kind        TEXT NOT NULL CHECK (kind IN ('original','layer','thumbnail','render')),
+  name        TEXT NOT NULL DEFAULT '',
+  mime        TEXT NOT NULL,
+  ext         TEXT NOT NULL,
+  width       INTEGER NOT NULL,
+  height      INTEGER NOT NULL,
+  frames      INTEGER NOT NULL DEFAULT 1,
+  bytes       INTEGER NOT NULL,
+  sha256      TEXT NOT NULL,
+  file        TEXT NOT NULL,
+  source_id   TEXT REFERENCES assets(id) ON DELETE SET NULL,
+  preview_id  TEXT REFERENCES assets(id) ON DELETE SET NULL,
+  archived    INTEGER NOT NULL DEFAULT 0,
+  created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_assets_owner ON assets(owner_id, kind, created_at);
+CREATE INDEX IF NOT EXISTS idx_assets_sha ON assets(sha256, owner_id, kind);
+
+CREATE TABLE IF NOT EXISTS projects (
+  id                 TEXT PRIMARY KEY,
+  owner_id           TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  gift_id            TEXT UNIQUE REFERENCES gifts(id) ON DELETE SET NULL,
+  name               TEXT NOT NULL,
+  doc_json           TEXT NOT NULL,
+  revision           INTEGER NOT NULL DEFAULT 1,
+  thumbnail_asset_id TEXT REFERENCES assets(id) ON DELETE SET NULL,
+  created_at         TEXT NOT NULL,
+  updated_at         TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_projects_owner ON projects(owner_id, updated_at);
+
+CREATE TABLE IF NOT EXISTS project_versions (
+  id          TEXT PRIMARY KEY,
+  project_id  TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  revision    INTEGER NOT NULL,
+  kind        TEXT NOT NULL DEFAULT 'auto' CHECK (kind IN ('auto','manual','publish','restore','import','created')),
+  label       TEXT NOT NULL DEFAULT '',
+  doc_json    TEXT NOT NULL,
+  created_by  TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_versions_project ON project_versions(project_id, created_at);
+
+-- Reusable effect settings saved to the effects library.
+CREATE TABLE IF NOT EXISTS effect_presets (
+  id          TEXT PRIMARY KEY,
+  owner_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name        TEXT NOT NULL,
+  type        TEXT NOT NULL,
+  config_json TEXT NOT NULL,
+  created_at  TEXT NOT NULL,
+  updated_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_presets_owner ON effect_presets(owner_id, updated_at);

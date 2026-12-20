@@ -4,7 +4,7 @@ import { store } from '../store.js';
 import { html, ic, coin, fmt, onAction, empty, loader, userLine, dateTime, timeAgo, roleBadge, rarityBadge, toastOk, toastError, modal, formData, confirmDialog } from '../ui.js';
 import { viewRoot } from './view-root.js';
 import { idempotencyKey } from '../api.js';
-import { invalidateCatalog } from '../components/gift-send.js';
+const invalidateCatalog = () => {};
 
 const TABS = [
   ['overview', 'Overview', 'admin.access', 'dashboard'],
@@ -18,7 +18,7 @@ const TABS = [
   ['logs', 'Activity Logs', 'logs.view', 'log'],
   ['devices', 'Devices', 'users.manage', 'phone'],
 ];
-const RC = { common: '#9fb3c8', uncommon: '#39ff88', rare: '#2ea8ff', epic: '#b45cff', legendary: '#ffb02e', mythic: '#ff3df2' };
+const RC = { common: '#9fb3c8', uncommon: '#39ff88', rare: '#2ea8ff', epic: '#b45cff', legendary: '#ffb02e', exclusive: '#ff3df2' };
 
 export async function render(el, { tab: initial } = {}) {
   const root = viewRoot(el);
@@ -42,7 +42,7 @@ export async function render(el, { tab: initial } = {}) {
         ${tile('Messages', o.messages, '#ff7ad9')}${tile('Lab test deliveries', o.testDeliveries, '#9fb3c8', 'never charged')}
         ${tile('Creator earnings', o.creatorEarnings.earned, '#39ff88', `${o.creatorEarnings.sharePercent}% share · ${fmt(o.creatorEarnings.outstanding)} not yet converted`)}${tile('Earnings converted', o.creatorEarnings.converted, '#2ee6ff', 'moved into wallets')}</div>
         ${o.creatorEarnings.topCreators.length ? html`<div class="card" style="margin-top:18px"><div class="card-head">${ic('chart')}<h3>Top earning creators (simulated)</h3></div>
-          <div class="stack" style="--gap:10px">${o.creatorEarnings.topCreators.map((t) => html`<div class="row"><a href="#/u/${t.user.username}">@${t.user.username}</a><span class="text-muted">${t.gifts} gifts</span><span class="spacer"></span><span class="amount-pos">+${fmt(t.amount)} SC</span></div>`)}</div></div>` : ''}
+          <div class="stack" style="--gap:10px">${o.creatorEarnings.topCreators.map((t) => html`<div class="row"><strong>@${t.user.username}</strong><span class="text-muted">${t.gifts} gifts</span><span class="spacer"></span><span class="amount-pos">+${fmt(t.amount)} SC</span></div>`)}</div></div>` : ''}
         <div class="notice" style="margin-top:18px">${ic('lock')}<div>This studio runs on an <strong>independent local database</strong> with simulated coins and test accounts. It is not connected to Shadow Nexus Social production services.</div></div>`;
     },
 
@@ -74,13 +74,13 @@ export async function render(el, { tab: initial } = {}) {
       const { gifts } = await api.get(`/admin/gifts?${qs({ q: state.gq, status: state.gs })}`);
       state.gifts = gifts;
       return html`<div class="row wrap" style="margin-bottom:12px"><input class="input" data-gq placeholder="Search gifts…" value="${state.gq ?? ''}" style="max-width:280px" aria-label="Search gifts">
-          <select class="select" data-gs style="width:auto" aria-label="Status"><option value="">All statuses</option>${['published', 'draft', 'disabled'].map((s) => html`<option ${state.gs === s ? 'selected' : ''}>${s}</option>`)}</select><span class="spacer"></span>
-          ${store.can('lab.access') ? html`<a class="btn primary sm" href="#/lab">${ic('flask')} Open Gift Lab</a>` : ''}</div>
+          <select class="select" data-gs style="width:auto" aria-label="Status"><option value="">All statuses</option>${['published', 'draft', 'archived'].map((s) => html`<option ${state.gs === s ? 'selected' : ''}>${s}</option>`)}</select><span class="spacer"></span>
+          ${store.can('lab.access') ? html`<a class="btn primary sm" href="#/library">${ic('gift')} Open Gift Library</a>` : ''}</div>
         <div class="table-wrap"><table class="table"><thead><tr><th>Gift</th><th>Category</th><th>Rarity</th><th>Price</th><th>Availability</th><th>Status</th><th>Sent</th><th>Coins</th><th></th></tr></thead><tbody>
         ${gifts.map((g) => html`<tr><td><span class="gift-mini"><img src="${g.artworkUrl}" alt="">${g.name}</span></td><td>${g.category.name}</td><td>${rarityBadge(g.rarity)}</td>
           <td><input class="input" type="number" min="0" value="${g.price}" data-price="${g.id}" style="height:32px;width:100px" aria-label="Price of ${g.name}"></td>
           <td>${g.availability}${g.stock !== null ? ` (${g.stock})` : ''}</td><td><span class="badge status-${g.status}">${g.status}</span></td><td>${fmt(g.stats.sent)}</td><td>${fmt(g.stats.revenue)}</td>
-          <td class="row" style="--gap:4px">${g.status === 'published' ? html`<button class="btn sm danger" data-action="gstatus" data-id="${g.id}" data-s="disabled">Disable</button>` : html`<button class="btn sm green" data-action="gstatus" data-id="${g.id}" data-s="published">Publish</button>`}${store.can('lab.access') ? html`<a class="btn sm ghost" href="#/lab/${g.id}" aria-label="Edit in lab">${ic('edit')}</a>` : ''}</td></tr>`)}
+          <td class="row" style="--gap:4px">${g.status === 'published' ? html`<button class="btn sm danger" data-action="gstatus" data-id="${g.id}" data-s="archived">Archive</button>` : html`<button class="btn sm green" data-action="gstatus" data-id="${g.id}" data-s="published">Publish</button>`}${store.can('lab.access') ? html`<a class="btn sm ghost" href="#/lab/${g.id}" aria-label="Edit in lab">${ic('edit')}</a>` : ''}</td></tr>`)}
         </tbody></table></div>`;
     },
 

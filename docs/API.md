@@ -72,6 +72,47 @@ Multipart field `file`. Purposes are `avatar`, `cover` and `post` (PNG/JPEG/WebP
 ## Artwork
 `GET /art/gift/:id.svg?size=` · `GET /art/preview.svg?spec=<json>&rarity=` · `GET /art/avatar.svg?seed=&name=` · `GET /art/cover.svg?seed=`
 
+## Creator studio
+
+### Artwork assets – `/api/assets`
+| | |
+|---|---|
+| `POST /` | multipart `files` (up to 20 PNG/JPG/WebP/GIF), optional `kind` (`original` · `layer` · `thumbnail` · `render`) and `sourceId` → `201 { assets, errors }`. Files are stored by content hash, so the same bytes give the same asset |
+| `GET /?kind=&q=&archived=1` | Your artwork library |
+| `GET /:id` | `{ asset, usage }`, where `usage` lists the projects that use the asset |
+| `PATCH /:id` | `{ name?, archived? }` |
+| `POST /:id/preview` | multipart `file`: a downscaled preview for a very large original |
+| `GET /assets/:id/file[?download=1]` | The file itself (not under `/api`). Originals are served byte-for-byte |
+
+### Projects – `/api/projects`
+| | |
+|---|---|
+| `GET /?sort=&status=&q=` | Your projects: `{ id, name, revision, status, thumbnailUrl, gift, unpublishedChanges, stats }` |
+| `POST /` | `{ name, doc?, gift?: { price, rarity, categoryId, description } }` → `201 { project }`. Every project has a draft gift |
+| `GET /:id` | `{ project }` including `doc` (layers, animation, view) |
+| `PUT /:id` | `{ doc, baseRevision, name?, thumbnailAssetId?, version? }` → `{ revision, versioned, project }`. A stale `baseRevision` gets **409 `revision_conflict`**, and nothing is overwritten |
+| `PATCH /:id` · `DELETE /:id` | Rename. Delete a draft: one with test-lab history is archived instead, and a published one is refused |
+| `POST /:id/duplicate` | New draft copy |
+| `GET /:id/versions` · `GET /:id/versions/:vid` · `POST /:id/versions/:vid/restore` | Version history (`auto`, `manual`, `publish`, `restore`, `import`, `created`) |
+| `POST /:id/publish` | `{ baseRevision, gift: { name, price, rarity, categoryId, description }, thumbnailAssetId }` (needs `gifts.manage`) → the live catalog gift plays this document |
+| `PATCH /:id/gift` | Gift details or `{ status: 'archived' \| 'draft' \| 'published' }`. Founders gifts refuse changes to name, price and category |
+| `GET /:id/package` | `.snxproj` zip: `manifest.json`, `project.json`, `assets/originals/*`, `assets/derived/*`, `thumbnail.*` |
+| `POST /import` | multipart `file` (`.snxproj`) → `201 { project }` (artwork is re-added to the importer's library) |
+| `POST /api/gifts/:id/project` | Open a catalog gift in the editor: returns its project (Founders and studio gifts). For older procedural gifts, send `{ doc }` once the client has converted the artwork. Without it you get `400` with `details.needsConversion` |
+
+### Effect presets – `/api/presets`
+`GET /` · `POST /` `{ name, type, params, timing }` · `PUT /:id` · `DELETE /:id`: your saved effect settings.
+
+### Testing lab – `/api/testlab` (`lab.access`)
+| | |
+|---|---|
+| `GET /state` | `{ creatorPercent: 90, platformPercent: 10, sender, creator, transactions }`. Each account has `wallet`, `earnings`, `coinTransactions` and `notifications` |
+| `POST /session` | Sign-in tokens for the two demo accounts (used for their live event streams) |
+| `POST /send` | `{ giftId, from: 'sender' \| 'creator', message, docSource: 'published' \| 'draft', idempotencyKey }` → `{ transaction, breakdown, state }`. The coins are simulated |
+| `GET /breakdown?price=` | `{ price, creator, platform }` at 90/10 |
+| `GET /gift-doc/:id?source=draft` | The document the lab plays for a gift |
+| `POST /reset` · `POST /topup` | Reset both balances and earnings / add simulated coins |
+
 ## Realtime – `GET /api/events?token=<token>`
 A Server-Sent Events stream. Events: `ready`, `notification` (a notification object), `message` (`{ message, from }`) and `gift`, which carries a delivery payload:
 

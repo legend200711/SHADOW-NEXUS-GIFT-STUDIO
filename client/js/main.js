@@ -3,7 +3,6 @@ import { api, auth } from './api.js';
 import { store } from './store.js';
 import { ROUTES, startRouter, navigate } from './router.js';
 import { connectRealtime, disconnectRealtime } from './realtime.js';
-import { applySettings } from './gift-player.js';
 import { html, raw, ic, coin, avatar, fmt, onAction, toastOk } from './ui.js';
 import { brandMark } from './icons.js';
 
@@ -13,23 +12,21 @@ const topbar = document.getElementById('topbar');
 let currentRoute = null;
 let started = false;
 
-const SECTIONS = { main: 'Social', gifts: 'Gifting', studio: 'Studio' };
+const SECTIONS = { create: 'Create', test: 'Test', studio: 'Studio' };
 
-function badgeCount(kind) {
-  if (kind === 'notifications') return store.user?.unreadNotifications ?? 0;
-  if (kind === 'messages') return store.user?.unreadMessages ?? 0;
-  return 0;
-}
 
 function renderSidebar() {
   const u = store.user;
   const items = ROUTES.filter((r) => r.nav && (!r.perm || store.can(r.perm)));
   const active = (r) => currentRoute && (currentRoute.path === r.path || currentRoute.view === r.view);
   sidebar.innerHTML = String(html`
-    <a class="brand" href="#/dashboard">${raw(brandMark())}<span class="brand-name">SHADOW NEXUS<small>GIFT STUDIO</small></span></a>
-    ${Object.entries(SECTIONS).map(([key, label]) => html`<div class="nav-section">${label}</div>
-      ${items.filter((r) => r.nav === key).map((r) => html`<a class="nav-link ${active(r) ? 'active' : ''}" href="#${r.path}" title="${r.title}" ${active(r) ? raw('aria-current="page"') : ''}>${ic(r.icon)}<span class="l-full">${r.title}</span><span class="l-short">${r.short ?? r.title}</span>${r.badge ? html`<em class="nav-badge" data-count="${badgeCount(r.badge)}">${badgeCount(r.badge) || ''}</em>` : ''}</a>`)}
-      ${key === 'main' ? html`<a class="nav-link ${currentRoute?.view === 'profile' && location.hash === `#/u/${u.username}` ? 'active' : ''}" href="#/u/${u.username}" title="My Profile">${ic('user')}<span class="l-full">My Profile</span><span class="l-short">Profile</span></a>` : ''}`)}
+    <a class="brand" href="#/home">${raw(brandMark())}<span class="brand-name">SHADOW NEXUS<small>GIFT CREATOR STUDIO</small></span></a>
+    <a class="btn primary new-gift" href="#/home?new=1">${ic('plus')}<span>New gift</span></a>
+    ${Object.entries(SECTIONS).map(([key, label]) => {
+      const list = items.filter((r) => r.nav === key);
+      return list.length ? html`<div class="nav-section">${label}</div>
+      ${list.map((r) => html`<a class="nav-link ${active(r) ? 'active' : ''}" href="#${r.path}" title="${r.title}" ${active(r) ? raw('aria-current="page"') : ''}>${ic(r.icon)}<span class="l-full">${r.title}</span><span class="l-short">${r.short ?? r.title}</span></a>`)}` : '';
+    })}
     <div class="sidebar-user">${avatar({ ...u, online: true }, 38)}<div class="who"><strong>${u.displayName}</strong><span>@${u.username} · ${u.role}</span></div>
       <button class="icon-btn" data-action="logout" title="Sign out" aria-label="Sign out">${ic('logout')}</button></div>`);
 }
@@ -39,10 +36,9 @@ function renderTopbar() {
   topbar.innerHTML = String(html`
     <div class="page-title">${currentRoute?.title ?? ''}</div>
     <div class="spacer"></div>
-    <a class="coin-pill" href="#/wallet" title="Shadow Coins (simulated)" data-balance>${coin(22)}<span>${fmt(u.wallet?.balance)}</span></a>
-    <a class="icon-btn" href="#/messages" aria-label="Messages">${ic('message')}<span class="dot" data-count="${u.unreadMessages ?? 0}">${u.unreadMessages || ''}</span></a>
-    <a class="icon-btn" href="#/notifications" aria-label="Notifications">${ic('bell')}<span class="dot" data-count="${u.unreadNotifications ?? 0}">${u.unreadNotifications || ''}</span></a>
-    <a href="#/u/${u.username}" aria-label="My profile">${avatar({ ...u, online: true }, 38)}</a>`);
+    <span class="dev-pill" title="Independent local studio: test accounts, simulated Shadow Coins, no real payments">${ic('shield')}<span>Local · test data only</span></span>
+    <a class="coin-pill" href="#/testlab" title="Your simulated Shadow Coin balance" data-balance>${coin(22)}<span>${fmt(u.wallet?.balance)}</span></a>
+    <a href="#/settings" aria-label="Settings">${avatar({ ...u, online: true }, 38)}</a>`);
 }
 
 function renderShell() {
@@ -65,7 +61,7 @@ function tabletGate() {
   el.className = 'tablet-only';
   el.setAttribute('role', 'dialog');
   el.innerHTML = String(html`<div class="box">${raw(brandMark())}<h1 class="display">Designed for tablets</h1>
-    <p class="text-2">Shadow Nexus Gift Studio is built for Android tablets from 8 to 14 inches, in landscape or portrait. Open it on your tablet for the full control center.</p>
+    <p class="text-2">Shadow Nexus Gift Creator Studio is built for Android tablets from 8 to 14 inches, in landscape or portrait. Open it on your tablet for the full control center.</p>
     <button class="btn" data-ok>Continue anyway</button></div>`);
   el.querySelector('[data-ok]').onclick = () => { sessionStorage.setItem('snx_small_ok', '1'); el.remove(); };
   document.body.appendChild(el);
@@ -121,9 +117,8 @@ export async function refreshMe() {
 
 async function enterApp() {
   app.classList.remove('auth-mode');
-  applySettings(store.user.settings);
   connectRealtime();
-  if (!location.hash || location.hash === '#/' || location.hash === '#/login') location.hash = '#/dashboard';
+  if (!location.hash || location.hash === '#/' || location.hash === '#/login') location.hash = '#/home';
   if (!started) { started = true; startRouter(); } else navigate();
 }
 

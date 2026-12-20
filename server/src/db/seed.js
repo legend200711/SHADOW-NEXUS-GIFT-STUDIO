@@ -3,6 +3,7 @@ import { now } from '../core/ids.js';
 import { normalizeAnimation } from '../../../shared/animation-schema.js';
 import { normalizeArt } from '../../../shared/gift-art.js';
 import { markMigrationsDone } from './migrations.js';
+import { ensureFounders } from '../modules/catalog/founders.js';
 import { CATEGORIES, GIFTS, USERS, POSTS, COMMENTS, FOLLOWS, MESSAGES, GIFT_SENDS, PROMO_CODES, DEMO_PASSWORD } from './seed-data.js';
 
 // Catalog row from seed-data → catalog.create() input (shared with migrations).
@@ -45,6 +46,8 @@ export function seed(ctx) {
     for (const [sku, , , , , , , , extra = {}] of GIFTS) {
       if (extra.mystery) ctx.catalog.update(admin, giftIds[sku], { mysteryPool: extra.mystery.map((s) => giftIds[s]) });
     }
+    ensureFounders(ctx, { actorId: admin }); // the original six Founders gifts (editable creator projects)
+    ctx.testlab.ensureAccounts();            // demo_sender + demo_creator for the gift testing laboratory
 
     for (const [who, list] of Object.entries(FOLLOWS)) {
       for (const target of list) db.run('INSERT OR IGNORE INTO follows (follower_id, following_id, created_at) VALUES (?,?,?)', ids[who], ids[target], ago(200));

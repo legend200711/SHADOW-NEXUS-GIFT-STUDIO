@@ -1,18 +1,19 @@
 import { newId, now } from '../../core/ids.js';
 import { badRequest, conflict, notFound } from '../../core/errors.js';
 import { str, int, oneOf } from '../../core/validate.js';
-import { RARITIES, RARITY_META } from '../../../../shared/rarity.js';
+import { RARITIES, RARITY_META, normalizeRarity } from '../../../../shared/rarity.js';
 import { normalizeArt } from '../../../../shared/gift-art.js';
 import { normalizeAnimation } from '../../../../shared/animation-schema.js';
 
-const STATUSES = ['draft', 'published', 'disabled'];
+export const STATUSES = ['draft', 'published', 'archived'];
+const PROTECTED_FIELDS = { name: 'name', sku: 'sku', price: 'price', category_id: 'category' };
 const AVAIL = ['always', 'limited', 'seasonal'];
 
 export function makeCatalog(ctx) {
   const { db } = ctx;
 
   function availabilityOf(g) {
-    if (g.status !== 'published') return { purchasable: false, reason: g.status === 'draft' ? 'Not yet published' : 'Disabled' };
+    if (g.status !== 'published') return { purchasable: false, reason: g.status === 'draft' ? 'Not yet published' : 'Archived' };
     const t = now();
     if (g.available_from && g.available_from > t) return { purchasable: false, reason: 'Coming soon' };
     if (g.available_until && g.available_until < t) return { purchasable: false, reason: 'No longer available' };
@@ -20,15 +21,18 @@ export function makeCatalog(ctx) {
     return { purchasable: true, reason: null };
   }
 
-  const artUrl = (g) => g.artwork_url || `/art/gift/${g.id}.svg?v=${encodeURIComponent(g.updated_at)}`;
+  const artUrl = (g) => g.thumbnail_url || g.artwork_url || `/art/gift/${g.id}.svg?v=${encodeURIComponent(g.updated_at)}`;
+  const projectOf = (giftId) => db.get('SELECT id, owner_id, revision, updated_at FROM projects WHERE gift_id = ?', giftId);
 
   function view(g, { admin = false } = {}) {
     const cat = db.get('SELECT id, name, accent FROM gift_categories WHERE id = ?', g.category_id);
     const a = availabilityOf(g);
     const out = {
       id: g.id, sku: g.sku, name: g.name, description: g.description, price: g.price,
-      rarity: g.rarity, rarityLabel: RARITY_META[g.rarity].label,
-      category: cat, artworkUrl: artUrl(g), hasCustomArtwork: !!g.artwork_url,
+      rarity: normalizeRarity(g.rarity), rarityLabel: RARITY_META[normalizeRarity(g.rarity)].label,
+      category: cat, artworkUrl: artUrl(g), hasCustomArtwork: !!(g.artwork_url || g.thumbnail_url), thumbnailUrl: g.thumbnail_url ?? null,
+      projectId: projectOf(g.id)?.id ?? null, hasCreatorDoc: !!g.creator_doc_json, publishedRevision: g.published_revision ?? null,
+      publishedAt: g.published_at ?? null, protected: !!g.protected,
       art: JSON.parse(g.art_json), animation: normalizeAnimation(g.animation_json),
       status: g.status, availability: g.availability, stock: g.stock,
       availableFrom: g.available_from, availableUntil: g.available_until,
@@ -62,7 +66,8 @@ export function makeCatalog(ctx) {
     if (has('stock')) out.stock = input.stock === null || input.stock === '' ? null : int(input.stock, 'Stock', { min: 0, max: 1_000_000 });
     if (has('availableFrom')) out.available_from = input.availableFrom || null;
     if (has('availableUntil')) out.available_until = input.availableUntil || null;
-    if (has('artworkUrl')) out.artwork_url = input.artworkUrl ? str(input.artworkUrl, 'Artwork', { max: 300, pattern: /^\/(uploads|art)\// }) : null;
+    if (has('artworkUrl')) out.artwork_url = input.artworkUrl ? str(input.artworkUrl, 'Artwork', { max: 300, pattern: /^\/(uploads|art|assets)\// }) : null;
+    if (has('thumbnailUrl')) out.thumbnail_url = input.thumbnailUrl ? str(input.thumbnailUrl, 'Thumbnail', { max: 300, pattern: /^\/assets\// }) : null;
     if (has('art')) out.art_json = JSON.stringify(normalizeArt(input.art));
     if (has('animation')) out.animation_json = JSON.stringify(normalizeAnimation(input.animation));
     if (has('isMystery')) out.is_mystery = input.isMystery ? 1 : 0;
@@ -71,6 +76,12 @@ export function makeCatalog(ctx) {
       out.mystery_pool_json = JSON.stringify(pool);
     }
     for (const k of ['available_from', 'available_until']) if (out[k] && Number.isNaN(Date.parse(out[k]))) throw badRequest('Invalid date.');
+    if (existing?.protected) {
+      // Founders Collection: the original identity is preserved; artwork and animation can still be upgraded.
+      for (const [col, label] of Object.entries(PROTECTED_FIELDS)) {
+        if (col in out && out[col] !== existing[col]) throw badRequest(`${existing.name} is part of the Founders Collection: its ${label} is preserved and can't be changed.`);
+      }
+    }
     return out;
   }
 
@@ -80,7 +91,13 @@ export function makeCatalog(ctx) {
     row,
     summary(id) {
       const g = row(id);
-      return g ? { id: g.id, name: g.name, rarity: g.rarity, price: g.price, artworkUrl: artUrl(g), animation: normalizeAnimation(g.animation_json), isMystery: !!g.is_mystery } : null;
+      return g ? { id: g.id, name: g.name, rarity: normalizeRarity(g.rarity), price: g.price, status: g.status, artworkUrl: artUrl(g), animation: normalizeAnimation(g.animation_json), isMystery: !!g.is_mystery, hasCreatorDoc: !!g.creator_doc_json, publishedRevision: g.published_revision ?? null, protected: !!g.protected } : null;
+    },
+
+    /** The published creator-project snapshot of a gift (what plays when it is sent), or null. */
+    creatorDoc(id) {
+      const g = row(id);
+      return g?.creator_doc_json ? JSON.parse(g.creator_doc_json) : null;
     },
 
     categories({ includeInactive = false } = {}) {
@@ -100,7 +117,7 @@ export function makeCatalog(ctx) {
       const order = {
         featured: "(SELECT sort_order FROM gift_categories WHERE id = g.category_id), g.price",
         'price-asc': 'g.price ASC', 'price-desc': 'g.price DESC', newest: 'g.created_at DESC', name: 'g.name ASC',
-        rarity: "CASE g.rarity WHEN 'mythic' THEN 0 WHEN 'legendary' THEN 1 WHEN 'epic' THEN 2 WHEN 'rare' THEN 3 WHEN 'uncommon' THEN 4 ELSE 5 END, g.price DESC",
+        rarity: "CASE g.rarity WHEN 'exclusive' THEN 0 WHEN 'legendary' THEN 1 WHEN 'epic' THEN 2 WHEN 'rare' THEN 3 WHEN 'uncommon' THEN 4 ELSE 5 END, g.price DESC",
         popular: '(SELECT COUNT(*) FROM gift_transactions WHERE gift_id = g.id) DESC',
       }[sort] ?? 'g.price';
       return db.all(`SELECT g.* FROM gifts g ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY ${order}`, ...p).map((g) => view(g, { admin: includeAll }));
@@ -148,11 +165,12 @@ export function makeCatalog(ctx) {
     remove(actorId, id) {
       const g = row(id);
       if (!g) throw notFound('Gift');
+      if (g.protected) throw badRequest(`${g.name} is part of the Founders Collection: it can be archived but not deleted.`);
       const used = db.get('SELECT COUNT(*) n FROM gift_transactions WHERE gift_id = ? OR revealed_gift_id = ?', g.id, g.id).n;
       if (used) {
-        db.run("UPDATE gifts SET status = 'disabled', updated_at = ? WHERE id = ?", now(), g.id);
-        ctx.activity.log(actorId, 'gift.disable', 'gift', g.id, { reason: 'has transactions; disabled instead of deleted' });
-        return { deleted: false, disabled: true };
+        db.run("UPDATE gifts SET status = 'archived', updated_at = ? WHERE id = ?", now(), g.id);
+        ctx.activity.log(actorId, 'gift.archive', 'gift', g.id, { reason: 'has transactions; archived instead of deleted' });
+        return { deleted: false, archived: true };
       }
       db.run('DELETE FROM gifts WHERE id = ?', g.id);
       ctx.activity.log(actorId, 'gift.delete', 'gift', g.id, { name: g.name });

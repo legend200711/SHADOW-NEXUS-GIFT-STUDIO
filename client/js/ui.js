@@ -51,11 +51,12 @@ export function avatar(u, size = 40) {
 export function userLine(u, { size = 40, sub = null, link = true } = {}) {
   if (!u) return '';
   const inner = html`${avatar(u, size)}<span class="names"><strong>${u.displayName}</strong><small>${sub ?? '@' + u.username}</small></span>`;
-  return link ? html`<a class="user-line" href="#/u/${u.username}">${inner}</a>` : html`<span class="user-line">${inner}</span>`;
+  void link;
+  return html`<span class="user-line">${inner}</span>`;
 }
 export const rarityBadge = (r) => html`<span class="badge r-${r}">${r}</span>`;
 export const roleBadge = (r) => (r && r !== 'member' ? html`<span class="badge role-${r}">${r}</span>` : '');
-export const RARITY_COLORS = { common: '#9fb3c8', uncommon: '#39ff88', rare: '#2ea8ff', epic: '#b45cff', legendary: '#ffb02e', mythic: '#ff3df2' };
+export const RARITY_COLORS = { common: '#9fb3c8', uncommon: '#39ff88', rare: '#2ea8ff', epic: '#b45cff', legendary: '#ffb02e', exclusive: '#ff3df2', mythic: '#ff3df2' };
 
 export function giftCard(g, { compact = false, selected = false, action = 'gift-open', extra = '', corner = '', dataId = null } = {}) {
   return html`<button type="button" class="gift-card r-${g.rarity} ${compact ? 'compact' : ''} ${selected ? 'selected' : ''} ${g.purchasable === false ? 'unavailable' : ''}" style="--r:${RARITY_COLORS[g.rarity]}" data-action="${action}" data-id="${dataId ?? g.id}" aria-label="${g.name}, ${g.rarity}, ${g.price} coins">

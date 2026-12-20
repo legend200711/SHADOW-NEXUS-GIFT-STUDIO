@@ -19,17 +19,27 @@ shadow-nexus-gift-studio/
 │           ├── gifting/        send pipeline, mystery boxes, delivery payloads, history
 │           ├── wallet/         simulated coin ledger, daily rewards, promo codes
 │           ├── inventory/      received gifts, favorites, showcase, stats, achievements
-│           ├── lab/            Gift Laboratory: previews, test deliveries/notifications
+│           ├── assets/         artwork library: content-addressed originals, derived layers, thumbnails, renders
+│           ├── projects/       editable gift projects, revisions, versions, publish, .snxproj packages, presets
+│           ├── testlab/        two simulated accounts, 90/10 test sends, draft playback
+│           ├── lab/            legacy Gift Laboratory API (previews, test deliveries)
 │           ├── admin/          management, moderation, statistics, logs
 │           └── uploads/        image uploads (multer) with purpose-based rules
 ├── shared/                  ESM used by BOTH server and browser
 │   ├── rarity.js            rarity tiers & colours
-│   ├── gift-art.js          procedural SVG gift artwork (icons × frames × colours)
+│   ├── project-schema.js    the editable gift document: layers, animation tracks, effects; normalizeDoc()
+│   ├── animation-eval.js    keyframe evaluation + easings (frame = f(document, time))
+│   ├── animation-presets.js the 8 Simple-mode presets → tracks + effects
+│   ├── effect-defs.js       the 14 effects and their parameters
+│   ├── founders.js          the original Founders Collection designs
+│   ├── gift-art.js          procedural SVG gift artwork (older catalog gifts)
 │   └── animation-schema.js  effect schema, presets, normalizeAnimation()
 ├── client/                  Frontend (vanilla ES modules, no build step)
 │   ├── index.html, css/     theme, layout (tablet landscape / portrait), components, engine, tablet.css (touch sizing)
 │   ├── engine/              Nexus Gift Animation Engine + 10 effect plugins
-│   └── js/                  router, API client, store, realtime, UI kit, views/, components/
+│   ├── studio/              the editor: editor.js (state, history, autosave), canvas-view, tools, panels, timeline,
+│   │                        renderer + effects (Canvas 2D), export (PNG/GIF/WebP/MP4 encoders), dialogs, assets, recovery
+│   └── js/                  router, API client, store, realtime, UI kit, views/ (home, library, artwork, effects, testlab…)
 ├── scripts/                 seed / reset, create-demo-user, export-gift-system
 ├── tests/                   node:test API + persistence tests, Playwright E2E tests
 └── data/                    (git-ignored) local database + uploads
@@ -91,15 +101,25 @@ The **server** enforces these with `requirePermission()` on every route, and any
 
 `GET /api/events?token=…` opens a Server-Sent Events stream for the signed-in user. The server pushes `notification`, `message` and `gift` events (the gift event carries a delivery payload, which the recipient's engine plays). If a recipient has no stream open, they see the gift in their notifications and inventory the next time they sign in. A user counts as online while a stream is open, or for two minutes after their last request.
 
+## Creator studio
+
+- **The document** (`shared/project-schema.js`) is plain JSON: canvas size and background, a layer tree (image, paint, shape, text, group) with transform, opacity, blend, style and filters, and `animation` (`mode`, `duration`, `fps`, `loop`, `tracks[{ target, prop, keys[{ t, v, ease }] }]`, `effects[]`, `simple[]`). The server normalizes every saved document, so a malformed one can never be stored.
+- **Rendering is deterministic.** `renderer.js` draws a frame as a pure function of the document and the time. Effects are stateless and seeded (`mulberry32`). The canvas, the preview, every export and the Testing Lab therefore show the same pixels.
+- **Never destructive.** Uploads are stored once under their SHA-256 hash and never modified. Cropping is a normalized rectangle on the layer. Background removal and painting produce *derived* PNGs that keep `originalAssetId`. While editing, paint pixels live in memory as `local_*` ids and are uploaded when saving. Unused derived files (not originals) are garbage-collected at startup.
+- **Saving.** Saves are optimistic-concurrency `PUT`s with `baseRevision`. Autosave runs after 4 s idle and on app hide. One save runs at a time, and later requests queue behind it. Recovery copies of unsaved documents and local pixels go to IndexedDB. Versions are added automatically every few minutes, on publish and on demand.
+- **Exports** are encoded in the browser without libraries: a median-cut palette and LZW for GIF, `canvas.toBlob('image/webp')` frames muxed into an animated RIFF/ANMF file, WebCodecs H.264 with a small MP4 (ISO-BMFF) muxer (falling back to MediaRecorder WebM), and a zip writer on the server for `.snxproj`.
+- **Publishing** copies the document into the catalog gift (`creator_doc_json`, `published_revision`), so a later draft edit never changes the live gift until you publish again. The Testing Lab can play either version.
+- **Economy.** `CREATOR_SHARE` defaults to 0.9: a gift's price is split 90% to the creator and 10% to the platform, in simulated Shadow Coins only.
+
 ## Frontend
 
-The frontend is a hash-routed single-page app with lazily imported views. Every route declares the permission it needs. Rendering uses an auto-escaping `html` tagged template, so user content is never inserted as raw HTML, and events are handled by delegated `data-action` handlers. The layout is tablet-only and keyed on orientation. Landscape gets a persistent full sidebar (228 px on 8″, 248 px on 10–11″, 280 px on 12–14″). Portrait gets a persistent rail with icons and short labels. There is no phone layout: a screen whose short side is under 560 CSS px (measured from `screen`, so split-screen and the keyboard never trigger it) gets a "Designed for tablets" notice. The viewport uses `interactive-widget=resizes-content` and `dvh` units, and a focus handler keeps the focused field visible when the keyboard opens. A web app manifest (`client/manifest.webmanifest`) lets Chrome install it full-screen.
+The frontend is a hash-routed single-page app with lazily imported views (Home, Gift Library, Artwork, Effects Library, Testing Lab, Administration, Settings, and the full-screen editor at `#/editor/:projectId`). Every route declares the permission it needs. Rendering uses an auto-escaping `html` tagged template, so user content is never inserted as raw HTML, and events are handled by delegated `data-action` handlers. The layout is tablet-only and keyed on orientation. Landscape gets a persistent full sidebar (228 px on 8″, 248 px on 10–11″, 280 px on 12–14″). Portrait gets a persistent rail with icons and short labels. There is no phone layout: a screen whose short side is under 560 CSS px (measured from `screen`, so split-screen and the keyboard never trigger it) gets a "Designed for tablets" notice. The viewport uses `interactive-widget=resizes-content` and `dvh` units, and a focus handler keeps the focused field visible when the keyboard opens. A web app manifest (`client/manifest.webmanifest`) lets Chrome install it full-screen.
 
 ## Isolation
 
 - **New, standalone codebase.** It does not import, reference or read any other project, and it was built without touching the existing Shadow Nexus Social project.
 - **No cloud services.** There is no Firebase, Cloudflare, analytics or CDN. The only outbound code is `express` and `multer` from npm. Fonts are self-hosted.
 - **Own configuration.** `.env` and `.env.example` hold only local settings: port, database path, upload directory and economy defaults. There are no credentials or keys.
-- **Own database.** A local SQLite file, `data/studio.db`, which `npm run reset` deletes and rebuilds.
+- **Own database and storage.** A local SQLite file, `data/studio.db`, and a local artwork folder, `data/assets`. `npm run reset` deletes and rebuilds both.
 - **Test accounts only.** Seeded and CLI-created accounts use `@test.nexus.local` emails and a shared test password.
 - **Independently deployable.** `npm install && npm start` on any host with Node 22. For a hosted copy, use public mode (`STUDIO_PUBLIC=true`), as described in [DEPLOY.md](DEPLOY.md).

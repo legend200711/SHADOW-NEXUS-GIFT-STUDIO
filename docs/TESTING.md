@@ -1,12 +1,12 @@
 # Testing
 
 ```bash
-npm test          # everything (serially): API + persistence + browser E2E
-npm run test:api  # API, wallet integrity, RBAC, realtime, persistence, public mode, device lock (~4 s)
-npm run test:e2e  # Playwright UI flows (~30 s)
+npm test          # everything (serially): 77 tests — API + creator studio + persistence + browser E2E
+npm run test:api  # API, studio projects/assets/testing lab, wallet integrity, RBAC, realtime, persistence, public mode, device lock
+npm run test:e2e  # Playwright editor flows on tablet viewports (~1–2 min)
 ```
 
-Every test run starts its own server on a random port, with a fresh **temporary** database and upload folder that are deleted afterwards. Tests never touch `data/studio.db`. The E2E tests use Playwright's Chromium. Install it once with `npx playwright install chromium` if your machine doesn't have it.
+Every test run starts its own server on a random port, with a fresh **temporary** database, upload folder and artwork folder. Tests never touch `data/studio.db` or `data/assets`. The E2E tests use Playwright's Chromium. Install it once with `npx playwright install chromium` if your machine doesn't have it.
 
 ## What is covered
 
@@ -68,34 +68,44 @@ Every test run starts its own server on a random port, with a fresh **temporary*
 - the device list marks the current device; a bearer token without the device cookie is refused; removing a device cuts its access and frees the slot
 - approvals survive a restart, and `DEVICE_RESET` clears them
 
-**Browser E2E (`tests/e2e.test.js`)**, using two real browser contexts:
-1. Kai sends Luna a Storm Orb from her profile through the 3-step flow. Kai's balance pill drops by 180. Luna's window **plays the delivery animation live**, showing the sender's message, and her notification badge goes up. The gift appears in her inventory and notifications.
-2. Create a post, like it, comment on it, and send a gift from the post; the post's gift counter updates.
-3. Send a message and a gift inside a conversation.
-4. Claim the daily reward in the wallet: the balance and history update, and the button turns off.
-5. A member has no Lab or Admin navigation, and `#/admin` and `#/lab` show "Access restricted". An admin sees the user table.
-6. Lab preview and the tablet comparison (8″ landscape, 11″ landscape, 11″ portrait) play, the gift card is sized for each tablet, and the designer's balance is unchanged.
-7. Turning on reduced motion makes test playback fade-only, with the canvas hidden.
-8. **Tablet layouts** at 962×601, 1280×800, 1480×924, 601×962, 800×1280 and 924×1480 (touch enabled):
-   - the sidebar is persistent, with full labels in landscape and short labels in portrait
-   - on 11 routes there is no horizontal overflow and no visible button, field, tab or nav item shorter than 40 px
-   - body text is 16 px
-9. Gift Lab: the slide-over gift picker searches and selects. The preview sits beside the editor in landscape (including 8″) and above it in portrait.
-10. On-screen keyboard: with the gift dialog open, the viewport shrinks to 380 px tall, and the focused message field and the dialog both stay fully visible.
-11. Creator earnings: *Convert all* moves the seeded earnings into the coin balance, and the wallet shows *Earnings converted*.
-12. A phone-sized screen (Pixel 7) gets the *Designed for tablets* notice, which can be dismissed.
-13. No uncaught page errors in any of the above.
+**Creator studio API (`tests/studio.test.js`)**: 18 tests
+- **Artwork:** several images upload at once. Originals are content-addressed (the same bytes give the same asset), are served byte-for-byte unchanged, and non-images are rejected. Originals stay on disk after the project that used them is deleted.
+- **Projects:**
+  - create, save and reopen with every layer intact
+  - a stale save gets `409 revision_conflict` and changes nothing
+  - other users can't read or overwrite a project
+  - named versions are kept and restorable, and duplicate makes a new draft
+  - publishing needs the designer role, makes the gift live and keeps the editable document
+  - every rarity from Common to Exclusive is accepted and unknown ones are rejected
+  - a `.snxproj` package includes the original artwork and imports into another account
+  - drafts can be deleted, but a published gift's project cannot
+- **Founders Collection:** the six gifts at their original prices open as editable projects. Name and price changes are refused, the description, artwork and animation can be upgraded and republished, and the identity stays the same.
+- **Testing lab:** members are refused. The breakdown is 90/10, and a send deducts the sender, credits the creator exactly 90%, notifies them and records the transaction with a platform share of 10%. A draft can be test-sent and its document played back.
+- **Settings:** rendering quality, autosave and largest image size are saved per user and validated.
+
+**Browser E2E (`tests/e2e.test.js`)**: Chromium with touch on Android tablet viewports (962×601, 1280×800, 1480×924, 601×962, 800×1280)
+1. Studio pages (Home, Library, Artwork, Effects, Testing Lab, Settings) on every tablet size: persistent sidebar, touch-sized navigation, no horizontal overflow.
+2. The editor workspace fills 8″, 11″ and 14″ landscape screens: the sidebar is hidden, there is no page scroll, all 12 tools are present, and the canvas, panels and timeline are on screen.
+3. New gift → upload two images through the file picker → brush stroke (new paint layer) → rectangle → text → undo/redo → duplicate and delete a layer → Blue Lightning preset → save. Paint pixels are uploaded (no `local_` ids remain), and after a reload the same layers and effects reopen.
+4. Advanced mode: animate rotation and type a value at 1.5 s, which writes a keyframe, and the diamonds are drawn. The effects library lists every effect and adding Smoke works. PNG, GIF (looping), WebP (animated), MP4 and project exports are rendered and downloaded, their file signatures are checked, and the project zip contains `assets/originals/`.
+5. Publish at 200 SC as Exclusive → Testing Lab → send. The 90/10 split is shown, and all six checks pass (transaction, deduction, earnings, delivery, notification, animation frames).
+6. All six Founders gifts are listed. Wolf opens as layers and its name is locked in the Gift panel.
+7. Members can't open the Testing Lab or Administration.
+8. A phone-sized screen gets the *Designed for tablets* notice.
+9. No uncaught page errors in any of the above.
 
 ## Manual checklist
 
 | Area | How |
 |---|---|
-| Multi-user live gifting | Two browser profiles (Kai and Luna), as described in the README |
-| Tablet layout | On the tablet, rotate between landscape (full sidebar, Lab side by side) and portrait (icon rail, Lab stacked). Open a text field and check that it stays above the keyboard |
-| Animations | Gift Laboratory → pick a gift → Play, at each intensity and at 0.5×/2× speed |
-| Reduced motion | Settings → Reduced motion, or the OS "reduce motion" setting |
-| Upload artwork | Lab → Artwork → Upload (PNG/WebP/SVG). Profile → Edit → avatar or cover. Feed composer → image |
-| Admin | `nexus_admin`: change a role, suspend a user (their sessions end), adjust coins, create a promo code, hide a post, view logs |
-| Moderator limits | `vex_moderator`: reports and posts work; coin, role and gift management are hidden and return 403 |
-| Persistence | Send a gift, stop the server with `Ctrl+C`, run `npm start`, and the gift is still there |
+| Pen & touch | On the tablet: draw with a finger and with a stylus (pressure), pinch-zoom while drawing (the stroke is cancelled, not smeared), two-finger pan |
+| Uploads | + → Upload images… → pick several PNG/JPG/WebP/GIF files from the Android picker. Artwork → drop zone |
+| Background removal | Select an image on a plain background → Properties → Remove background → Auto, then Pick a color; Restore original brings it back |
+| Animation | Simple: combine Blue Flames + Legendary Entrance and adjust their colors. Advanced: keyframes on two layers with different easings, scrub the ruler, drag a diamond |
+| Exports | Export each format at 512 px and open the files in the tablet's gallery or files app |
+| Recovery | Turn on airplane mode in a hosted copy, or stop the server, make a change, close the tab, restart and reopen: you're offered "Recover unsaved changes" |
+| Founders | Open STAY LEGENDARY, upgrade its effects, publish it, and check that the name, price and category stay the same |
+| Testing Lab | Send a draft version, then the published version; reset balances |
+| Reduced motion | Settings → Reduced motion: the editor doesn't autoplay and effect previews are still |
+| Persistence | Stop the server with `Ctrl+C`, run `npm start`, and every project, version and artwork file is still there |
 | Reset | `npm run reset` restores the pristine demo data |

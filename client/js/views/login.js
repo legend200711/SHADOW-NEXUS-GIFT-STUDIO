@@ -16,7 +16,7 @@ export async function renderLogin(el, { onSignedIn }) {
       <section class="auth-art">
         <div class="row" style="margin-bottom:24px">${raw(brandMark())}<span class="brand-name display" style="font-weight:900;letter-spacing:.14em">SHADOW NEXUS<small style="display:block;color:var(--green);font-size:10px;letter-spacing:.32em">GIFT STUDIO</small></span></div>
         <h1>Where every gift <span class="gradient-text">ignites</span> the Nexus.</h1>
-        <p class="text-2" style="max-width:520px">A standalone development platform for designing, previewing and testing the Shadow Nexus virtual gifting system — complete with a working social network, simulated Shadow Coins and a Gift Laboratory.</p>
+        <p class="text-2" style="max-width:520px">A professional tablet studio for creating artwork and animated virtual gifts — layers, effects, a keyframe timeline, exports and a testing lab with simulated Shadow Coins. Independent, local and test-only.</p>
         <div class="gift-float" aria-hidden="true">${giftArt.map((s) => html`<img src="/art/gift/${s}.svg" alt="" onerror="this.remove()">`)}</div>
         <div class="notice" style="margin-top:30px;max-width:520px">${ic('lock')}<div>${cfg.publicMode
           ? html`<strong>Private studio.</strong> Sign-in is by invitation from the studio admin. Coins are simulated, and no production services are connected.`

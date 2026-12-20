@@ -34,6 +34,12 @@ import { labRoutes } from './modules/lab/routes.js';
 import { makeAdmin } from './modules/admin/service.js';
 import { adminRoutes } from './modules/admin/routes.js';
 import { uploadRoutes } from './modules/uploads/routes.js';
+import { makeAssets } from './modules/assets/service.js';
+import { assetRoutes, assetFileRoute } from './modules/assets/routes.js';
+import { makeProjects } from './modules/projects/service.js';
+import { projectRoutes, presetRoutes } from './modules/projects/routes.js';
+import { makeTestlab } from './modules/testlab/service.js';
+import { testlabRoutes } from './modules/testlab/routes.js';
 
 export function createContext(config) {
   const ctx = { config, db: openDatabase(config.dbPath) };
@@ -50,6 +56,9 @@ export function createContext(config) {
   ctx.inventory = makeInventory(ctx);
   ctx.lab = makeLab(ctx);
   ctx.admin = makeAdmin(ctx);
+  ctx.assets = makeAssets(ctx);
+  ctx.projects = makeProjects(ctx);
+  ctx.testlab = makeTestlab(ctx);
   return ctx;
 }
 
@@ -57,6 +66,7 @@ export function createApp(ctx) {
   const app = express();
   app.disable('x-powered-by');
   if (ctx.config.publicMode) app.set('trust proxy', 1); // behind the host's HTTPS proxy (Render, Fly, Railway…)
+  app.use(['/api/projects', '/api/gifts'], express.json({ limit: '8mb' })); // project documents
   app.use(express.json({ limit: '1mb' }));
   app.use((_req, res, next) => {
     res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' });
@@ -85,6 +95,15 @@ export function createApp(ctx) {
   api.use('/lab', labRoutes(ctx));
   api.use('/admin', adminRoutes(ctx));
   api.use('/uploads', uploadRoutes(ctx));
+  api.use('/assets', assetRoutes(ctx));
+  api.use('/projects', projectRoutes(ctx));
+  api.use('/presets', presetRoutes(ctx));
+  api.use('/testlab', testlabRoutes(ctx));
+  // Open a catalog gift in the editor (creates its project on first open).
+  api.post('/gifts/:id/project', (req, res, next) => {
+    if (!req.user) return next(unauthorized());
+    try { res.json({ project: ctx.projects.forGift(req.user, req.params.id, { doc: req.body?.doc }) }); } catch (e) { next(e); }
+  });
 
   // Realtime stream (Server-Sent Events). EventSource can't send headers, so the token comes as ?token=.
   api.get('/events', (req, res, next) => {
@@ -99,11 +118,12 @@ export function createApp(ctx) {
   api.use((_req, res) => res.status(404).json({ error: { code: 'not_found', message: 'Unknown API route.' } }));
   app.use('/api', api);
 
+  app.use('/assets', assetFileRoute(ctx));
   app.use('/art', artRoutes(ctx));
   app.use('/uploads', express.static(ctx.config.uploadDir, { maxAge: '1h', setHeaders: (res, p) => { if (p.endsWith('.svg')) res.set('Content-Security-Policy', "script-src 'none'"); } }));
   app.use('/shared', express.static(path.join(ROOT, 'shared')));
   app.use(express.static(path.join(ROOT, 'client'), { extensions: ['html'] }));
-  app.get(/^\/(?!api|art|uploads|shared).*/, (_req, res) => res.sendFile(path.join(ROOT, 'client', 'index.html')));
+  app.get(/^\/(?!api|art|assets|uploads|shared).*/, (_req, res) => res.sendFile(path.join(ROOT, 'client', 'index.html')));
   app.use(errorHandler);
   return app;
 }

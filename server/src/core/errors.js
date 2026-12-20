@@ -13,7 +13,7 @@ export const notFound = (what = 'Resource') => new AppError(404, 'not_found', `$
 export const conflict = (msg, code = 'conflict') => new AppError(409, code, msg);
 
 export function errorHandler(err, req, res, _next) {
-  if (err?.code === 'LIMIT_FILE_SIZE') err = badRequest('File is too large (max 5 MB).');
+  if (err?.code === 'LIMIT_FILE_SIZE') err = badRequest(req.baseUrl?.startsWith('/api/assets') || req.baseUrl?.startsWith('/api/projects') ? 'File is too large for the studio upload limit.' : 'File is too large (max 5 MB).');
   if (err instanceof AppError) {
     return res.status(err.status).json({ error: { code: err.code, message: err.message, details: err.details } });
   }

@@ -78,7 +78,7 @@
 /* Badges */
 .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; border: 1px solid currentColor; line-height: 1.6; }
 .badge.r-common { color: #9fb3c8; } .badge.r-uncommon { color: #39ff88; } .badge.r-rare { color: #2ea8ff; }
-.badge.r-epic { color: #b45cff; } .badge.r-legendary { color: #ffb02e; } .badge.r-mythic { color: #ff3df2; }
+.badge.r-epic { color: #b45cff; } .badge.r-legendary { color: #ffb02e; } .badge.r-mythic, .badge.r-exclusive { color: #ff3df2; }
 .badge.role-admin { color: var(--gold); } .badge.role-moderator { color: var(--green); } .badge.role-designer { color: #ff7ad9; } .badge.role-member { color: var(--muted); }
 .badge.status-published, .badge.status-active, .badge.status-open { color: var(--green); }
 .badge.status-draft { color: var(--warning); } .badge.status-disabled, .badge.status-suspended { color: var(--danger); }
@@ -163,7 +163,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .gift-card .corner { position: absolute; top: 10px; right: 10px; z-index: 1; display: flex; gap: 6px; }
 .gift-card.unavailable { opacity: .55; }
 .gift-card.selected { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue), var(--glow-blue); }
-.gift-card.r-legendary, .gift-card.r-mythic { animation: legendGlow 3s ease-in-out infinite alternate; }
+.gift-card.r-legendary, .gift-card.r-exclusive { animation: legendGlow 3s ease-in-out infinite alternate; }
 @keyframes legendGlow { from { box-shadow: 0 0 0 rgba(0, 0, 0, 0); } to { box-shadow: 0 0 26px color-mix(in srgb, var(--r) 30%, transparent); } }
 .gift-card.compact { padding: 10px; border-radius: 14px; }
 .gift-card.compact .art { margin-bottom: 8px; }

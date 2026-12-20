@@ -139,7 +139,7 @@ a.stat { color: inherit; text-decoration: none !important; }
 .device.t-port11 .screen { width: 800px; height: 1280px; transform: scale(.3125); }
 
 /* Keep animations from overwhelming the interface on big screens. */
-.gift-card.r-legendary, .gift-card.r-mythic { animation-duration: 5s; }
+.gift-card.r-legendary, .gift-card.r-exclusive { animation-duration: 5s; }
 .sidebar::after { opacity: .6; }
 
 /* Sidebar fits without scrolling on common landscape heights. */

@@ -42,6 +42,8 @@ if [ -d "$DIR/.git" ]; then git -C "$DIR" pull --ff-only || echo "(could not upd
 cd "$DIR"
 npm install --omit=dev --no-audit --no-fund
 [ -f .env ] || cp .env.example .env
+# Earlier versions defaulted to a 50% creator share; the studio now simulates 90% creator / 10% platform.
+sed -i 's/^CREATOR_SHARE=0\.5$/CREATOR_SHARE=0.9/' .env
 
 say "Adding home-screen shortcuts (for the Termux:Widget add-on)"
 mkdir -p "$HOME/.shortcuts"

@@ -31,11 +31,12 @@ fs.copyFileSync(tmp, path.join(dest, 'studio.db'));
 fs.rmSync(tmp, { force: true });
 
 let files = 0;
-if (fs.existsSync(config.uploadDir)) {
-  fs.cpSync(config.uploadDir, path.join(dest, 'uploads'), { recursive: true });
-  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : files++));
-  walk(path.join(dest, 'uploads'));
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : files++));
+for (const [src, name] of [[config.uploadDir, 'uploads'], [config.assetDir, 'assets']]) { // assets = artwork library (originals + edits)
+  if (!fs.existsSync(src)) continue;
+  fs.cpSync(src, path.join(dest, name), { recursive: true });
+  walk(path.join(dest, name));
 }
 fs.writeFileSync(path.join(dest, 'README.txt'), `Shadow Nexus Gift Studio backup (${new Date().toISOString()})\nRestore with:  npm run restore -- "${dest}"\n`);
 const mb = (fs.statSync(path.join(dest, 'studio.db')).size / 1048576).toFixed(2);
-console.log(`Backup saved: ${dest}\n  database ${mb} MB, ${files} uploaded file(s)`);
+console.log(`Backup saved: ${dest}\n  database ${mb} MB, ${files} artwork/upload file(s)`);

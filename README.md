@@ -1,19 +1,19 @@
-# Shadow Nexus Gift Studio
+# Shadow Nexus Gift Creator Studio
 
-A standalone social network and virtual-gifting **development studio**, built as a **tablet-native gifting control center** for Android tablets (8–14″, landscape first, portrait supported, touch-only). You can design, test and tune collectible gifts and their animations here, then export the finished gift system for integration somewhere else.
+A professional **artwork and animated virtual-gift creation studio** for Android tablets (8–14″, landscape, touch). Upload artwork, build it up with layers and tools, bring it to life with blue lightning, flames and particles, then export it or publish it and test it with simulated Shadow Coins. It is an art studio first, not a social network.
 
-- Social layer: profiles, cover and avatar pictures, bios, follows, posts with images, likes, comments, direct messages, notifications and online status.
-- Gifting: 10 categories plus the **Founder's Collection** (6 limited-edition gifts, 500 of each) — 45 gifts in all, sent from profiles, posts, conversations or the shop, with a select → preview → message → confirm flow.
-- Animation engine: 10 independently configurable effects. Gifts arrive live through Server-Sent Events. A reduced-motion mode is included.
-- Simulated wallet (**Shadow Coins**, SC): starting balance, daily rewards with streaks, promo codes, history. Balances never go negative and transactions are never duplicated.
-- **Simulated creator earnings**: whoever receives a gift earns a share of its price (50% by default), with a Creator Earnings page (14-day chart, top gifts, top supporters) and a 1:1 conversion into Shadow Coins. No payouts and no real money.
-- Inventory: received gifts, favorites, a profile showcase, collection stats and 15 achievements.
-- **Gift Laboratory** for designers: create and edit gifts, upload artwork, use a procedural art editor, edit animations visually, set speed, test deliveries and notifications, compare 8″ and 11″ tablets in landscape and portrait side by side, and publish or disable gifts. Previews never spend coins.
-- **Administration** with role-based permissions: users, roles, suspensions, gifts, categories, transactions, coin adjustments, promo codes, moderation, gift statistics and activity logs.
+- **Photoshop-style editor:** a tool bar on the left (Selection, Move, Transform, Crop, Brush, Eraser, Shapes, Text, Paint bucket, Color picker, Zoom, Hand), the canvas in the middle (pinch zoom, transparency checkerboard, grid, guides, safe area, snapping), panels on the right (Layers, Properties, Style, Color, Effects, Gift) and an animation timeline at the bottom. Undo/redo (120 steps), copy/paste, and layers you can duplicate, rename, lock, hide, reorder and group.
+- **Artwork upload:** PNG, JPG/JPEG, WebP and GIF from the Android file picker, several at a time, or by drag-and-drop or paste. Crop, resize, rotate and flip. Background removal, transparency, replace image, import layers from other projects, and combining several images. **Your original uploads are never changed or overwritten.** Edits are made on copies, and the original can always be restored.
+- **Simple animation mode:** 8 tap-to-apply presets: Blue Lightning, Blue Flames, Neon Glow, Magical Particles, Floating Gift, Energy Explosion, Legendary Entrance and Shadow Reveal. Each has color, speed and intensity controls, and you can stack overlays with one motion preset.
+- **Advanced animation mode:** keyframes on multiple tracks for position, scale, rotation, opacity and color on every layer and on the whole gift. Easing, loop, speed, scrubbing, auto-key, and effects with their own time ranges.
+- **Effects library:** 14 effects you can combine and save as presets, with live previews: lightning, blue flames, green energy, smoke, mist, sparks, glowing outlines, particle explosions, magical energy, holographic, light rays, floating particles, flash and shadow reveal.
+- **Exports:** PNG, animated GIF, animated WebP, MP4 preview video, and the editable project file (`.snxproj`, with the original artwork packaged separately). You can set resolution, transparency, frame rate, duration, size and quality, and render a preview with the file size before you download.
+- **Gift Library:** All, Drafts, Published, Archived and catalog gifts, with category groups, search, filters and sorting. You can duplicate, edit, delete drafts, preview, archive or restore, download project files and keep version history. Every saved gift reopens in the editor with its layers intact.
+- **Original Founders Collection:** Black Cat (10 SC), Wolf (100), Grim Reaper (200), Shadow Lightning (25), Blue Flame (50) and STAY LEGENDARY (300). Each opens as an editable project. The name, price and category are protected; the artwork and animation can be upgraded.
+- **Gift Testing Lab:** two demo accounts with simulated balances. Send any published gift, or the latest draft, and watch it arrive live. Automatic checks cover the transaction, the sender deduction, **90% creator / 10% platform** earnings, delivery, the notification and the animation. No real money, purchases or payouts.
+- **Built for tablets:** touch and pen input (with pressure), smooth pinch zoom, autosave plus crash recovery (unsaved changes are kept on the device and offered back), reduced motion, and a performance setting that caps image sizes and lightens effects while playing.
 
-**Live animation demo:** <https://legend200711.github.io/SHADOW-NEXUS-GIFT-STUDIO/>. This static GitHub Pages build lets you browse all 45 gifts and play their animations. Accounts, the wallet and live gifting need the full studio below.
-
-> **Isolation.** This project is completely independent. It has no Firebase, Cloudflare or other cloud dependency and no shared configuration. Its only external code comes from two npm packages (`express`, `multer`). It uses its own local SQLite database file, and it has no code path to any Shadow Nexus Social service. Every account is a test account (`@test.nexus.local`). Coins are simulated, and nothing in the code handles real money. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#isolation).
+> **Isolation.** This project is completely independent. It has no Firebase, Cloudflare or other cloud dependency and no shared configuration with Shadow Nexus Social. Its only external code comes from two npm packages (`express`, `multer`). It uses its own local SQLite database and its own local artwork folder. Every account is a test account (`@test.nexus.local`). Shadow Coins are simulated, and nothing in the code handles real money. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#isolation).
 
 ---
 
@@ -48,9 +48,11 @@ On first start the server creates `data/studio.db` and seeds the demo data. Open
 |---|---|---|
 | `PORT` / `HOST` | `4180` / `127.0.0.1` | Where the server listens |
 | `STUDIO_DB_PATH` | `./data/studio.db` | Local SQLite file (`:memory:` for throwaway runs) |
-| `STUDIO_UPLOAD_DIR` | `./data/uploads` | Uploaded avatars, covers, post images and gift artwork |
+| `STUDIO_UPLOAD_DIR` | `./data/uploads` | Avatars and legacy uploads |
+| `STUDIO_ASSET_DIR` | `./data/assets` | Artwork library: original uploads (never modified), edited layer pixels, thumbnails and saved exports |
+| `ASSET_MAX_MB` | `40` | Largest single artwork upload |
 | `STARTING_BALANCE` | `5000` | Coins given to each new account |
-| `CREATOR_SHARE` | `0.5` | Share of a received gift's price credited as creator earnings (0–1) |
+| `CREATOR_SHARE` | `0.9` | Creator share of a gift's price in the simulation: 90% creator / 10% platform |
 | `DAILY_REWARD` | `250` | Base daily reward (+25 per streak day, up to +150) |
 | `SESSION_TTL_HOURS` | `168` | How long a sign-in lasts |
 | `AUTO_SEED` | `true` | Seed demo data when the DB is empty |
@@ -65,16 +67,14 @@ On first start the server creates `data/studio.db` and seeds the demo data. Open
 
 ## Tablet-only interface
 
-The interface is designed only for Android tablets:
-
-- **Landscape:** a persistent full sidebar with labels, a full-screen dashboard and a side-by-side Gift Lab (editor | live preview).
-- **Portrait:** a persistent rail with icons and short labels. The Lab stacks the preview above the editor.
-- Tested at the common Android tablet sizes in CSS pixels: 962×601 (8″), 1280×800 (10–11″), 1480×924 (12–14″) and their portrait versions.
-- Touch targets are at least 48 px, body text is 16 px, and hover effects are replaced by press feedback.
-- When the on-screen keyboard opens, the layout shrinks to fit and the focused field scrolls into view.
-- Gift animations are capped in size so they never take over a large screen.
-- Phone-sized screens get a "Designed for tablets" notice. You can still continue past it.
+- **Studio pages** (Home, Gift Library, Artwork, Effects Library, Testing Lab, Settings) keep a persistent sidebar: full labels in landscape, a rail in portrait.
+- **The editor** takes the full screen: tools on the left, canvas in the middle, panels on the right and the timeline at the bottom, which you can collapse. Tap **⛶** for browser full screen.
+- **Gestures:** one finger or the pen uses the current tool, two fingers pinch-zoom and pan, and a double tap applies a crop. A keyboard is optional; shortcuts are under ⋯ → Keyboard shortcuts.
+- Tested at the common Android tablet sizes in CSS pixels: 962×601 (8″), 1280×800 (10–11″) and 1480×924 (12–14″), plus their portrait versions.
+- Phone-sized screens get a "Designed for tablets" notice.
 - In Chrome, **⋮ → Add to Home screen** installs it full-screen, without the browser bar.
+
+See **[docs/EDITOR.md](docs/EDITOR.md)** for a guide to every tool, panel, animation mode and export option.
 
 ## Running it on an Android tablet
 
@@ -82,7 +82,7 @@ The whole studio can run on an Android tablet inside the free **Termux** app, wi
 
 ## Hosting it online
 
-To use the full studio from anywhere, with the Gift Laboratory, admin, uploads and live gifting, deploy it to a Node host with a persistent disk. This repo includes a Render Blueprint (`render.yaml`) and a `Dockerfile` for Docker hosts such as Fly.io or Railway. Hosted copies run in **public mode**: there's no one-click demo login, the shared demo password is disabled, you sign in with your own owner admin account, and you invite people from Administration → Users. The Render setup also turns on **device lock**, so the studio opens only on the one device you approve, such as your tablet. Step-by-step instructions are in **[docs/DEPLOY.md](docs/DEPLOY.md)**.
+To use the full studio from anywhere, with the editor, artwork library, Testing Lab and admin, deploy it to a Node host with a persistent disk. This repo includes a Render Blueprint (`render.yaml`) and a `Dockerfile` for Docker hosts such as Fly.io or Railway. Hosted copies run in **public mode**: there's no one-click demo login, the shared demo password is disabled, you sign in with your own owner admin account, and you invite people from Administration → Users. The Render setup also turns on **device lock**, so the studio opens only on the one device you approve, such as your tablet. Step-by-step instructions are in **[docs/DEPLOY.md](docs/DEPLOY.md)**.
 
 ## Demo accounts
 
@@ -90,12 +90,11 @@ Every account uses the password **`nexus123`** when running locally. In public m
 
 | Username | Role | Notes |
 |---|---|---|
-| `nexus_admin` | admin | All permissions |
-| `vex_moderator` | moderator | Admin dashboard: users, moderation, logs, stats (no coin or gift management) |
-| `aria_designs` | designer | Gift Laboratory access |
-| `kai_storm`, `luna_shade`, `orion_blaze`, `mira_bloom`, `zane_volt`, `sable_night`, `ember_quinn`, `nova_rivers`, `rook_hollow`, `ivy_lumen` | member | Regular users with posts, follows, messages, gifts and inventories |
-
-Promo codes to try on the Wallet page: `WELCOME500`, `NEXUSLAUNCH`, `STORM250`. Each code works once per account.
+| `nexus_admin` | admin | Everything, including Administration and the Founders Collection |
+| `aria_designs` | designer | Create, publish and test gifts in the Testing Lab |
+| `vex_moderator` | moderator | Administration: users, moderation, logs, stats |
+| `kai_storm` and the other members | member | Create and export their own artwork and drafts (publishing and the lab need the designer role) |
+| `demo_sender`, `demo_creator` | test-lab | The two simulated accounts used by the Testing Lab (reset their balances there) |
 
 ### Creating demo users
 
@@ -109,20 +108,18 @@ Promo codes to try on the Wallet page: `WELCOME500`, `NEXUSLAUNCH`, `STORM250`. 
 
 ---
 
-## Testing gifting
+## Making and testing a gift
 
-1. **Live two-user test.** Open the studio in two browser profiles, or one normal window and one private window, so each has its own sign-in. Sign in as `kai_storm` in one and `luna_shade` in the other.
-2. As Kai, open **Explore → Luna** and click **Send gift**. Choose a category, then a gift (the preview plays without charging), add a message and confirm.
-3. Kai's balance drops by the gift price and a receipt appears. **Luna's window plays the delivery animation immediately**, and her notification badge and toast update. The gift is now in **Luna → Inventory**.
-4. Try the other entry points: the gift button on a post (the gift goes to the post's author), the gift button inside a **Messages** conversation, and **Send** on any Gift Marketplace card.
-5. Try the edge cases. Spend a balance down to see the *insufficient coins* message. Double-click **Confirm** to check that only one transaction is created. Open a **Mystery Gift** to see a weighted reveal.
-6. **Gift Laboratory** (as `aria_designs`): edit a gift's art and animation, then use **Play** (no coins spent), *Test & QA → Test delivery* (sends a zero-cost, test-flagged delivery to any account), *Test notification*, and **Devices** for a phone vs. desktop comparison. Publish or disable gifts from there.
-7. **Accessibility:** Settings → *Reduced motion* replaces all motion with a fade. The system `prefers-reduced-motion` setting is also respected. You can also set animation intensity and speed, and turn full-screen reveals off.
+1. Sign in as `aria_designs` and tap **New gift**. Choose a canvas size, or **Start from artwork** to pick images from the tablet.
+2. In the editor, arrange the layers with **Move**, paint with **Brush**, add **Text** and **Shapes**, and remove a plain background with **Properties → Remove background**.
+3. In the timeline, tap **Blue Lightning** and **Floating Gift**. Switch to **Advanced** to add keyframes (for example, Rotation at 0 s and 1.5 s).
+4. Use **Export** to render a GIF, WebP, MP4 or PNG preview, check its size and download it. **Project file** downloads the editable `.snxproj`.
+5. Tap **Publish**, set the price and rarity, and confirm. Then open **Testing Lab**, choose the gift and tap **Send**. The recipient pane plays the animation, and the checklist confirms the deduction, the 90/10 earnings, delivery and the notification.
 
-The automated suite does the same things headlessly (see [docs/TESTING.md](docs/TESTING.md)):
+The automated suite does all of this headlessly (see [docs/TESTING.md](docs/TESTING.md)):
 
 ```bash
-npm test      # 63 tests: API + wallet integrity + RBAC + realtime + persistence + public mode + device lock + Playwright UI flows
+npm test      # 77 tests: API, projects and assets, testing lab, persistence, public mode, device lock, and Playwright editor flows
 ```
 
 ---
@@ -141,6 +138,7 @@ The export contains `catalog.json` (every category and gift with its art and ani
 
 ## Documentation
 
+- [docs/EDITOR.md](docs/EDITOR.md): the editor: tools, layers, panels, animation modes, effects, exports, autosave and recovery
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): module layout, data model, roles and permissions, wallet guarantees, realtime, isolation
 - [docs/API.md](docs/API.md): REST and Server-Sent Events reference
 - [docs/ANIMATION.md](docs/ANIMATION.md): animation engine, effect schema, presets, accessibility, custom effects

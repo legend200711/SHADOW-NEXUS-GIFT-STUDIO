@@ -14,6 +14,8 @@ export function makeAuth(ctx) {
   }
 
   return {
+    createSession,
+
     register(input) {
       const username = str(input.username, 'Username', { min: 3, max: 24, pattern: /^[a-zA-Z0-9_]+$/ });
       const displayName = str(input.displayName ?? input.username, 'Display name', { min: 1, max: 40 });
