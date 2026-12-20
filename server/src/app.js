@@ -1,0 +1,94 @@
+// Composition root: wires the independent modules together and builds the HTTP app.
+import path from 'node:path';
+import express from 'express';
+import { ROOT } from './config.js';
+import { openDatabase } from './db/connection.js';
+import { errorHandler, unauthorized } from './core/errors.js';
+import { subscribe } from './core/events.js';
+import { makeActivity } from './core/activity.js';
+import { makeAuth } from './auth/service.js';
+import { authMiddleware } from './auth/middleware.js';
+import { authRoutes } from './auth/routes.js';
+import { makeUsers } from './modules/users/service.js';
+import { userRoutes } from './modules/users/routes.js';
+import { makeSocial } from './modules/social/service.js';
+import { socialRoutes } from './modules/social/routes.js';
+import { makeMessages } from './modules/messages/service.js';
+import { messageRoutes } from './modules/messages/routes.js';
+import { makeNotifications } from './modules/notifications/service.js';
+import { notificationRoutes } from './modules/notifications/routes.js';
+import { makeCatalog } from './modules/catalog/service.js';
+import { catalogRoutes } from './modules/catalog/routes.js';
+import { artRoutes } from './modules/catalog/art-routes.js';
+import { makeGifting } from './modules/gifting/service.js';
+import { giftingRoutes } from './modules/gifting/routes.js';
+import { makeWallet } from './modules/wallet/service.js';
+import { walletRoutes } from './modules/wallet/routes.js';
+import { makeInventory } from './modules/inventory/service.js';
+import { inventoryRoutes } from './modules/inventory/routes.js';
+import { makeLab } from './modules/lab/service.js';
+import { labRoutes } from './modules/lab/routes.js';
+import { makeAdmin } from './modules/admin/service.js';
+import { adminRoutes } from './modules/admin/routes.js';
+import { uploadRoutes } from './modules/uploads/routes.js';
+
+export function createContext(config) {
+  const ctx = { config, db: openDatabase(config.dbPath) };
+  ctx.activity = makeActivity(ctx);
+  ctx.wallet = makeWallet(ctx);
+  ctx.users = makeUsers(ctx);
+  ctx.auth = makeAuth(ctx);
+  ctx.notifications = makeNotifications(ctx);
+  ctx.social = makeSocial(ctx);
+  ctx.messages = makeMessages(ctx);
+  ctx.catalog = makeCatalog(ctx);
+  ctx.gifting = makeGifting(ctx);
+  ctx.inventory = makeInventory(ctx);
+  ctx.lab = makeLab(ctx);
+  ctx.admin = makeAdmin(ctx);
+  return ctx;
+}
+
+export function createApp(ctx) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '1mb' }));
+  app.use((_req, res, next) => { res.set('X-Content-Type-Options', 'nosniff'); next(); });
+
+  const api = express.Router();
+  api.use(authMiddleware(ctx));
+  api.get('/health', (_req, res) => res.json({ ok: true, service: 'shadow-nexus-gift-studio', mode: 'standalone-development', database: ctx.config.dbPath === ':memory:' ? 'memory' : 'local-sqlite', payments: 'simulated' }));
+  api.use('/auth', authRoutes(ctx));
+  api.use('/users', userRoutes(ctx));
+  api.use('/social', socialRoutes(ctx));
+  api.use('/messages', messageRoutes(ctx));
+  api.use('/notifications', notificationRoutes(ctx));
+  api.use('/gifts', giftingRoutes(ctx));   // /gifts/send, /gifts/history (registered before /:id catalog lookups)
+  api.use('/gifts', catalogRoutes(ctx));
+  api.use('/wallet', walletRoutes(ctx));
+  api.use('/inventory', inventoryRoutes(ctx));
+  api.use('/lab', labRoutes(ctx));
+  api.use('/admin', adminRoutes(ctx));
+  api.use('/uploads', uploadRoutes(ctx));
+
+  // Realtime stream (Server-Sent Events). EventSource can't send headers, so the token comes as ?token=.
+  api.get('/events', (req, res, next) => {
+    if (!req.user) return next(unauthorized());
+    res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+    res.flushHeaders();
+    res.write(`event: ready\ndata: ${JSON.stringify({ userId: req.user.id })}\n\n`);
+    const unsubscribe = subscribe(req.user.id, res);
+    const ping = setInterval(() => res.write(': ping\n\n'), 25_000);
+    req.on('close', () => { clearInterval(ping); unsubscribe(); });
+  });
+  api.use((_req, res) => res.status(404).json({ error: { code: 'not_found', message: 'Unknown API route.' } }));
+  app.use('/api', api);
+
+  app.use('/art', artRoutes(ctx));
+  app.use('/uploads', express.static(ctx.config.uploadDir, { maxAge: '1h', setHeaders: (res, p) => { if (p.endsWith('.svg')) res.set('Content-Security-Policy', "script-src 'none'"); } }));
+  app.use('/shared', express.static(path.join(ROOT, 'shared')));
+  app.use(express.static(path.join(ROOT, 'client'), { extensions: ['html'] }));
+  app.get(/^\/(?!api|art|uploads|shared).*/, (_req, res) => res.sendFile(path.join(ROOT, 'client', 'index.html')));
+  app.use(errorHandler);
+  return app;
+}

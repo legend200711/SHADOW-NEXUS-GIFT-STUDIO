@@ -1,0 +1,49 @@
+/* ── Nexus Gift Animation Engine styles (portable; ships with the engine export) ── */
+.nge-layer { inset: 0; z-index: 8000; pointer-events: none; overflow: hidden; transition: opacity .35s ease; }
+.nge-layer.nge-fixed { position: fixed; }
+.nge-layer.nge-contained { position: absolute; z-index: 5; }
+.nge-layer.nge-out { opacity: 0; }
+.nge-back { position: absolute; inset: 0; opacity: 0; transition: opacity .4s ease; }
+.nge-layer.nge-dim .nge-back { opacity: 1; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--backdrop, #03050c) 70%, transparent), var(--backdrop, #03050c) 75%); }
+.nge-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nge-dom { position: absolute; inset: 0; }
+
+.nge-card { position: absolute; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: auto; cursor: pointer;
+  width: calc(240px * var(--s, 1)); padding: calc(14px * var(--s, 1)); border-radius: calc(20px * var(--s, 1)); text-align: center; color: #eaf3ff;
+  font-family: 'Inter', system-ui, sans-serif;
+  background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--r) 30%, transparent), transparent 60%), linear-gradient(180deg, rgba(14, 22, 42, .94), rgba(6, 9, 20, .96));
+  border: 1px solid color-mix(in srgb, var(--r) 60%, transparent);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .05) inset, 0 20px 60px rgba(0, 0, 0, .6), 0 0 40px color-mix(in srgb, var(--r) 45%, transparent);
+  transition: opacity .35s ease, transform .5s cubic-bezier(.2, 1.3, .4, 1); }
+.nge-card.nge-in { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.nge-card.nge-flying, .nge-card.nge-legendary { transition: opacity .3s ease; }
+.nge-card.nge-leaving { opacity: 0 !important; transition: opacity .45s ease; }
+.nge-card-art { width: 100%; aspect-ratio: 1; display: grid; place-items: center; }
+.nge-card-art img { width: 90%; height: 90%; object-fit: contain; filter: drop-shadow(0 0 22px var(--r)); }
+.nge-card-fallback { font-size: calc(90px * var(--s, 1)); }
+.nge-card-rarity { font-size: calc(10.5px * var(--s, 1)); letter-spacing: .26em; font-weight: 800; color: var(--r); text-transform: uppercase; text-shadow: 0 0 12px var(--r); }
+.nge-card-name { font-family: 'Orbitron', 'Inter', sans-serif; font-weight: 700; font-size: calc(17px * var(--s, 1)); margin: calc(4px * var(--s, 1)) 0; letter-spacing: .03em; }
+.nge-card-tag { font-size: calc(11px * var(--s, 1)); color: var(--rg); margin-bottom: 4px; }
+.nge-card-from { font-size: calc(12.5px * var(--s, 1)); color: #b8c7e0; }
+.nge-card-msg { margin-top: calc(8px * var(--s, 1)); font-size: calc(13px * var(--s, 1)); font-style: italic; color: #eaf3ff; overflow-wrap: anywhere; }
+.nge-card.nge-preview::after { content: 'Preview — no coins spent'; position: absolute; left: 50%; bottom: calc(-26px * var(--s, 1)); transform: translateX(-50%); white-space: nowrap; font-size: calc(11px * var(--s, 1)); color: #9fb3c8; }
+
+/* Premium reveal card */
+.nge-card.nge-reveal { width: calc(330px * var(--s, 1)); padding: calc(22px * var(--s, 1)); border-width: 2px; }
+.nge-card.nge-reveal .nge-card-name { font-size: calc(24px * var(--s, 1)); }
+.nge-reveal-title { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: calc(22px * var(--s, 1)); letter-spacing: .3em; text-transform: uppercase; color: var(--r); text-shadow: 0 0 18px var(--r), 0 0 40px var(--r); margin-bottom: calc(6px * var(--s, 1)); }
+.nge-card-rarity.nge-sub { font-size: 0; }
+.nge-card-rarity.nge-sub:not(:empty)::after { content: ''; }
+.nge-reveal-hint { margin-top: calc(12px * var(--s, 1)); font-size: calc(11px * var(--s, 1)); letter-spacing: .2em; text-transform: uppercase; color: #7d8eac; }
+.nge-card.nge-rise .nge-card-art img { animation: nge-rise 1.6s cubic-bezier(.2, .9, .2, 1) both; }
+@keyframes nge-rise { from { transform: translateY(40%) scale(.3); opacity: 0; filter: brightness(3) drop-shadow(0 0 40px var(--r)); } to { transform: none; opacity: 1; } }
+.nge-rays { position: absolute; left: 50%; top: 50%; width: 220vmax; height: 220vmax; transform: translate(-50%, -50%); opacity: 0;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--ray) 22%, transparent) 0deg 7deg, transparent 7deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 38%); mask-image: radial-gradient(circle, #000 0%, transparent 38%);
+  animation: nge-spin 18s linear infinite; }
+@keyframes nge-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+/* Reduced motion: only opacity */
+.nge-layer.nge-reduced .nge-card { transition: opacity .4s ease; transform: translate(-50%, -50%); }
+.nge-layer.nge-reduced .nge-card.nge-in { transform: translate(-50%, -50%); }
+.nge-layer.nge-reduced .nge-canvas { display: none; }

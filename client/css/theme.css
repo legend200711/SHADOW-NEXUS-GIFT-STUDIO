@@ -1,0 +1,97 @@
+/* ── Shadow Nexus visual identity ─────────────────────────────────────── */
+@import url('../assets/fonts.css');
+
+:root {
+  --bg: #04060c;
+  --bg-2: #080d19;
+  --panel: rgba(13, 19, 35, 0.78);
+  --panel-solid: #0d1323;
+  --panel-2: rgba(20, 29, 52, 0.7);
+  --border: rgba(90, 170, 255, 0.14);
+  --border-strong: rgba(46, 230, 255, 0.35);
+  --text: #e8f1ff;
+  --text-2: #b8c7e0;
+  --muted: #7d8eac;
+  --blue: #2ee6ff;
+  --blue-2: #1f6bff;
+  --blue-3: #4cc9ff;
+  --green: #39ff88;
+  --green-2: #0fa968;
+  --violet: #8b5cff;
+  --gold: #ffb02e;
+  --pink: #ff4d8d;
+  --danger: #ff4d6d;
+  --warning: #ffcc4d;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --glow-blue: 0 0 24px rgba(46, 230, 255, 0.35);
+  --glow-green: 0 0 24px rgba(57, 255, 136, 0.3);
+  --font: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --display: 'Orbitron', 'Inter', 'Segoe UI', sans-serif;
+  --sidebar: 264px;
+  --topbar: 64px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -2;
+  background:
+    radial-gradient(1200px 700px at 10% -10%, rgba(31, 107, 255, 0.22), transparent 60%),
+    radial-gradient(900px 600px at 110% 110%, rgba(57, 255, 136, 0.12), transparent 60%),
+    radial-gradient(700px 500px at 70% 20%, rgba(139, 92, 255, 0.10), transparent 60%),
+    linear-gradient(180deg, #04060c, #060a15 60%, #04060c);
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(rgba(120, 180, 255, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 180, 255, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%);
+}
+
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; display: block; }
+h1, h2, h3, h4 { margin: 0 0 .5em; line-height: 1.2; }
+h1 { font-family: var(--display); font-weight: 700; letter-spacing: .02em; font-size: clamp(1.4rem, 2.6vw, 2rem); }
+h2 { font-size: 1.15rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0 0 .75em; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 1rem 0; }
+::selection { background: rgba(46, 230, 255, 0.35); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(90, 170, 255, 0.18); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+.text-muted { color: var(--muted); }
+.text-2 { color: var(--text-2); }
+.text-blue { color: var(--blue); }
+.text-green { color: var(--green); }
+.text-danger { color: var(--danger); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85em; }
+.display { font-family: var(--display); letter-spacing: .04em; }
+.glow-text { text-shadow: 0 0 18px rgba(46, 230, 255, .55); }
+.gradient-text { background: linear-gradient(90deg, var(--blue), var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }

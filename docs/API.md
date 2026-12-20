@@ -1,0 +1,64 @@
+# API reference
+
+All endpoints are under `/api` and use JSON. Authenticate with `Authorization: Bearer <token>`. You get a token from `/api/auth/login`, `/register` or `/demo-login`.
+
+Errors use the shape `{ "error": { "code", "message", ...details } }` with standard HTTP statuses: 400 validation, 401 sign-in required, 402 `insufficient_funds`, 403 forbidden, 404, 409 conflict.
+
+## Auth – `/api/auth`
+| | |
+|---|---|
+| `POST /register` | `{ username, displayName?, email?, password }` → `{ token, user }` |
+| `POST /login` | `{ username (or email), password }` |
+| `POST /demo-login` | `{ username }`: one-click sign-in for seeded test accounts |
+| `GET /demo-accounts` | Seeded accounts for the sign-in screen |
+| `GET /me` · `POST /logout` · `POST /password` · `GET /roles` | |
+
+## Users – `/api/users`
+`GET /?q=` · `GET /online` · `PATCH /me` (displayName, bio, location, website, avatarUrl, coverUrl) · `PUT /me/settings` · `GET /:id` (id or username) · `GET /:id/followers` · `GET /:id/following` · `POST|DELETE /:id/follow` · `GET /:id/posts`
+
+## Social – `/api/social`
+`GET /posts?scope=all|following&before=<ISO time>` · `POST /posts { body, imageUrl? }` · `GET|DELETE /posts/:id` · `POST|DELETE /posts/:id/like` · `POST /posts/:id/comments { body }` · `DELETE /comments/:id` · `POST /reports { targetType, targetId, reason }`
+
+## Messages – `/api/messages`
+`GET /` (conversations) · `GET /:userId` (thread, marks read) · `POST /:userId { body }`
+
+## Notifications – `/api/notifications`
+`GET /?unread=1` · `POST /read { ids? }` (no ids = mark all read) · `DELETE /`
+
+## Gifts – `/api/gifts`
+| | |
+|---|---|
+| `GET /categories` | Active categories with counts |
+| `GET /?category=&rarity=&q=&sort=featured\|price-asc\|price-desc\|rarity\|newest\|name\|popular` | Published gifts |
+| `GET /:id` | One gift (id or sku) |
+| `POST /send` | `{ giftId, recipientId, message?, contextType: profile\|post\|message\|shop, contextId?, idempotencyKey }` → `{ transaction, wallet, duplicate }` |
+| `GET /history?direction=sent\|received` | Your gift transactions |
+| `GET /transactions/:id` | Receipt (sender, recipient or admin only) |
+
+## Wallet – `/api/wallet`
+`GET /` · `GET /transactions?type=` · `POST /daily` · `POST /promo { code }`
+
+## Inventory – `/api/inventory`
+`GET /:userId` (respects the owner's privacy setting) · `GET /:userId/showcase` · `GET /:userId/stats` · `GET /:userId/achievements` · `PUT /me/items/:id/favorite { value }` · `PUT /me/items/:id/display { value }` (max 6 displayed)
+
+## Gift Laboratory – `/api/lab` (`lab.access`; writes need `gifts.manage`)
+`GET /gifts` (all statuses) · `GET /gifts/:id` · `POST /gifts` · `PATCH /gifts/:id` · `POST /gifts/:id/publish` · `POST /gifts/:id/disable` · `DELETE /gifts/:id` (disables the gift instead if it has already been sent) · `POST /preview` (delivery payload, **no writes**) · `POST /test-delivery { giftId, recipientId, addToInventory? }` (price 0, flagged `is_test`) · `POST /test-notification` · `POST /normalize { animation }`
+
+## Uploads – `/api/uploads/:purpose`
+Multipart field `file`. Purposes are `avatar`, `cover` and `post` (PNG/JPEG/WebP/GIF), and `gift` (also SVG; needs `lab.access`). Returns `{ url }`.
+
+## Administration – `/api/admin`
+`GET /overview` · `GET /users` · `PUT /users/:id/role` · `PUT /users/:id/status` · `GET /gifts` · `GET|POST /categories` · `PUT /categories/:id` · `GET /transactions?kind=gifts|coins&userId=` · `POST /coins/adjust { userId, amount, reason }` · `GET|POST /promo-codes` · `PUT /promo-codes/:code` · `GET /stats/gifts` · `GET /reports` · `POST /reports/:id/resolve` · `GET /posts` · `PUT /posts/:id/hidden { hidden, reason }` · `GET /logs`
+
+## Artwork
+`GET /art/gift/:id.svg?size=` · `GET /art/preview.svg?spec=<json>&rarity=` · `GET /art/avatar.svg?seed=&name=` · `GET /art/cover.svg?seed=`
+
+## Realtime – `GET /api/events?token=<token>`
+A Server-Sent Events stream. Events: `ready`, `notification` (a notification object), `message` (`{ message, from }`) and `gift`, which carries a delivery payload:
+
+```json
+{ "transactionId": "gtx_…", "preview": false, "test": false,
+  "gift": { "id": "…", "name": "Storm Orb", "rarity": "rare", "artworkUrl": "/art/gift/….svg", "animation": { "…": "…" } },
+  "mysteryBox": null, "sender": { "id": "…", "displayName": "Kai Stormwright" }, "recipient": { "…": "…" },
+  "message": "…", "contextType": "profile", "contextId": null, "createdAt": "…" }
+```

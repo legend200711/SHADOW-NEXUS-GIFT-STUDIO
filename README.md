@@ -1,0 +1,116 @@
+# Shadow Nexus Gift Studio
+
+A standalone social network and virtual-gifting **development studio**. You can design, test and tune collectible gifts and their animations here, then export the finished gift system for integration somewhere else.
+
+- Social layer: profiles, cover and avatar pictures, bios, follows, posts with images, likes, comments, direct messages, notifications and online status.
+- Gifting: 10 categories and 39 gifts, sent from profiles, posts, conversations or the shop, with a select → preview → message → confirm flow.
+- Animation engine: 10 independently configurable effects. Gifts arrive live through Server-Sent Events. A reduced-motion mode is included.
+- Simulated wallet (**Nexus Coins**): starting balance, daily rewards with streaks, promo codes, history. Balances never go negative and transactions are never duplicated.
+- Inventory: received gifts, favorites, a profile showcase, collection stats and 15 achievements.
+- **Gift Laboratory** for designers: create and edit gifts, upload artwork, use a procedural art editor, edit animations visually, set speed, test deliveries and notifications, compare phone and desktop side by side, and publish or disable gifts. Previews never spend coins.
+- **Administration** with role-based permissions: users, roles, suspensions, gifts, categories, transactions, coin adjustments, promo codes, moderation, gift statistics and activity logs.
+
+> **Isolation.** This project is completely independent. It has no Firebase, Cloudflare or other cloud dependency and no shared configuration. Its only external code comes from two npm packages (`express`, `multer`). It uses its own local SQLite database file, and it has no code path to any Shadow Nexus Social service. Every account is a test account (`@test.nexus.local`). Coins are simulated, and nothing in the code handles real money. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#isolation).
+
+---
+
+## Quick start
+
+Requirements: **Node.js 22.13 or newer**. The database is Node's built-in `node:sqlite`, so no native modules need compiling.
+
+```bash
+npm install
+cp .env.example .env      # optional – every setting has a safe default
+npm start                 # http://localhost:4180
+```
+
+On first start the server creates `data/studio.db` and seeds the demo data. Open <http://localhost:4180> and pick any demo account on the sign-in screen, or sign in with a username and the shared test password **`nexus123`**.
+
+| Command | What it does |
+|---|---|
+| `npm start` | Run the studio (port 4180 by default) |
+| `npm run dev` | Run with auto-restart on file changes |
+| `npm run seed` | Seed the local DB if it is empty |
+| `npm run reset` | **Delete** the local DB and uploads, then reseed from scratch |
+| `npm run create-user -- --username <name> [...]` | Create another test account ([details](#creating-demo-users)) |
+| `npm run export` | Export the gift system to `dist/gift-system-export/` ([details](docs/INTEGRATION.md)) |
+| `npm test` | Full test suite: API, persistence and browser end-to-end |
+| `npm run test:api` / `npm run test:e2e` | Run only the API tests or only the browser tests |
+
+### Configuration (`.env`)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PORT` / `HOST` | `4180` / `127.0.0.1` | Where the server listens |
+| `STUDIO_DB_PATH` | `./data/studio.db` | Local SQLite file (`:memory:` for throwaway runs) |
+| `STUDIO_UPLOAD_DIR` | `./data/uploads` | Uploaded avatars, covers, post images and gift artwork |
+| `STARTING_BALANCE` | `5000` | Coins given to each new account |
+| `DAILY_REWARD` | `250` | Base daily reward (+25 per streak day, up to +150) |
+| `SESSION_TTL_HOURS` | `168` | How long a sign-in lasts |
+| `AUTO_SEED` | `true` | Seed demo data when the DB is empty |
+
+---
+
+## Demo accounts
+
+Every account uses the password **`nexus123`**.
+
+| Username | Role | Notes |
+|---|---|---|
+| `nexus_admin` | admin | All permissions |
+| `vex_moderator` | moderator | Admin dashboard: users, moderation, logs, stats (no coin or gift management) |
+| `aria_designs` | designer | Gift Laboratory access |
+| `kai_storm`, `luna_shade`, `orion_blaze`, `mira_bloom`, `zane_volt`, `sable_night`, `ember_quinn`, `nova_rivers`, `rook_hollow`, `ivy_lumen` | member | Regular users with posts, follows, messages, gifts and inventories |
+
+Promo codes to try on the Wallet page: `WELCOME500`, `NEXUSLAUNCH`, `STORM250`. Each code works once per account.
+
+### Creating demo users
+
+- **In the UI:** use "Create account" on the sign-in page. New accounts are members and get the starting balance.
+- **From the CLI:**
+  ```bash
+  npm run create-user -- --username test_pilot --name "Test Pilot" --role designer --coins 12000 --bio "QA account"
+  ```
+  `--role` is one of `member|designer|moderator|admin`. `--password` defaults to `nexus123`. The email is always `<username>@test.nexus.local`.
+- **Change a role later:** go to Administration → Users, signed in as `nexus_admin`.
+
+---
+
+## Testing gifting
+
+1. **Live two-user test.** Open the studio in two browser profiles, or one normal window and one private window, so each has its own sign-in. Sign in as `kai_storm` in one and `luna_shade` in the other.
+2. As Kai, open **Explore → Luna** and click **Send gift**. Choose a category, then a gift (the preview plays without charging), add a message and confirm.
+3. Kai's balance drops by the gift price and a receipt appears. **Luna's window plays the delivery animation immediately**, and her notification badge and toast update. The gift is now in **Luna → Inventory**.
+4. Try the other entry points: the gift button on a post (the gift goes to the post's author), the gift button inside a **Messages** conversation, and **Send** on any Gift Marketplace card.
+5. Try the edge cases. Spend a balance down to see the *insufficient coins* message. Double-click **Confirm** to check that only one transaction is created. Open a **Mystery Gift** to see a weighted reveal.
+6. **Gift Laboratory** (as `aria_designs`): edit a gift's art and animation, then use **Play** (no coins spent), *Test & QA → Test delivery* (sends a zero-cost, test-flagged delivery to any account), *Test notification*, and **Devices** for a phone vs. desktop comparison. Publish or disable gifts from there.
+7. **Accessibility:** Settings → *Reduced motion* replaces all motion with a fade. The system `prefers-reduced-motion` setting is also respected. You can also set animation intensity and speed, and turn full-screen reveals off.
+
+The automated suite does the same things headlessly (see [docs/TESTING.md](docs/TESTING.md)):
+
+```bash
+npm test      # 44 tests: API + wallet integrity + RBAC + realtime + persistence + Playwright UI flows
+```
+
+---
+
+## Exporting the gift system
+
+```bash
+npm run export                     # → dist/gift-system-export/
+npm run export -- --include-disabled --out ./my-export
+```
+
+The export contains `catalog.json` (every category and gift with its art and animation configuration), rendered `artwork/`, the dependency-free animation `engine/` with `engine.css`, the `shared/` modules, `schema/gifting.sql`, `animation-schema.json`, a standalone `demo.html`, a checksum `manifest.json`, and `INTEGRATION.md`. See [docs/INTEGRATION.md](docs/INTEGRATION.md).
+
+---
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): module layout, data model, roles and permissions, wallet guarantees, realtime, isolation
+- [docs/API.md](docs/API.md): REST and Server-Sent Events reference
+- [docs/ANIMATION.md](docs/ANIMATION.md): animation engine, effect schema, presets, accessibility, custom effects
+- [docs/TESTING.md](docs/TESTING.md): automated and manual test plan
+- [docs/INTEGRATION.md](docs/INTEGRATION.md): using the exported gift system in another app
+
+Fonts (Orbitron, Inter) are bundled locally under the SIL Open Font License, so the app makes no third-party requests when it runs.
