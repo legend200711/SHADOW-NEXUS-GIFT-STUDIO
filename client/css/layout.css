@@ -77,7 +77,7 @@
   .nav-link { justify-content: center; padding: 12px; width: 52px; }
   .nav-link.active::before { left: -10px; }
   .nav-badge { position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; font-size: 9.5px; padding: 0 4px; }
-  .sidebar-user { padding: 6px; justify-content: center; border: 0; background: none; }
+  .sidebar-user { padding: 6px 0; flex-direction: column; justify-content: center; gap: 8px; border: 0; background: none; }
   .content { padding: 22px; }
 }
 
@@ -87,6 +87,7 @@
   .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform .3s var(--ease); align-items: stretch; padding: 18px 14px; }
   .sidebar.open { transform: none; box-shadow: 20px 0 60px rgba(0, 0, 0, .6); }
   .sidebar .brand-name, .sidebar .nav-section, .sidebar .nav-link span, .sidebar .sidebar-user .who { display: initial; }
+  .sidebar .sidebar-user { flex-direction: row; padding: 10px; gap: 10px; border: 1px solid var(--border); background: rgba(255, 255, 255, .03); }
   .sidebar .nav-link { justify-content: flex-start; width: auto; padding: 10px 12px; }
   .sidebar .nav-badge { position: static; margin-left: auto; }
   .drawer-backdrop.open { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 25; }

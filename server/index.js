@@ -16,6 +16,14 @@ export async function startServer(overrides = {}) {
     const p = preparePublicMode(ctx); // throws (and the server refuses to start) if the owner account is not configured
     if (!overrides.quiet) console.log(`[studio] PUBLIC MODE: owner admin @${p.owner}${p.created ? ' created' : ''}; demo login off; registration ${config.allowRegistration ? 'open' : 'closed'}${p.scrambled ? `; demo password disabled on ${p.scrambled} accounts` : ''}`);
   }
+  if (config.deviceLock) {
+    if (!config.publicMode) throw new Error('DEVICE_LOCK needs public mode (STUDIO_PUBLIC=true) so there is an owner account to approve devices.');
+    if (config.deviceReset) {
+      const n = ctx.db.run('DELETE FROM trusted_devices').changes;
+      if (!overrides.quiet) console.log(`[studio] DEVICE_RESET: removed ${n} approved device(s). Approve your device again, then set DEVICE_RESET=false.`);
+    }
+    if (!overrides.quiet) console.log(`[studio] DEVICE LOCK on: ${ctx.db.get('SELECT COUNT(*) n FROM trusted_devices').n}/${Math.max(1, config.deviceLimit || 1)} device(s) approved`);
+  }
   const app = createApp(ctx);
   const server = await new Promise((resolve, reject) => {
     const s = app.listen(config.port, config.host, () => resolve(s));

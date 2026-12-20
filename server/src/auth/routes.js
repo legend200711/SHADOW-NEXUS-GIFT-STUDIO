@@ -12,7 +12,7 @@ export function authRoutes(ctx) {
   const demoOnly = (_req, _res, next) => next(publicMode ? notFound('Demo login') : undefined);
 
   // What the sign-in screen may offer.
-  r.get('/config', (_req, res) => res.json({ publicMode, registration: allowRegistration, demoLogin: !publicMode }));
+  r.get('/config', (_req, res) => res.json({ publicMode, registration: allowRegistration, demoLogin: !publicMode, deviceLock: !!ctx.config.deviceLock }));
   r.post('/register', ah((req, res) => {
     if (!allowRegistration) throw forbidden('Registration is closed. Ask the studio admin for an account.');
     res.status(201).json(ctx.auth.register(req.body ?? {}));

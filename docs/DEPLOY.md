@@ -16,6 +16,25 @@ When hosted, always run in **public mode** (`STUDIO_PUBLIC=true`, already set in
 
 The demo content (13 demo members, posts and gift history) is still seeded, so the studio isn't empty. Those accounts just can't be signed into until you give one a password.
 
+## Device lock: only your tablet
+
+With `DEVICE_LOCK=true` (on by default in `render.yaml`), the studio opens **only on approved devices**, and by default only one device can be approved (`DEVICE_LIMIT=1`).
+
+- **Every other browser** gets a bare "Private studio" page, even with the right password. It can't load the sign-in screen, the app, gift artwork, uploads or any part of the API. Only `/api/health` answers, with `{"ok":true}` for the host's health check.
+- **To approve your tablet:** open the studio address on the tablet. You'll see **Approve this device**. Enter the owner username and password, and optionally a name such as "My iPad". The server stores a random key in that browser as a secure, HttpOnly cookie, which is renewed automatically while you use it. Then sign in as usual.
+- **Once the limit is reached,** the approval form disappears for everyone else. Nobody can approve another device, even with your owner password, until you remove one.
+- **To manage devices:** Administration → **Devices** lists approved devices (name, browser, when approved, last active) and lets you remove one. A removed device loses access immediately.
+
+Things to know:
+- **Approval belongs to one browser on the device.** Use the same browser every time. On an iPad, a **Home Screen** web app keeps its own cookies, separate from Safari, so approve from whichever one you'll actually use.
+- **Clearing the browser's website data** (or "Clear History and Website Data" in Safari) removes the approval. If that happens:
+  1. on Render, set `DEVICE_RESET=true` and redeploy
+  2. approve the tablet again
+  3. set `DEVICE_RESET` back to `false`
+- **Lost or stolen tablet:** use the same `DEVICE_RESET` steps, and change your owner password (Settings → Account) once you're back in.
+- To approve a second device later, for example a backup laptop, raise `DEVICE_LIMIT` on the host.
+- The approval is a browser cookie, not a hardware check. It keeps everyone else out as long as nobody copies that cookie off your unlocked tablet, so keep a passcode on the tablet.
+
 ## Option A: Render (recommended, uses `render.yaml`)
 
 1. Sign in at **render.com** with your GitHub account.
@@ -27,7 +46,8 @@ The demo content (13 demo members, posts and gift history) is still seeded, so t
    - **OWNER_USERNAME**: your admin username (3–24 letters, numbers or `_`)
    - **OWNER_PASSWORD**: a long, unique password (12+ characters). It's stored as a secret on Render and never in the repo.
 4. Click **Apply**. The first deploy takes a few minutes. Your studio will be at `https://<service-name>.onrender.com`.
-5. Sign in with your owner account. Then go to **Settings** to set your profile, and to **Administration → Users** to create accounts and set passwords.
+5. **Open that address on your tablet first** and approve it with your owner username and password (see Device lock). From then on, no other device can open the studio.
+6. Sign in with your owner account. Then go to **Settings** to set your profile, and to **Administration → Users** to create accounts and set passwords.
 
 Pushing to `main` redeploys automatically, and your data stays on the disk. Because the service has a disk, Render stops the old instance before starting the new one, so expect a short outage on each deploy.
 

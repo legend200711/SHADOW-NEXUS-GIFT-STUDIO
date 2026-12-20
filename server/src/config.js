@@ -43,6 +43,10 @@ export function loadConfig(overrides = {}) {
     ownerUsername: env.OWNER_USERNAME ?? '',
     ownerPassword: env.OWNER_PASSWORD ?? '',
     ownerResetPassword: flag(env.OWNER_RESET_PASSWORD, false),
+    // Device lock: only approved devices (approved with the owner login) can open the studio at all.
+    deviceLock: flag(env.DEVICE_LOCK, false),
+    deviceLimit: Number(env.DEVICE_LIMIT ?? 1),
+    deviceReset: flag(env.DEVICE_RESET, false),
     ...overrides,
   };
 }

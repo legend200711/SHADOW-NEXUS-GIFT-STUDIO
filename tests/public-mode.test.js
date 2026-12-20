@@ -20,7 +20,7 @@ test('refuses to start without a strong owner password', async () => {
 test('health and sign-in config report public mode', async () => {
   const c = client(S.base);
   assert.equal((await c.get('/health')).mode, 'public');
-  assert.deepEqual(await c.get('/auth/config').then(({ status, ...x }) => x), { publicMode: true, registration: false, demoLogin: false });
+  assert.deepEqual(await c.get('/auth/config').then(({ status, ...x }) => x), { publicMode: true, registration: false, demoLogin: false, deviceLock: false });
 });
 
 test('demo shortcuts are gone and the shared demo password no longer works', async () => {

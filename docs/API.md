@@ -4,6 +4,10 @@ All endpoints are under `/api` and use JSON. Authenticate with `Authorization: B
 
 Errors use the shape `{ "error": { "code", "message", ...details } }` with standard HTTP statuses: 400 validation, 401 sign-in required, 402 `insufficient_funds`, 403 forbidden, 404, 409 conflict.
 
+## Device lock
+
+When `DEVICE_LOCK=true`, every route except `/api/health` and `/device/enroll` needs the `snx_device` cookie of an approved device. Without it, API routes return `403 { error: { code: "device_not_trusted" } }` and pages return the approval or "Private studio" page. `POST /device/enroll` (form fields `username`, `password`, `label`) approves the current browser using the owner credentials, while fewer than `DEVICE_LIMIT` devices are approved. Admins manage devices with `GET /api/admin/devices` and `DELETE /api/admin/devices/:id`.
+
 ## Auth – `/api/auth`
 | | |
 |---|---|

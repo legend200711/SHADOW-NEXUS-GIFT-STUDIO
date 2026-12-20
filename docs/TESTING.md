@@ -2,7 +2,7 @@
 
 ```bash
 npm test          # everything (serially): API + persistence + browser E2E
-npm run test:api  # API, wallet integrity, RBAC, realtime, persistence, public mode (~3 s)
+npm run test:api  # API, wallet integrity, RBAC, realtime, persistence, public mode, device lock (~4 s)
 npm run test:e2e  # Playwright UI flows (~30 s)
 ```
 
@@ -55,6 +55,14 @@ Every test run starts its own server on a random port, with a fresh **temporary*
 - the admin can create accounts and set passwords (minimum length enforced; members get 403; admins can't set their own password this way)
 - failed sign-ins return 429 after 10 attempts
 - the owner password survives a restart and is reset only when `ownerResetPassword` is set
+
+**Device lock (`tests/device-lock.test.js`)**:
+- the server refuses to start device lock without public mode
+- an unapproved device gets only the approval page for pages, scripts, art, uploads and shared modules; `device_not_trusted` for the API, even with correct login credentials; and a bare `{ok:true}` health check
+- approval with a wrong password fails, and the owner login approves the device and gives full access
+- once the limit is reached, a second device can't be approved even with the owner password; it sees no form, and a forged cookie is rejected
+- the device list marks the current device; a bearer token without the device cookie is refused; removing a device cuts its access and frees the slot
+- approvals survive a restart, and `DEVICE_RESET` clears them
 
 **Browser E2E (`tests/e2e.test.js`)**, using two real browser contexts:
 1. Kai sends Luna a Storm Orb from her profile through the 3-step flow. Kai's balance pill drops by 180. Luna's window **plays the delivery animation live**, showing the sender's message, and her notification badge goes up. The gift appears in her inventory and notifications.

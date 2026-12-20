@@ -26,6 +26,7 @@ async function request(method, path, body) {
   if (!res.ok) {
     const err = new ApiError(res.status, data);
     if (res.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new CustomEvent('studio:unauthorized'));
+    if (err.code === 'device_not_trusted') location.reload(); // device was removed: show the device-lock page
     throw err;
   }
   return data;

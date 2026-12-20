@@ -232,3 +232,13 @@ CREATE TABLE IF NOT EXISTS moderation_reports (
   created_at  TEXT NOT NULL,
   resolved_at TEXT
 );
+
+-- ── Trusted devices (DEVICE_LOCK) ────────────────────────────────────
+CREATE TABLE IF NOT EXISTS trusted_devices (
+  id            TEXT PRIMARY KEY,
+  token_hash    TEXT NOT NULL UNIQUE,
+  label         TEXT NOT NULL DEFAULT '',
+  user_agent    TEXT NOT NULL DEFAULT '',
+  created_at    TEXT NOT NULL,
+  last_seen_at  TEXT NOT NULL
+);

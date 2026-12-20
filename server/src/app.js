@@ -9,6 +9,7 @@ import { makeActivity } from './core/activity.js';
 import { makeAuth } from './auth/service.js';
 import { authMiddleware } from './auth/middleware.js';
 import { authRoutes } from './auth/routes.js';
+import { makeDeviceLock } from './auth/device-lock.js';
 import { makeUsers } from './modules/users/service.js';
 import { userRoutes } from './modules/users/routes.js';
 import { makeSocial } from './modules/social/service.js';
@@ -59,10 +60,15 @@ export function createApp(ctx) {
     if (ctx.config.publicMode) res.set('Strict-Transport-Security', 'max-age=15552000');
     next();
   });
+  if (ctx.config.deviceLock) {
+    ctx.deviceLock = makeDeviceLock(ctx);
+    app.use(ctx.deviceLock.middleware); // nothing below is reachable from an unapproved device
+    app.use(ctx.deviceLock.router);
+  }
 
   const api = express.Router();
   api.use(authMiddleware(ctx));
-  api.get('/health', (_req, res) => res.json({ ok: true, service: 'shadow-nexus-gift-studio', mode: ctx.config.publicMode ? 'public' : 'standalone-development', database: ctx.config.dbPath === ':memory:' ? 'memory' : 'local-sqlite', payments: 'simulated' }));
+  api.get('/health', (_req, res) => res.json(ctx.config.deviceLock ? { ok: true } : { ok: true, service: 'shadow-nexus-gift-studio', mode: ctx.config.publicMode ? 'public' : 'standalone-development', database: ctx.config.dbPath === ':memory:' ? 'memory' : 'local-sqlite', payments: 'simulated' }));
   api.use('/auth', authRoutes(ctx));
   api.use('/users', userRoutes(ctx));
   api.use('/social', socialRoutes(ctx));

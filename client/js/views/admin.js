@@ -16,12 +16,13 @@ const TABS = [
   ['moderation', 'Moderation', 'moderation.manage', 'flag'],
   ['stats', 'Statistics', 'stats.view', 'chart'],
   ['logs', 'Activity Logs', 'logs.view', 'log'],
+  ['devices', 'Devices', 'users.manage', 'phone'],
 ];
 const RC = { common: '#9fb3c8', uncommon: '#39ff88', rare: '#2ea8ff', epic: '#b45cff', legendary: '#ffb02e', mythic: '#ff3df2' };
 
 export async function render(el, { tab: initial } = {}) {
   const root = viewRoot(el);
-  const tabs = TABS.filter(([, , perm]) => store.can(perm));
+  const tabs = TABS.filter(([k, , perm]) => store.can(perm) && (k !== 'devices' || store.config?.deviceLock));
   let tab = tabs.some(([k]) => k === initial) ? initial : tabs[0][0];
   const state = {};
 
@@ -53,6 +54,16 @@ export async function render(el, { tab: initial } = {}) {
           <td><span class="badge status-${u.status}">${u.status}</span></td><td>${coin(14)} ${fmt(u.balance)}</td><td>${u.posts}</td><td>${u.giftsSent} / ${u.giftsReceived}</td>
           <td class="text-muted">${u.lastSeenAt ? timeAgo(u.lastSeenAt) : '—'}</td>
           ${manage ? html`<td>${u.id === store.user.id ? html`<span class="text-muted">you</span>` : html`<div class="row" style="--gap:6px;flex-wrap:nowrap"><button class="btn sm" data-action="user-pw" data-id="${u.id}" data-name="${u.username}">Set password</button><button class="btn sm ${u.status === 'active' ? 'danger' : 'green'}" data-action="status" data-id="${u.id}" data-s="${u.status === 'active' ? 'suspended' : 'active'}">${u.status === 'active' ? 'Suspend' : 'Restore'}</button></div>`}</td>` : ''}</tr>`)}
+        </tbody></table></div>`;
+    },
+
+    async devices() {
+      const { devices, limit } = await api.get('/admin/devices');
+      return html`<div class="notice" style="margin-bottom:14px">${ic('lock')}<div><strong>Device lock is on.</strong> Only approved devices can open this studio — every other browser sees a "Private studio" page. Approved: ${devices.length} of ${limit}. To approve a new device, remove one here, then open the studio on the new device and sign in with the owner account.</div></div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Device</th><th>Browser</th><th>Approved</th><th>Last active</th><th></th></tr></thead><tbody>
+        ${devices.map((d) => html`<tr><td><strong>${d.label}</strong> ${d.current ? html`<span class="badge status-active">this device</span>` : ''}</td><td class="text-muted" style="max-width:360px;font-size:12px">${d.userAgent || '—'}</td>
+          <td>${dateTime(d.createdAt)}</td><td class="text-muted">${timeAgo(d.lastSeenAt)}</td>
+          <td><button class="btn sm danger" data-action="device-remove" data-id="${d.id}" data-current="${d.current ? '1' : ''}">Remove</button></td></tr>`)}
         </tbody></table></div>`;
     },
 
@@ -178,6 +189,15 @@ export async function render(el, { tab: initial } = {}) {
     status: async ({ id, s }) => {
       if (s === 'suspended' && !(await confirmDialog({ title: 'Suspend user', text: 'The user will be signed out and unable to log in until restored.', confirmLabel: 'Suspend', danger: true }))) return;
       await api.put(`/admin/users/${id}/status`, { status: s }); toastOk(s === 'suspended' ? 'User suspended' : 'User restored'); load();
+    },
+    'device-remove': async ({ id, current }) => {
+      const ok = await confirmDialog(current
+        ? { title: 'Remove this device?', text: 'This device will lose access immediately and you will see the "Approve this device" page. You can approve it again with the owner login.', confirmLabel: 'Remove', danger: true }
+        : { title: 'Remove device?', text: 'That device will lose access immediately.', confirmLabel: 'Remove', danger: true });
+      if (!ok) return;
+      await api.del(`/admin/devices/${id}`);
+      if (current) { location.reload(); return; }
+      toastOk('Device removed'); load();
     },
     'user-new': () => {
       const min = store.config?.publicMode ? 10 : 6;

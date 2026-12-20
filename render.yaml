@@ -21,6 +21,10 @@ services:
         value: 0.0.0.0
       - key: STUDIO_PUBLIC
         value: "true"
+      - key: DEVICE_LOCK          # only your approved device (your tablet) can open the studio
+        value: "true"
+      - key: DEVICE_LIMIT
+        value: "1"
       - key: STUDIO_DB_PATH
         value: /var/data/studio.db
       - key: STUDIO_UPLOAD_DIR

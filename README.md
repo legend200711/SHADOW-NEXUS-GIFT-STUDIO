@@ -55,12 +55,14 @@ On first start the server creates `data/studio.db` and seeds the demo data. Open
 | `OWNER_USERNAME` / `OWNER_PASSWORD` | – | Owner admin account created at first start in public mode (password: 12+ characters, keep it secret) |
 | `OWNER_RESET_PASSWORD` | `false` | Re-apply `OWNER_PASSWORD` at the next start (account recovery) |
 | `ALLOW_REGISTRATION` | `true` locally, `false` in public mode | Whether anyone can create a member account |
+| `DEVICE_LOCK` / `DEVICE_LIMIT` | `false` / `1` | **Device lock**: only approved devices can open the studio at all ([details](docs/DEPLOY.md#device-lock-only-your-tablet)) |
+| `DEVICE_RESET` | `false` | Remove every approved device at the next start (lost or reset device) |
 
 ---
 
 ## Hosting it online
 
-To use the full studio from anywhere, with the Gift Laboratory, admin, uploads and live gifting, deploy it to a Node host with a persistent disk. This repo includes a Render Blueprint (`render.yaml`) and a `Dockerfile` for Docker hosts such as Fly.io or Railway. Hosted copies run in **public mode**: there's no one-click demo login, the shared demo password is disabled, you sign in with your own owner admin account, and you invite people from Administration → Users. Step-by-step instructions are in **[docs/DEPLOY.md](docs/DEPLOY.md)**.
+To use the full studio from anywhere, with the Gift Laboratory, admin, uploads and live gifting, deploy it to a Node host with a persistent disk. This repo includes a Render Blueprint (`render.yaml`) and a `Dockerfile` for Docker hosts such as Fly.io or Railway. Hosted copies run in **public mode**: there's no one-click demo login, the shared demo password is disabled, you sign in with your own owner admin account, and you invite people from Administration → Users. The Render setup also turns on **device lock**, so the studio opens only on the one device you approve, such as your tablet. Step-by-step instructions are in **[docs/DEPLOY.md](docs/DEPLOY.md)**.
 
 ## Demo accounts
 
@@ -100,7 +102,7 @@ Promo codes to try on the Wallet page: `WELCOME500`, `NEXUSLAUNCH`, `STORM250`. 
 The automated suite does the same things headlessly (see [docs/TESTING.md](docs/TESTING.md)):
 
 ```bash
-npm test      # 51 tests: API + wallet integrity + RBAC + realtime + persistence + public mode + Playwright UI flows
+npm test      # 57 tests: API + wallet integrity + RBAC + realtime + persistence + public mode + device lock + Playwright UI flows
 ```
 
 ---
