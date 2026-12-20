@@ -56,11 +56,28 @@ export function makeAuth(ctx) {
       return row;
     },
 
-    changePassword(userId, current, next) {
+    changePassword(userId, current, next, { minLength = 6 } = {}) {
       const row = db.get('SELECT password_hash FROM users WHERE id = ?', userId);
       if (!verifyPassword(String(current ?? ''), row.password_hash)) throw badRequest('Current password is incorrect.');
-      const pw = str(next, 'New password', { min: 6, max: 128, trim: false });
+      const pw = str(next, 'New password', { min: minLength, max: 128, trim: false });
       db.run('UPDATE users SET password_hash = ? WHERE id = ?', hashPassword(pw), userId);
+    },
+
+    // Admin: set another account's password (signs that account out everywhere).
+    setPassword(userId, next, { minLength = 6 } = {}) {
+      const pw = str(next, 'Password', { min: minLength, max: 128, trim: false });
+      db.run('UPDATE users SET password_hash = ? WHERE id = ?', hashPassword(pw), userId);
+      db.run('DELETE FROM sessions WHERE user_id = ?', userId);
+    },
+
+    // Admin: create an account directly (works even when public registration is closed).
+    createAccount(input, { minLength = 6 } = {}) {
+      const username = str(input.username, 'Username', { min: 3, max: 24, pattern: /^[a-zA-Z0-9_]+$/ });
+      const displayName = str(input.displayName || username, 'Display name', { min: 1, max: 40 });
+      const password = str(input.password, 'Password', { min: minLength, max: 128, trim: false });
+      const email = `${username.toLowerCase()}@test.nexus.local`;
+      if (db.get('SELECT 1 FROM users WHERE username = ? OR email = ?', username, email)) throw conflict('That username is taken.', 'username_taken');
+      return ctx.users.create({ username, displayName, email, passwordHash: hashPassword(password), role: input.role || 'member' });
     },
   };
 }

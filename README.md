@@ -51,12 +51,20 @@ On first start the server creates `data/studio.db` and seeds the demo data. Open
 | `DAILY_REWARD` | `250` | Base daily reward (+25 per streak day, up to +150) |
 | `SESSION_TTL_HOURS` | `168` | How long a sign-in lasts |
 | `AUTO_SEED` | `true` | Seed demo data when the DB is empty |
+| `STUDIO_PUBLIC` | `false` | **Public hosting mode**: demo login off, shared demo password disabled, registration closed ([details](docs/DEPLOY.md)) |
+| `OWNER_USERNAME` / `OWNER_PASSWORD` | – | Owner admin account created at first start in public mode (password: 12+ characters, keep it secret) |
+| `OWNER_RESET_PASSWORD` | `false` | Re-apply `OWNER_PASSWORD` at the next start (account recovery) |
+| `ALLOW_REGISTRATION` | `true` locally, `false` in public mode | Whether anyone can create a member account |
 
 ---
 
+## Hosting it online
+
+To use the full studio from anywhere, with the Gift Laboratory, admin, uploads and live gifting, deploy it to a Node host with a persistent disk. This repo includes a Render Blueprint (`render.yaml`) and a `Dockerfile` for Docker hosts such as Fly.io or Railway. Hosted copies run in **public mode**: there's no one-click demo login, the shared demo password is disabled, you sign in with your own owner admin account, and you invite people from Administration → Users. Step-by-step instructions are in **[docs/DEPLOY.md](docs/DEPLOY.md)**.
+
 ## Demo accounts
 
-Every account uses the password **`nexus123`**.
+Every account uses the password **`nexus123`** when running locally. In public mode that password is disabled, and the admin gives each account its own password.
 
 | Username | Role | Notes |
 |---|---|---|
@@ -92,7 +100,7 @@ Promo codes to try on the Wallet page: `WELCOME500`, `NEXUSLAUNCH`, `STORM250`. 
 The automated suite does the same things headlessly (see [docs/TESTING.md](docs/TESTING.md)):
 
 ```bash
-npm test      # 44 tests: API + wallet integrity + RBAC + realtime + persistence + Playwright UI flows
+npm test      # 51 tests: API + wallet integrity + RBAC + realtime + persistence + public mode + Playwright UI flows
 ```
 
 ---
@@ -114,6 +122,7 @@ The export contains `catalog.json` (every category and gift with its art and ani
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): module layout, data model, roles and permissions, wallet guarantees, realtime, isolation
 - [docs/API.md](docs/API.md): REST and Server-Sent Events reference
 - [docs/ANIMATION.md](docs/ANIMATION.md): animation engine, effect schema, presets, accessibility, custom effects
+- [docs/DEPLOY.md](docs/DEPLOY.md): hosting the full studio online (Render, Docker), public mode, day-to-day admin
 - [docs/TESTING.md](docs/TESTING.md): automated and manual test plan
 - [docs/INTEGRATION.md](docs/INTEGRATION.md): using the exported gift system in another app
 

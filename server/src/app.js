@@ -52,12 +52,17 @@ export function createContext(config) {
 export function createApp(ctx) {
   const app = express();
   app.disable('x-powered-by');
+  if (ctx.config.publicMode) app.set('trust proxy', 1); // behind the host's HTTPS proxy (Render, Fly, Railway…)
   app.use(express.json({ limit: '1mb' }));
-  app.use((_req, res, next) => { res.set('X-Content-Type-Options', 'nosniff'); next(); });
+  app.use((_req, res, next) => {
+    res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' });
+    if (ctx.config.publicMode) res.set('Strict-Transport-Security', 'max-age=15552000');
+    next();
+  });
 
   const api = express.Router();
   api.use(authMiddleware(ctx));
-  api.get('/health', (_req, res) => res.json({ ok: true, service: 'shadow-nexus-gift-studio', mode: 'standalone-development', database: ctx.config.dbPath === ':memory:' ? 'memory' : 'local-sqlite', payments: 'simulated' }));
+  api.get('/health', (_req, res) => res.json({ ok: true, service: 'shadow-nexus-gift-studio', mode: ctx.config.publicMode ? 'public' : 'standalone-development', database: ctx.config.dbPath === ':memory:' ? 'memory' : 'local-sqlite', payments: 'simulated' }));
   api.use('/auth', authRoutes(ctx));
   api.use('/users', userRoutes(ctx));
   api.use('/social', socialRoutes(ctx));

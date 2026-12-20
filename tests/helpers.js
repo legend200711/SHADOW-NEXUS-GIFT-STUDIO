@@ -8,8 +8,9 @@ export function tempDir(name = 'snx-test') {
   return fs.mkdtempSync(path.join(os.tmpdir(), `${name}-`));
 }
 
-export async function boot({ dir = tempDir(), port = 0 } = {}) {
-  const srv = await startServer({ port, host: '127.0.0.1', dbPath: path.join(dir, 'studio.db'), uploadDir: path.join(dir, 'uploads'), quiet: true });
+export async function boot({ dir = tempDir(), port = 0, ...overrides } = {}) {
+  // Pin development mode unless a test asks otherwise, so a developer's .env can't change test behaviour.
+  const srv = await startServer({ port, host: '127.0.0.1', dbPath: path.join(dir, 'studio.db'), uploadDir: path.join(dir, 'uploads'), quiet: true, publicMode: false, allowRegistration: true, ...overrides });
   const base = `http://127.0.0.1:${srv.port}`;
   return { ...srv, dir, base, client: (token) => client(base, token) };
 }

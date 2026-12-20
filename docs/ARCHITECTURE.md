@@ -92,4 +92,4 @@ The frontend is a hash-routed single-page app with lazily imported views. Every 
 - **Own configuration.** `.env` and `.env.example` hold only local settings: port, database path, upload directory and economy defaults. There are no credentials or keys.
 - **Own database.** A local SQLite file, `data/studio.db`, which `npm run reset` deletes and rebuilds.
 - **Test accounts only.** Seeded and CLI-created accounts use `@test.nexus.local` emails and a shared test password.
-- **Independently deployable.** `npm install && npm start` on any host with Node 22. For a shared demo server, set `HOST=0.0.0.0`, put it behind TLS, and change the demo password, which is set in `seed-data.js`.
+- **Independently deployable.** `npm install && npm start` on any host with Node 22. For a hosted copy, use public mode (`STUDIO_PUBLIC=true`), as described in [DEPLOY.md](DEPLOY.md).

@@ -116,6 +116,7 @@ async function enterApp() {
 }
 
 (async function boot() {
+  try { store.config = await api.get('/auth/config'); } catch { store.config = { publicMode: false, registration: true, demoLogin: true }; }
   if (auth.token) {
     try { await refreshMe(); return enterApp(); } catch { auth.token = null; }
   }

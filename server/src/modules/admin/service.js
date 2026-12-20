@@ -51,6 +51,22 @@ export function makeAdmin(ctx) {
       return ctx.users.summaryById(userId);
     },
 
+    createUser(actorId, input) {
+      const role = input.role || 'member';
+      oneOf(role, 'Role', Object.keys(ROLES));
+      const u = ctx.auth.createAccount({ ...input, role }, { minLength: ctx.config.publicMode ? 10 : 6 });
+      ctx.activity.log(actorId, 'user.create', 'user', u.id, { role });
+      return ctx.users.summaryById(u.id);
+    },
+
+    setPassword(actorId, userId, password) {
+      if (!ctx.users.row(userId)) throw notFound('User');
+      if (userId === actorId) throw badRequest('Change your own password from Settings.');
+      ctx.auth.setPassword(userId, password, { minLength: ctx.config.publicMode ? 10 : 6 });
+      ctx.activity.log(actorId, 'user.password', 'user', userId);
+      return { ok: true };
+    },
+
     setStatus(actorId, userId, status) {
       oneOf(status, 'Status', ['active', 'suspended']);
       const u = ctx.users.row(userId);

@@ -35,13 +35,13 @@ export async function render(el) {
       <form class="card" data-form="password">
         <div class="card-head">${ic('user')}<h3>Account</h3></div>
         <p class="text-2" style="font-size:13.5px">Signed in as <strong>@${store.user.username}</strong> (${store.user.email}) · role <strong>${store.user.role}</strong></p>
-        <div class="form-grid"><label class="field"><span>Current password</span><input class="input" type="password" name="current" required autocomplete="current-password"></label><label class="field"><span>New password</span><input class="input" type="password" name="next" minlength="6" required autocomplete="new-password"></label></div>
+        <div class="form-grid"><label class="field"><span>Current password</span><input class="input" type="password" name="current" required autocomplete="current-password"></label><label class="field"><span>New password</span><input class="input" type="password" name="next" minlength="${store.config?.publicMode ? 10 : 6}" required autocomplete="new-password"></label></div>
         <button class="btn" style="margin-top:12px">Change password</button>
       </form>
       <div class="card">
         <div class="card-head">${ic('info')}<h3>About this studio</h3></div>
         <ul class="text-2" style="font-size:13.5px;padding-left:18px;margin:0">
-          <li>Standalone project — independent local SQLite database.</li>
+          <li>Standalone project — its own SQLite database${store.config?.publicMode ? " on this server" : ""}.</li>
           <li>Not connected to Shadow Nexus Social, Firebase or Cloudflare.</li>
           <li>All accounts are test accounts; Nexus Coins are simulated.</li>
           <li>Permissions: ${store.user.permissions.length ? store.user.permissions.join(', ') : 'standard member'}</li>

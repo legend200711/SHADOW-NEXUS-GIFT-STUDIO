@@ -11,7 +11,10 @@ Errors use the shape `{ "error": { "code", "message", ...details } }` with stand
 | `POST /login` | `{ username (or email), password }` |
 | `POST /demo-login` | `{ username }`: one-click sign-in for seeded test accounts |
 | `GET /demo-accounts` | Seeded accounts for the sign-in screen |
+| `GET /config` | `{ publicMode, registration, demoLogin }`: what the sign-in screen may offer |
 | `GET /me` · `POST /logout` · `POST /password` · `GET /roles` | |
+
+In public mode, `/demo-login` and `/demo-accounts` return 404, `/register` returns 403 unless `ALLOW_REGISTRATION=true`, and repeated failed logins return 429.
 
 ## Users – `/api/users`
 `GET /?q=` · `GET /online` · `PATCH /me` (displayName, bio, location, website, avatarUrl, coverUrl) · `PUT /me/settings` · `GET /:id` (id or username) · `GET /:id/followers` · `GET /:id/following` · `POST|DELETE /:id/follow` · `GET /:id/posts`
@@ -48,7 +51,7 @@ Errors use the shape `{ "error": { "code", "message", ...details } }` with stand
 Multipart field `file`. Purposes are `avatar`, `cover` and `post` (PNG/JPEG/WebP/GIF), and `gift` (also SVG; needs `lab.access`). Returns `{ url }`.
 
 ## Administration – `/api/admin`
-`GET /overview` · `GET /users` · `PUT /users/:id/role` · `PUT /users/:id/status` · `GET /gifts` · `GET|POST /categories` · `PUT /categories/:id` · `GET /transactions?kind=gifts|coins&userId=` · `POST /coins/adjust { userId, amount, reason }` · `GET|POST /promo-codes` · `PUT /promo-codes/:code` · `GET /stats/gifts` · `GET /reports` · `POST /reports/:id/resolve` · `GET /posts` · `PUT /posts/:id/hidden { hidden, reason }` · `GET /logs`
+`GET /overview` · `GET /users` · `POST /users { username, displayName?, role, password }` · `PUT /users/:id/password { password }` · `PUT /users/:id/role` · `PUT /users/:id/status` · `GET /gifts` · `GET|POST /categories` · `PUT /categories/:id` · `GET /transactions?kind=gifts|coins&userId=` · `POST /coins/adjust { userId, amount, reason }` · `GET|POST /promo-codes` · `PUT /promo-codes/:code` · `GET /stats/gifts` · `GET /reports` · `POST /reports/:id/resolve` · `GET /posts` · `PUT /posts/:id/hidden { hidden, reason }` · `GET /logs`
 
 ## Artwork
 `GET /art/gift/:id.svg?size=` · `GET /art/preview.svg?spec=<json>&rarity=` · `GET /art/avatar.svg?seed=&name=` · `GET /art/cover.svg?seed=`

@@ -1,0 +1,31 @@
+# Render Blueprint — one-click deploy of the full studio (https://render.com/docs/blueprint-spec).
+# A persistent disk keeps the SQLite database and uploads across restarts and deploys.
+# Persistent disks need a paid instance type; on the free type every restart would wipe your edits.
+services:
+  - type: web
+    name: shadow-nexus-gift-studio
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: studio-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
+      - key: STUDIO_PUBLIC
+        value: "true"
+      - key: STUDIO_DB_PATH
+        value: /var/data/studio.db
+      - key: STUDIO_UPLOAD_DIR
+        value: /var/data/uploads
+      - key: OWNER_USERNAME
+        sync: false          # you are asked for this when you create the Blueprint
+      - key: OWNER_PASSWORD
+        sync: false          # secret: at least 12 characters

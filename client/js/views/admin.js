@@ -46,13 +46,13 @@ export async function render(el, { tab: initial } = {}) {
       const { users } = await api.get(`/admin/users?${qs({ q: state.uq })}`);
       state.users = users;
       const manage = store.can('users.manage');
-      return html`<div class="row" style="margin-bottom:12px"><input class="input" data-uq placeholder="Search users…" value="${state.uq ?? ''}" style="max-width:320px" aria-label="Search users"><span class="spacer"></span><span class="text-muted">${users.length} accounts (all test accounts)</span></div>
+      return html`<div class="row" style="margin-bottom:12px"><input class="input" data-uq placeholder="Search users…" value="${state.uq ?? ''}" style="max-width:320px" aria-label="Search users"><span class="spacer"></span><span class="text-muted">${users.length} accounts</span>${manage ? html`<button class="btn primary sm" data-action="user-new">${ic('plus')} Create account</button>` : ''}</div>
         <div class="table-wrap"><table class="table"><thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Status</th><th>Balance</th><th>Posts</th><th>Sent / Recv</th><th>Last seen</th>${manage ? html`<th></th>` : ''}</tr></thead><tbody>
         ${users.map((u) => html`<tr><td>${userLine(u, { size: 32 })}</td><td class="text-muted">${u.email}</td>
           <td>${manage && u.id !== store.user.id ? html`<select class="select" data-role="${u.id}" style="height:32px;width:130px" aria-label="Role">${['member', 'designer', 'moderator', 'admin'].map((r) => html`<option ${u.role === r ? 'selected' : ''}>${r}</option>`)}</select>` : roleBadge(u.role) || html`<span class="badge role-member">member</span>`}</td>
           <td><span class="badge status-${u.status}">${u.status}</span></td><td>${coin(14)} ${fmt(u.balance)}</td><td>${u.posts}</td><td>${u.giftsSent} / ${u.giftsReceived}</td>
           <td class="text-muted">${u.lastSeenAt ? timeAgo(u.lastSeenAt) : '—'}</td>
-          ${manage ? html`<td>${u.id === store.user.id ? html`<span class="text-muted">you</span>` : html`<button class="btn sm ${u.status === 'active' ? 'danger' : 'green'}" data-action="status" data-id="${u.id}" data-s="${u.status === 'active' ? 'suspended' : 'active'}">${u.status === 'active' ? 'Suspend' : 'Restore'}</button>`}</td>` : ''}</tr>`)}
+          ${manage ? html`<td>${u.id === store.user.id ? html`<span class="text-muted">you</span>` : html`<div class="row" style="--gap:6px;flex-wrap:nowrap"><button class="btn sm" data-action="user-pw" data-id="${u.id}" data-name="${u.username}">Set password</button><button class="btn sm ${u.status === 'active' ? 'danger' : 'green'}" data-action="status" data-id="${u.id}" data-s="${u.status === 'active' ? 'suspended' : 'active'}">${u.status === 'active' ? 'Suspend' : 'Restore'}</button></div>`}</td>` : ''}</tr>`)}
         </tbody></table></div>`;
     },
 
@@ -178,6 +178,40 @@ export async function render(el, { tab: initial } = {}) {
     status: async ({ id, s }) => {
       if (s === 'suspended' && !(await confirmDialog({ title: 'Suspend user', text: 'The user will be signed out and unable to log in until restored.', confirmLabel: 'Suspend', danger: true }))) return;
       await api.put(`/admin/users/${id}/status`, { status: s }); toastOk(s === 'suspended' ? 'User suspended' : 'User restored'); load();
+    },
+    'user-new': () => {
+      const min = store.config?.publicMode ? 10 : 6;
+      const m = modal({
+        title: 'Create account',
+        body: html`<form class="form-grid" data-user-form>
+          <label class="field"><span>Username</span><input class="input" name="username" pattern="[A-Za-z0-9_]{3,24}" title="3–24 letters, numbers or _" required></label>
+          <label class="field"><span>Display name</span><input class="input" name="displayName" maxlength="40"></label>
+          <label class="field"><span>Role</span><select class="select" name="role">${['member', 'designer', 'moderator', 'admin'].map((r) => html`<option>${r}</option>`)}</select></label>
+          <label class="field"><span>Password <small>(min ${min})</small></span><input class="input" type="password" name="password" minlength="${min}" autocomplete="new-password" required></label>
+          <p class="text-muted full" style="margin:0;font-size:12.5px">The account starts with the standard simulated coin balance. Share the password with its user privately.</p></form>`,
+        foot: html`<button class="btn" data-c>Cancel</button><button class="btn primary" data-s>Create</button>`,
+      });
+      m.foot.querySelector('[data-c]').onclick = () => m.close();
+      m.foot.querySelector('[data-s]').onclick = async () => {
+        const form = m.el.querySelector('form');
+        if (!form.reportValidity()) return;
+        try { const { user } = await api.post('/admin/users', formData(form)); m.close(); toastOk('Account created', `@${user.username} can now sign in`); load(); } catch (err) { toastError(err); }
+      };
+    },
+    'user-pw': ({ id, name }) => {
+      const min = store.config?.publicMode ? 10 : 6;
+      const m = modal({
+        title: `Set password for @${name}`,
+        body: html`<form class="stack" data-pw-form><label class="field"><span>New password <small>(min ${min})</small></span><input class="input" type="password" name="password" minlength="${min}" autocomplete="new-password" required></label>
+          <p class="text-muted" style="margin:0;font-size:12.5px">They will be signed out on every device.</p></form>`,
+        foot: html`<button class="btn" data-c>Cancel</button><button class="btn primary" data-s>Set password</button>`,
+      });
+      m.foot.querySelector('[data-c]').onclick = () => m.close();
+      m.foot.querySelector('[data-s]').onclick = async () => {
+        const form = m.el.querySelector('form');
+        if (!form.reportValidity()) return;
+        try { await api.put(`/admin/users/${id}/password`, formData(form)); m.close(); toastOk('Password updated'); } catch (err) { toastError(err); }
+      };
     },
     gstatus: async ({ id, s }) => { await api.patch(`/lab/gifts/${id}`, { status: s }); invalidateCatalog(); toastOk(`Gift ${s}`); load(); },
     tk: ({ k }) => { state.tk = k; load(); },

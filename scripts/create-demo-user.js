@@ -19,7 +19,12 @@ if (a.help || !a.username) {
 }
 if (!ROLES[a.role]) { console.error(`Unknown role "${a.role}". Choose one of: ${Object.keys(ROLES).join(', ')}`); process.exit(1); }
 
-const ctx = createContext(loadConfig());
+const config = loadConfig();
+if (config.publicMode && (a.password === DEMO_PASSWORD || a.password.length < 10)) {
+  console.error('Public mode: pass --password with at least 10 characters (the shared demo password is disabled).');
+  process.exit(1);
+}
+const ctx = createContext(config);
 try {
   const { user } = ctx.auth.register({ username: a.username, displayName: a.name ?? a.username, password: a.password });
   ctx.db.tx(() => {

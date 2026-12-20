@@ -2,7 +2,7 @@
 
 ```bash
 npm test          # everything (serially): API + persistence + browser E2E
-npm run test:api  # API, wallet integrity, RBAC, realtime, persistence (~2 s)
+npm run test:api  # API, wallet integrity, RBAC, realtime, persistence, public mode (~3 s)
 npm run test:e2e  # Playwright UI flows (~30 s)
 ```
 
@@ -46,6 +46,15 @@ Every test run starts its own server on a random port, with a fresh **temporary*
 - **Realtime:** a recipient with an open SSE stream receives the live `gift` event.
 
 **Persistence (`tests/persistence.test.js`)**: creates posts, gifts and wallet activity, restarts the server on the same DB file, and checks that everything is still there. Replaying a gift's idempotency key *after* the restart still returns `duplicate`.
+
+**Public mode (`tests/public-mode.test.js`)**:
+- the server refuses to start without a valid owner username and a 12+ character password
+- `/health` and `/auth/config` report public mode
+- demo login and demo accounts return 404, the shared demo password returns 401, and registration returns 403
+- the owner signs in as admin and the demo content is present
+- the admin can create accounts and set passwords (minimum length enforced; members get 403; admins can't set their own password this way)
+- failed sign-ins return 429 after 10 attempts
+- the owner password survives a restart and is reset only when `ownerResetPassword` is set
 
 **Browser E2E (`tests/e2e.test.js`)**, using two real browser contexts:
 1. Kai sends Luna a Storm Orb from her profile through the 3-step flow. Kai's balance pill drops by 180. Luna's window **plays the delivery animation live**, showing the sender's message, and her notification badge goes up. The gift appears in her inventory and notifications.

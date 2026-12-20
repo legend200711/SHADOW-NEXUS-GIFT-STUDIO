@@ -2,6 +2,7 @@
 const listeners = new Map();
 export const store = {
   user: null,
+  config: { publicMode: false, registration: true, demoLogin: true }, // from /api/auth/config
   permissions: [],
   on(evt, fn) { if (!listeners.has(evt)) listeners.set(evt, new Set()); listeners.get(evt).add(fn); return () => listeners.get(evt)?.delete(fn); },
   emit(evt, data) { listeners.get(evt)?.forEach((fn) => { try { fn(data); } catch (e) { console.error(e); } }); },
