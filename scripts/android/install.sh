@@ -9,8 +9,13 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 say() { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 if ! command -v pkg >/dev/null 2>&1; then echo "This script is for Termux on Android (the 'pkg' command was not found)."; exit 1; fi
 
-say "Installing Node.js and git (this can take a few minutes)"
+say "Updating Termux packages (this can take a few minutes)"
+# A full upgrade first: installing one new package on top of old ones breaks it
+# (e.g. 'CANNOT LINK EXECUTABLE ... libcrypto.so not found'). Keep existing config files, never prompt.
 pkg update -y
+apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold full-upgrade
+
+say "Installing Node.js and git"
 pkg install -y nodejs git
 
 say "Checking Node.js"

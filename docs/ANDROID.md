@@ -15,12 +15,14 @@ Optional add-on: **Termux:Widget** (same source). It gives you one-tap home-scre
 Open Termux and type these lines, pressing Enter after each:
 
 ```bash
+pkg upgrade -y
 pkg install -y git
 git clone https://github.com/legend200711/shadow-nexus-gift-studio ~/shadow-nexus-gift-studio
 bash ~/shadow-nexus-gift-studio/scripts/android/install.sh
 termux-setup-storage
 ```
 
+- `pkg upgrade` updates Termux first. Skipping it can break new packages with errors like `CANNOT LINK EXECUTABLE "git": library "libcrypto.so…" not found`.
 - `install.sh` installs Node.js, checks that it's new enough (22.13+, with built-in SQLite), installs the studio and creates the home-screen shortcuts. It takes a few minutes. If it asks a question while updating packages, pressing Enter for the default is fine.
 - `termux-setup-storage` asks Android for storage permission, so backups can go to your **Download** folder. Tap **Allow**.
 
@@ -64,6 +66,7 @@ To make it reliable:
 ## If something goes wrong
 
 - **The studio doesn't start:** `start.sh` prints the last lines of the log. The full log is in `~/shadow-nexus-gift-studio/data/server.log`.
+- **`CANNOT LINK EXECUTABLE … library "….so" not found`:** Termux's packages are out of step. Run `pkg upgrade -y`, then repeat the step that failed.
 - **"Node.js … is too old":** run `pkg upgrade`, then `install.sh` again.
 - **The page doesn't load:** the studio may have been closed by Android. Tap **Start** again.
 - **You want a different port:** edit `PORT` in `~/shadow-nexus-gift-studio/.env` (for example with `nano`).
