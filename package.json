@@ -17,7 +17,9 @@
     "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 tests/api.test.js tests/persistence.test.js tests/public-mode.test.js tests/device-lock.test.js tests/e2e.test.js",
     "test:api": "node --disable-warning=ExperimentalWarning --test tests/api.test.js tests/persistence.test.js tests/public-mode.test.js tests/device-lock.test.js",
     "test:e2e": "node --disable-warning=ExperimentalWarning --test tests/e2e.test.js",
-    "build:pages": "node --disable-warning=ExperimentalWarning scripts/build-pages.js"
+    "build:pages": "node --disable-warning=ExperimentalWarning scripts/build-pages.js",
+    "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js",
+    "restore": "node --disable-warning=ExperimentalWarning scripts/restore.js"
   },
   "dependencies": {
     "express": "^4.22.3",

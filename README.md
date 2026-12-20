@@ -35,6 +35,7 @@ On first start the server creates `data/studio.db` and seeds the demo data. Open
 | `npm run seed` | Seed the local DB if it is empty |
 | `npm run reset` | **Delete** the local DB and uploads, then reseed from scratch |
 | `npm run create-user -- --username <name> [...]` | Create another test account ([details](#creating-demo-users)) |
+| `npm run backup` / `npm run restore -- <folder>` | Back up the database and uploads (safe while running) / restore a backup (studio stopped) |
 | `npm run export` | Export the gift system to `dist/gift-system-export/` ([details](docs/INTEGRATION.md)) |
 | `npm run build:pages` | Rebuild the static GitHub Pages demo in `demo/` (plus the root `index.html` redirect) from the pristine seeded catalog |
 | `npm test` | Full test suite: API, persistence and browser end-to-end |
@@ -59,6 +60,10 @@ On first start the server creates `data/studio.db` and seeds the demo data. Open
 | `DEVICE_RESET` | `false` | Remove every approved device at the next start (lost or reset device) |
 
 ---
+
+## Running it on an Android tablet
+
+The whole studio can run on an Android tablet inside the free **Termux** app, with all data stored on the tablet. There's no hosting and no cost; you open it at `http://localhost:4180` in the tablet's browser. A setup script, start/stop/backup scripts and home-screen widget shortcuts are included. See **[docs/ANDROID.md](docs/ANDROID.md)**.
 
 ## Hosting it online
 
@@ -124,6 +129,7 @@ The export contains `catalog.json` (every category and gift with its art and ani
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): module layout, data model, roles and permissions, wallet guarantees, realtime, isolation
 - [docs/API.md](docs/API.md): REST and Server-Sent Events reference
 - [docs/ANIMATION.md](docs/ANIMATION.md): animation engine, effect schema, presets, accessibility, custom effects
+- [docs/ANDROID.md](docs/ANDROID.md): running the studio on an Android tablet (Termux), backups
 - [docs/DEPLOY.md](docs/DEPLOY.md): hosting the full studio online (Render, Docker), public mode, day-to-day admin
 - [docs/TESTING.md](docs/TESTING.md): automated and manual test plan
 - [docs/INTEGRATION.md](docs/INTEGRATION.md): using the exported gift system in another app
