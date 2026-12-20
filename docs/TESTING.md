@@ -26,7 +26,22 @@ Every test run starts its own server on a random port, with a fresh **temporary*
   - the 2D designs are kept as versions
   - the thumbnails switch to the 3D renders
 
-**3D studio browser flows (`tests/e2e3d.test.js`)**: 3 tests, with real WebGL via SwiftShader
+**Gift universe (`tests/universe.test.js`)**: 10 tests
+- **Quality control:**
+  - at least 60 gifts, each with a unique name, its own model and a distinct preview scene
+  - every gift has effects, a description, and a real WebP artwork and cut-out with no duplicate images
+  - the ten categories have at least 6 gifts each, and every collection has at least 4
+- **Seasons:** windows work, including ones that wrap the new year.
+- **Studio:**
+  - a fresh studio has every gift published with a 3D document and artwork, and the Founders keep their original prices
+  - prices, names and rarity are edited in the catalog (members can't)
+  - collections can be created with a season, gifts moved in and out, seasonal gifts go off sale out of season, and a collection can be archived
+  - duplicating a gift gives a draft variation
+  - restoring the original template works, the 2D holographic version is created, and members get their own copy
+- **Migration:** an older database gains the universe once. Categories are renamed unless an admin renamed them, and existing prices are kept.
+
+**3D studio browser flows (`tests/e2e3d.test.js`)**: 4 tests, with real WebGL via SwiftShader
+- **Gift catalog:** filter by collection, change a price in Gift settings (stored with the gift), open a universe gift in 3D.
 - **Full workflow:** Library → new gift from the Raven template → the 10-step workflow → Neon Green material → Energy Waves → a keyframe on the raven's head, with undo/redo → save, reload and check what persisted → PNG and GLB exports (checked by file signature) → simulated gift delivery.
 - **Portrait tablet:** panels become one-at-a-time drawers, with no horizontal overflow.
 - **Errors:** no page or console errors.

@@ -76,6 +76,48 @@ The original 2D concept of each gift stays available (*Edit the 2D concept* on t
 
 *Make a 3D version* in Collections creates a separate 3D project from any of them and leaves the original untouched.
 
+## Gift universe, catalog and collections
+
+`shared/gift-universe.js` holds the preloaded universe as plain data:
+- the ten categories;
+- the collections, each with an optional yearly season (`MM-DD` to `MM-DD`, which may wrap the new year);
+- 66 gifts. Each gift has its sku (`nx-*`), name, category, collections, seed price and rarity, and a *look*: a built-in model, material colours, accessories, environment, effects, camera and motion presets.
+
+`universeDoc(sku)` turns a look into an ordinary 3D project document. `universe2dDoc(sku)` builds the 2D holographic version: an image hologram projecting the gift's transparent cut-out.
+
+**Models.** The models are procedural and built in code:
+- `studio3d/src/engine/props.js`, `props2.js` and `props3.js`, merged with the creatures in `models.js`;
+- grouped in the editor's model picker by `CREATURE_GROUPS`;
+- two-tone: accent geometry is drawn in the material's accent colour.
+
+**Artwork.** Every gift has two pictures, both rendered from its own scene:
+- `client/img/gifts3d/<sku>.webp`: the catalog artwork;
+- `client/img/gifts3d/holo/<sku>.webp`: the transparent cut-out.
+
+To re-render them, start the 3D dev server and load `dev-viewer.html?u=<sku>` (add `&cut=1` for the cut-out). The QC test in `tests/universe.test.js` checks that every gift has its own model, a distinct scene and both pictures.
+
+**Database.**
+- The gifts table holds each gift's price, name, rarity, availability and status. `collections` and `gift_collections` hold the collections and their membership.
+- The `catalog:universe-v1` migration only adds:
+  - it renames a category only while it still has its old seed name;
+  - it adds Music and Entertainment;
+  - it seeds the gifts and collections;
+  - it never touches existing gifts, the Founders Collection or the hologram series.
+- Adding a collection or gift needs no editor change. Create a collection in **Collections**, or add rows to the data file.
+
+**API.**
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/lab/collections`, `GET /api/gifts/collections` | List collections |
+| `POST /api/lab/collections` | Create a collection |
+| `PUT /api/lab/collections/:id` | Edit a collection (`active:false` archives it) |
+| `POST /api/lab/collections/:id/gifts {add, remove}` | Add or remove gifts |
+| `PUT /api/lab/gifts/:id/collections` | Set a gift's collections |
+| `POST /api/lab/gifts/:id/duplicate` | Create a variation |
+| `POST /api/templates/:sku/new {legacy2d:true}` | Create the 2D holographic version |
+| `GET /api/gifts?collection=…` | Filter the shop by collection |
+
 ## Storage
 
 Everything is local. There is no cloud service and no shared configuration with Shadow Nexus Social.

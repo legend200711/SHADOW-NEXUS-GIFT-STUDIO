@@ -106,6 +106,23 @@ test('3D studio on a portrait tablet: panels become drawers, one at a time', { t
   await page.context().close();
 });
 
+test('gift catalog: filter by collection, edit the price in settings, open a universe gift in 3D', { timeout: 120000 }, async () => {
+  const page = await signIn({ width: 800, height: 1280 });
+  await page.goto(S.base + '/#/library/catalog/mythical-creatures');
+  await page.waitForFunction(() => document.querySelectorAll('.gcard').length === 6 && document.body.innerText.includes('Celestial Unicorn'), null, { timeout: 15000 }); // the six mythical creatures
+  await page.locator('button[aria-label="Settings and price for Celestial Unicorn"]').click();
+  await page.locator('.dialog label', { hasText: 'Price' }).locator('input').fill('480');
+  await page.locator('.dialog button', { hasText: /^Save$/ }).click();
+  await page.waitForSelector('.gcard:has-text("Celestial Unicorn") .price:has-text("480")');
+  const g = (await api(page, '/gifts/nx-celestial-unicorn')).gift;
+  assert.equal(g.price, 480, 'the price is stored with the gift');
+  await page.locator('.gcard', { hasText: 'Celestial Unicorn' }).locator('button', { hasText: 'Edit 3D' }).click();
+  await page.waitForSelector('.viewport canvas');
+  const p = (await api(page, '/projects')).projects?.find((x) => x.name === 'Celestial Unicorn');
+  assert.ok(p && p.kind === '3d', 'the universe gift opens as a 3D project');
+  await page.context().close();
+});
+
 test('the 3D studio raised no page or console errors', () => {
   assert.deepEqual(errors, []);
 });

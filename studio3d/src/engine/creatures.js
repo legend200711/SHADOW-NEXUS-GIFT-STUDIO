@@ -6,13 +6,13 @@ import { loft, prof, blob, horn, place, feather, membrane, lathe, merge, mirrorX
 
 const D2R = Math.PI / 180;
 
-function rig(kind) {
+export function rig(kind) {
   const root = new THREE.Group();
   root.name = kind;
   const parts = {};
   const part = (name, pivot = [0, 0, 0], parent = null) => {
     const g = new THREE.Group();
-    g.name = name; g.userData.part = name; g.userData.pivot = pivot; g.userData.geos = []; g.userData.eyes = [];
+    g.name = name; g.userData.part = name; g.userData.pivot = pivot; g.userData.geos = []; g.userData.geos2 = []; g.userData.eyes = [];
     const pp = parent ? parent.userData.pivot : [0, 0, 0];
     g.position.set(pivot[0] - pp[0], pivot[1] - pp[1], pivot[2] - pp[2]);
     (parent ?? root).add(g);
@@ -20,6 +20,8 @@ function rig(kind) {
     return g;
   };
   const add = (p, ...geos) => { p.userData.geos.push(...geos.flat()); };
+  // accent geometry: drawn in the material's accent colour (stems, gems, trims), so props can be two-tone
+  const accent = (p, ...geos) => { p.userData.geos2.push(...geos.flat()); };
   const eye = (p, pos, r = 0.035) => p.userData.eyes.push({ pos, r });
   const finish = () => {
     for (const p of Object.values(parts)) {
@@ -32,6 +34,14 @@ function rig(kind) {
         m.name = `${p.name}-mesh`;
         p.add(m);
       }
+      if (p.userData.geos2.length) {
+        const g = merge(p.userData.geos2);
+        g.translate(-px, -py, -pz);
+        g.computeBoundingSphere();
+        const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.3, metalness: 0.4 }));
+        m.name = `${p.name}-accent`; m.userData.tint = 'accent';
+        p.add(m);
+      }
       for (const e of p.userData.eyes) {
         const m = new THREE.Mesh(new THREE.SphereGeometry(e.r, 14, 10), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
         m.position.set(e.pos[0] - px, e.pos[1] - py, e.pos[2] - pz);
@@ -40,16 +50,16 @@ function rig(kind) {
         m.name = 'eye';
         p.add(m);
       }
-      delete p.userData.geos; delete p.userData.eyes;
+      delete p.userData.geos; delete p.userData.geos2; delete p.userData.eyes;
       p.userData.rest = p.rotation.clone();
     }
     return { root, parts };
   };
-  return { root, parts, part, add, eye, finish };
+  return { root, parts, part, add, accent, eye, finish };
 }
-const sym = (g) => [g, mirrorX(g)];
+export const sym = (g) => [g, mirrorX(g)];
 const rest = (p) => p.userData.rest;
-const setRot = (p, x = 0, y = 0, z = 0) => { if (!p) return; const r = rest(p); p.rotation.set(r.x + x, r.y + y, r.z + z); };
+export const setRot = (p, x = 0, y = 0, z = 0) => { if (!p) return; const r = rest(p); p.rotation.set(r.x + x, r.y + y, r.z + z); };
 
 // ── Wolf: sitting, head raised in a howl, bushy tail curled at its feet ──────────────────
 function wolf() {

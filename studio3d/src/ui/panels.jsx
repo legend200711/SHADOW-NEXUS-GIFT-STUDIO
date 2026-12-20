@@ -6,7 +6,7 @@ import { useStudio, api } from '../store.js';
 import { MATERIAL_PARAMS, MATERIAL_MODES, MATERIAL_PRESETS, ENVIRONMENT_PRESETS, ATMOSPHERES, LIGHT_TYPES, EFFECT3D_DEFS, ANIM3D_PRESETS, CREATURES, PRIMITIVES } from '@shared/hologram-presets.js';
 import { environmentFromPreset, lightsFromPreset, defaultMaterial, uid3, SCENE_LIMITS } from '@shared/scene-schema.js';
 import { RARITIES } from '@shared/rarity.js';
-import { Btn, Icon, Slider, ColorField, Check, Seg, Section, toast, toastError, confirmAsk, promptAsk, Coin, timeAgo } from './common.jsx';
+import { Btn, Icon, Slider, ColorField, Check, Seg, Section, toast, toastError, confirmAsk, promptAsk, Coin, timeAgo, ModelButtons, ModelSelect } from './common.jsx';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const TYPE_ICON = { creature: 'sparkle', model: 'box', image: 'image', primitive: 'grid', group: 'group' };
@@ -84,8 +84,8 @@ export function AddMenu() {
       <Btn className="sm" icon="plus" onClick={() => setOpen(!open)} aria-expanded={open}>Add</Btn>
       {open && (
         <div className="card col" style={{ position: 'absolute', left: 12, right: 12, marginTop: 34, zIndex: 20, background: 'var(--panel-solid)' }}>
-          <b className="small dim">Creatures (real 3D models with animatable parts)</b>
-          <div className="row wrap">{Object.entries(CREATURES).map(([k, c]) => <Btn key={k} className="sm" onClick={() => add('creature', { name: c.label, creature: { kind: k }, position: [0, 0.19, 0] })}>{c.label}</Btn>)}</div>
+          <b className="small dim">Models (real 3D, with animatable parts)</b>
+          <ModelButtons onPick={(k, c) => add('creature', { name: c.label, creature: { kind: k }, position: [0, 0.19, 0] })} />
           <b className="small dim">Shapes</b>
           <div className="row wrap">{PRIMITIVES.map(([k, l]) => <Btn key={k} className="sm" onClick={() => add('primitive', { name: l, primitive: { kind: k }, castShadow: k !== 'platform', position: k === 'platform' ? [0, 0, 0] : [0, 0.2, 0], material: k === 'platform' ? { ...defaultMaterial(), glow: 1.2 } : undefined })}>{l}</Btn>)}</div>
           <div className="row wrap">
@@ -137,9 +137,7 @@ function ObjectProps({ o }) {
       {o.type === 'creature' && (
         <Section title="Creature">
           <label className="field">Model
-            <select className="input" value={o.creature.kind} onChange={(e) => up((x) => { x.creature.kind = e.target.value; }, 'Creature')}>
-              {Object.entries(CREATURES).map(([k, c]) => <option key={k} value={k}>{c.label}</option>)}
-            </select></label>
+            <ModelSelect value={o.creature.kind} onChange={(v) => up((x) => { x.creature.kind = v; }, 'Creature')} /></label>
           <Slider label="Idle motion" value={o.creature.motion} max={3} onChange={(n) => up((x) => { x.creature.motion = n; }, 'Motion')} />
           <Slider label="Motion speed" value={o.creature.speed} max={4} onChange={(n) => up((x) => { x.creature.speed = n; }, 'Motion speed')} />
           <b className="small dim">Parts — pick one, then animate it in the timeline</b>

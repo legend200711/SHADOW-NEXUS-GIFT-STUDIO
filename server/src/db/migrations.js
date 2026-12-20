@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ensureFounders } from '../modules/catalog/founders.js';
+import { ensureUniverse } from '../modules/catalog/universe.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -121,6 +122,16 @@ const MIGRATIONS = [
     run(ctx) {
       const r = upgradeHologramsTo3d(ctx);
       return `hologram series 3D: ${r.upgraded} upgraded, ${r.skipped} already 3D`;
+    },
+  },
+  {
+    // The expanded holographic gift universe: ten categories (renamed in place, plus Music and Entertainment),
+    // seasonal and special collections, and 66 preloaded, editable 3D gifts. Existing gifts are untouched.
+    id: 'catalog:universe-v1',
+    run(ctx) {
+      const admin = ctx.db.get("SELECT id FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1");
+      const r = ensureUniverse(ctx, { actorId: admin?.id ?? null });
+      return `gift universe: ${r.created} gifts added, ${r.kept} kept, ${r.renamed} categories updated, ${r.collections} collections added`;
     },
   },
   {

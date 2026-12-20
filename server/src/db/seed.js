@@ -5,6 +5,7 @@ import { normalizeArt } from '../../../shared/gift-art.js';
 import { markMigrationsDone } from './migrations.js';
 import { ensureFounders } from '../modules/catalog/founders.js';
 import { ensureHolograms } from '../modules/catalog/holograms.js';
+import { ensureUniverse } from '../modules/catalog/universe.js';
 import { CATEGORIES, GIFTS, USERS, POSTS, COMMENTS, FOLLOWS, MESSAGES, GIFT_SENDS, PROMO_CODES, DEMO_PASSWORD } from './seed-data.js';
 
 // Catalog row from seed-data → catalog.create() input (shared with migrations).
@@ -49,6 +50,7 @@ export function seed(ctx) {
     }
     ensureFounders(ctx, { actorId: admin }); // the original six Founders gifts (editable creator projects)
     ensureHolograms(ctx, { actorId: admin }); // Founder's Hologram Series (six editable templates)
+    ensureUniverse(ctx, { actorId: admin });  // the holographic gift universe: 10 categories, collections, 66 gifts
     ctx.testlab.ensureAccounts();            // demo_sender + demo_creator for the gift testing laboratory
 
     for (const [who, list] of Object.entries(FOLLOWS)) {

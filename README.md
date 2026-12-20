@@ -9,6 +9,9 @@ A professional **artwork and animated virtual-gift creation studio** for Android
 - **Preview Lab:** entrance and exit, a phone recipient view, a performance meter and simulated gifting.
 - **Export Center:** PNG, GIF, WebP, MP4, GLB/GLTF with baked animation, the project file, and export profiles.
 - **Six 3D gifts:** Wolf, Black Cat, Raven, Phoenix, Reaper and Dragon, each a distinct creature.
+- **Holographic gift universe:** 66 more preloaded gifts in ten categories: Hearts and Appreciation, Flowers and Nature, Animals and Companions, Royalty and Luxury, Music and Entertainment, Dark Fantasy and Supernatural, Celebrations and Everyday Gifts, Elements and Energy, Seasonal Collections, and Legendary and Exclusive Collections. Each gift has its own procedural 3D model (no two share one), its own scene, and its own rendered artwork. A 2D holographic version projects a transparent cut-out of the same gift.
+- **Collections:** Halloween, Christmas, Valentine's Day, Birthday, Winter, Summer, VIP Legendary, Mythical Creatures and Green Heart Appreciation, plus any you create. A gift can be in several collections. A collection can have a yearly season (for example Oct 1 – Nov 2): gifts set to *Seasonal* are on sale only while one of their collections is in season.
+- **Gift catalog:** filter by category, collection, rarity and status. For any gift you can edit the name, description, rarity, Shadow Coin price, category, availability and collections; open it in the 3D editor (artwork, materials, recolor, lighting, particles, animation); duplicate it as a variation; make a 2D holographic version; archive or restore it; and export it. Prices are stored with the gift and edited only in the catalog, never in a scene. The Founders Collection keeps its original names and prices.
 
 The 2D studio described below is still available at `/classic.html`: it is the **2D artwork editor** and hosts the Testing Lab and Administration. See [docs/ARCHITECTURE-3D.md](docs/ARCHITECTURE-3D.md).
 
@@ -150,7 +153,7 @@ The export contains `catalog.json` (every category and gift with its art and ani
 
 ## Documentation
 
-- [docs/ARCHITECTURE-3D.md](docs/ARCHITECTURE-3D.md): the 3D studio: rendering pipeline, scene documents, Founder's Hologram Series, storage, saving, versions, recovery and backups
+- [docs/ARCHITECTURE-3D.md](docs/ARCHITECTURE-3D.md): the 3D studio: rendering pipeline, scene documents, Founder's Hologram Series, the gift universe and collections, storage, saving, versions, recovery and backups
 - [docs/EDITOR.md](docs/EDITOR.md): the editor: tools, layers, panels, animation modes, effects, exports, autosave and recovery
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): module layout, data model, roles and permissions, wallet guarantees, realtime, isolation
 - [docs/API.md](docs/API.md): REST and Server-Sent Events reference

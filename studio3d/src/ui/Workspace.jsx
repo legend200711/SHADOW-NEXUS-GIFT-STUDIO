@@ -9,8 +9,7 @@ import { AssetsPanel } from './assets.jsx';
 import { Timeline } from './timeline.jsx';
 import { PreviewLab, ExportCenter } from './labs.jsx';
 import { thumbnailBlob } from '../engine/exporters.js';
-import { CREATURES } from '@shared/hologram-presets.js';
-import { Btn, Icon, toast, toastError } from './common.jsx';
+import { Btn, Icon, toast, toastError, ModelButtons } from './common.jsx';
 
 function Resizer({ side, onSize }) {
   const start = useRef(null);
@@ -41,8 +40,8 @@ function CreateHelp() {
   return (
     <div className="col">
       <p className="dim" style={{ margin: 0 }}>Build the gift from real 3D: add a creature model, import your own GLB model, or turn artwork into a holographic image.</p>
-      <b className="small dim">Add a creature</b>
-      <div className="row wrap">{Object.entries(CREATURES).map(([k, c]) => <Btn key={k} className="sm" onClick={() => { S.addObject('creature', { name: c.label, creature: { kind: k }, position: [0, 0.19, 0] }); useStudio.setState({ step: 'customize' }); }}>{c.label}</Btn>)}</div>
+      <b className="small dim">Add a 3D model</b>
+      <ModelButtons onPick={(k, c) => { S.addObject('creature', { name: c.label, creature: { kind: k }, position: [0, 0.19, 0] }); useStudio.setState({ step: 'customize' }); }} />
       <Btn icon="upload" onClick={() => useStudio.setState({ step: 'import' })}>Import images or 3D models</Btn>
       <a className="btn" href="#/library"><Icon name="gift" />Start a different gift from the library</a>
       <div style={{ position: 'relative' }}><AddMenu /></div>

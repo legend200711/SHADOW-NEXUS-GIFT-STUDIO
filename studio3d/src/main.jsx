@@ -59,7 +59,8 @@ function App() {
       <header className="topbar">
         <a className="brand" href="#/library" aria-label="Gift Library"><i className="mark" /><div>Shadow Nexus<small>3D Gift Creator Studio</small></div></a>
         <nav className="nav">
-          <a href="#/library" className={route === 'library' ? 'on' : ''}>Library</a>
+          <a href="#/library/catalog" className={route === 'library' && (!parts[1] || parts[1] === 'catalog') ? 'on' : ''}>Catalog</a>
+          <a href="#/library/all" className={route === 'library' && ['all', 'drafts', 'completed', 'archived', 'artwork', 'models', 'presets'].includes(parts[1]) ? 'on' : ''}>Projects</a>
           <a href="#/library/collections" className={route === 'library' && parts[1] === 'collections' ? 'on' : ''}>Collections</a>
           <a href="/classic.html#/artwork" title="Layers, brushes, masks — the holographic image workflow">2D artwork editor</a>
           <a href="/classic.html#/testlab">Test lab</a>
@@ -70,7 +71,7 @@ function App() {
         {!projectId && <span className="small dim">{user.displayName}</span>}
         <Btn className="sm ghost icon" icon="logout" aria-label="Sign out" onClick={async () => { await api.post('/auth/logout').catch(() => {}); auth.token = null; useStudio.setState({ user: null }); }} />
       </header>
-      {projectId ? <Workspace key={projectId} id={projectId} initialStep={step} /> : <Library view={parts[1] || 'all'} />}
+      {projectId ? <Workspace key={projectId} id={projectId} initialStep={step} /> : <Library view={parts[1] || 'catalog'} sub={parts[2] ? decodeURIComponent(parts[2]) : ''} />}
       <Toasts /><AskHost />
     </div>
   );

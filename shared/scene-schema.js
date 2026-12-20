@@ -40,7 +40,7 @@ export function defaultObject(type, o = {}) {
   const base = { id: uid3('ob'), name: 'Object', type, visible: true, locked: false, parent: null, position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1], opacity: 1, castShadow: true, material: defaultMaterial() };
   if (type === 'creature') Object.assign(base, { name: 'Creature', creature: { kind: 'wolf', motion: 1, speed: 1 } });
   if (type === 'model') Object.assign(base, { name: 'Model', model: { assetId: null, clip: null, clipSpeed: 1, normalize: true }, material: { ...defaultMaterial(), mode: 'original' } });
-  if (type === 'image') Object.assign(base, { name: 'Image hologram', image: { assetId: null, projectId: null, width: 1.6, height: 1.6, depth: 0, slices: 1, doubleSided: true, billboard: false } });
+  if (type === 'image') Object.assign(base, { name: 'Image hologram', image: { src: null, assetId: null, projectId: null, width: 1.6, height: 1.6, depth: 0, slices: 1, doubleSided: true, billboard: false } });
   if (type === 'primitive') Object.assign(base, { name: 'Shape', primitive: { kind: 'sphere' } });
   if (type === 'group') Object.assign(base, { name: 'Group', material: defaultMaterial() });
   return normObject({ ...base, ...o, creature: { ...base.creature, ...o.creature }, model: { ...base.model, ...o.model }, image: { ...base.image, ...o.image }, primitive: { ...base.primitive, ...o.primitive }, material: o.material ?? base.material });
@@ -59,7 +59,7 @@ function normObject(o, ids = new Set()) {
   if (type === 'model') { const m = isObj(o.model) ? o.model : {}; out.model = { assetId: typeof m.assetId === 'string' && ASSET.test(m.assetId) ? m.assetId : null, clip: text(m.clip, null, 80), clipSpeed: num(m.clipSpeed, 1, 0, 4), normalize: bool(m.normalize, true) }; }
   if (type === 'image') {
     const m = isObj(o.image) ? o.image : {};
-    out.image = { assetId: typeof m.assetId === 'string' && ASSET.test(m.assetId) ? m.assetId : null, projectId: typeof m.projectId === 'string' && /^prj_[0-9a-f]{16}$/.test(m.projectId) ? m.projectId : null,
+    out.image = { src: typeof m.src === 'string' && /^\/img\/[a-z0-9/_-]+\.(webp|png|jpg|svg)$/i.test(m.src) ? m.src : null, assetId: typeof m.assetId === 'string' && ASSET.test(m.assetId) ? m.assetId : null, projectId: typeof m.projectId === 'string' && /^prj_[0-9a-f]{16}$/.test(m.projectId) ? m.projectId : null,
       width: num(m.width, 1.6, 0.05, 20), height: num(m.height, 1.6, 0.05, 20), depth: num(m.depth, 0, 0, 1), slices: Math.round(num(m.slices, 1, 1, 12)), doubleSided: bool(m.doubleSided, true), billboard: bool(m.billboard, false) };
   }
   if (type === 'primitive') { const m = isObj(o.primitive) ? o.primitive : {}; out.primitive = { kind: pick(m.kind, PRIM, 'sphere') }; }

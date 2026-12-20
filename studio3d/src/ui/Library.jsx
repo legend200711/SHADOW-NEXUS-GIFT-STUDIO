@@ -7,15 +7,16 @@ import { normalizeDoc } from '@shared/project-schema.js';
 import { ENVIRONMENT_PRESETS, CREATURES } from '@shared/hologram-presets.js';
 import { useAssets, uploadFiles, DropZone } from './assets.jsx';
 import { usePresets } from './panels.jsx';
-import { Btn, Icon, Dialog, Coin, toast, toastError, confirmAsk, promptAsk, timeAgo } from './common.jsx';
+import { Catalog, CollectionsManager } from './Catalog.jsx';
+import { Btn, Icon, Dialog, Coin, toast, toastError, confirmAsk, promptAsk, timeAgo, ModelButtons } from './common.jsx';
 
-const VIEWS = [['all', 'All gifts'], ['drafts', 'Drafts'], ['completed', 'Completed'], ['archived', 'Archived'], ['collections', 'Collections'], ['artwork', 'Imported artwork'], ['models', '3D models'], ['presets', 'Presets']];
+const VIEWS = [['catalog', 'Gift catalog'], ['all', 'My projects'], ['drafts', 'Drafts'], ['completed', 'Completed'], ['archived', 'Archived'], ['collections', 'Collections'], ['artwork', 'Imported artwork'], ['models', '3D models'], ['presets', 'Presets']];
 
 export function newDoc3d(scene, meta = {}) {
   return normalizeDoc({ kind: '3d', scene: normalizeScene(scene), width: 1024, height: 1024, background: { type: 'transparent' }, layers: [], meta: { source: 'blank', ...meta } });
 }
 
-export function Library({ view: initial = 'all' }) {
+export function Library({ view: initial = 'catalog', sub = '' }) {
   const [view, setView] = useState(initial);
   const [q, setQ] = useState('');
   const [sort, setSort] = useState('updated');
@@ -43,7 +44,7 @@ export function Library({ view: initial = 'all' }) {
   return (
     <div className="page">
       <div className="row wrap">
-        <div className="grow"><h1>Gift Library</h1><p className="dim" style={{ margin: 0 }}>Your 3D hologram gifts, the preloaded collections, imported artwork and models.</p></div>
+        <div className="grow"><h1>Gift Library</h1><p className="dim" style={{ margin: 0 }}>The gift catalog, your 3D hologram projects, collections, imported artwork and models.</p></div>
         <Btn className="primary" icon="plus" onClick={() => setCreating(true)}>New gift</Btn>
       </div>
       <div className="filters">
@@ -59,9 +60,9 @@ export function Library({ view: initial = 'all' }) {
         {projects && !shown.length && <p className="dim">Nothing here yet.</p>}
         <div className="gifts">{shown.map((p) => <ProjectCard key={p.id} p={p} act={act} canManage={canManage} />)}</div>
         {view === 'artwork' && <ArtworkAssets />}
-        {view === 'all' && !q && <Collections reload={load} />}
       </>}
-      {view === 'collections' && <Collections reload={load} />}
+      {view === 'catalog' && <Catalog initialCollection={sub} />}
+      {view === 'collections' && <><CollectionsManager /><Collections reload={load} /></>}
       {view === 'models' && <ModelAssets />}
       {view === 'presets' && <PresetList />}
       {creating && <NewGift onClose={() => setCreating(false)} />}
@@ -221,12 +222,12 @@ function NewGift({ onClose }) {
       <label className="field">Name (optional)<input className="input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="e.g. Storm Wolf" /></label>
       <b className="small dim">From a Founder's Hologram template</b>
       <div className="gifts" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))' }}>{tpl?.map((t) => <div key={t.sku} className="gcard" onClick={() => !busy && fromTpl(t.sku)} role="button"><div className="img" style={{ backgroundImage: `url(/img/holograms3d/${t.sku}.webp)` }} /><div className="meta"><b>{t.name}</b><Coin n={t.price} /></div></div>)}</div>
-      <b className="small dim">Start with a creature or an empty stage</b>
+      <b className="small dim">Start with a 3D model or an empty stage</b>
       <div className="row wrap">
         <select className="input" style={{ width: 'auto' }} value={env} onChange={(e) => setEnv(e.target.value)} aria-label="Lighting">{Object.entries(ENVIRONMENT_PRESETS).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}</select>
-        {Object.entries(CREATURES).map(([k, c]) => <Btn key={k} className="sm" disabled={busy} onClick={() => blank(k)}>{c.label}</Btn>)}
         <Btn className="sm" disabled={busy} icon="grid" onClick={() => blank(null)}>Empty stage</Btn>
       </div>
+      <ModelButtons disabled={busy} onPick={(k) => blank(k)} />
       <b className="small dim">From your own files</b>
       <DropZone onFiles={async (files) => {
         setBusy(true);

@@ -11,9 +11,9 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { evaluateScene, presetEffects, auraEffects } from './evaluate.js';
-import { buildCreature } from './creatures.js';
+import { buildCreature } from './models.js';
 import { holographize } from './holoMaterial.js';
-import { loadModel, loadTexture } from './loaders.js';
+import { loadModel, loadTexture, textureFromUrl } from './loaders.js';
 import { Effect3D, Atmosphere } from './effects3d.jsx';
 import { createRenderer, renderToCanvas } from '@classic/studio/renderer.js';
 
@@ -303,9 +303,10 @@ function useProjectTexture(projectId) {
 
 function ImageContent({ o, frame, onBox }) {
   const [assetTex, setTex] = useState(null);
-  const projTex = useProjectTexture(o.image.assetId ? null : o.image.projectId);
-  const tex = o.image.assetId ? assetTex : projTex;
-  useEffect(() => { let live = true; setTex(null); if (o.image.assetId) loadTexture(o.image.assetId).then((t) => live && setTex(t)).catch(() => {}); return () => { live = false; }; }, [o.image.assetId]);
+  const projTex = useProjectTexture(o.image.assetId || o.image.src ? null : o.image.projectId);
+  const tex = o.image.assetId || o.image.src ? assetTex : projTex;
+  // an uploaded image (assetId), the gift's own catalog artwork (src), or a live 2D artwork project
+  useEffect(() => { let live = true; setTex(null); const p = o.image.assetId ? loadTexture(o.image.assetId) : o.image.src ? textureFromUrl(o.image.src) : null; p?.then((t) => live && setTex(t)).catch(() => {}); return () => { live = false; }; }, [o.image.assetId, o.image.src]);
   const { width, height, depth, slices, doubleSided, billboard } = o.image;
   const aspect = tex?.image ? tex.image.width / tex.image.height : 1;
   const w = aspect >= 1 ? width : height * aspect, h = aspect >= 1 ? width / aspect : height;

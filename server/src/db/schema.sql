@@ -133,6 +133,30 @@ CREATE TABLE IF NOT EXISTS gifts (
 );
 CREATE INDEX IF NOT EXISTS idx_gifts_category ON gifts(category_id, status);
 
+-- Collections group gifts across categories (Halloween, VIP Legendary, ...). A gift can be in many.
+-- season_start/season_end: recurring yearly window as MM-DD (NULL = all year). Gifts whose availability is
+-- 'seasonal' (and that have no explicit dates) can be bought only while one of their collections is in season.
+CREATE TABLE IF NOT EXISTS collections (
+  id           TEXT PRIMARY KEY,
+  name         TEXT NOT NULL,
+  description  TEXT NOT NULL DEFAULT '',
+  accent       TEXT NOT NULL DEFAULT '#2ee6ff',
+  icon         TEXT NOT NULL DEFAULT 'gift',
+  season_start TEXT,
+  season_end   TEXT,
+  sort_order   INTEGER NOT NULL DEFAULT 100,
+  active       INTEGER NOT NULL DEFAULT 1,
+  created_at   TEXT NOT NULL,
+  updated_at   TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS gift_collections (
+  gift_id       TEXT NOT NULL REFERENCES gifts(id) ON DELETE CASCADE,
+  collection_id TEXT NOT NULL REFERENCES collections(id) ON DELETE CASCADE,
+  sort_order    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (gift_id, collection_id)
+);
+CREATE INDEX IF NOT EXISTS idx_gift_collections_c ON gift_collections(collection_id);
+
 -- ── Shadow Coin wallet (simulated currency — no real money) ────────────
 CREATE TABLE IF NOT EXISTS wallets (
   user_id         TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,

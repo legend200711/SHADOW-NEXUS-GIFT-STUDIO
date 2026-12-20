@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { icon } from '@classic/js/icons.js';
+import { CREATURES, CREATURE_GROUPS } from '@shared/hologram-presets.js';
 
 export function Icon({ name, size = 18 }) {
   return <i className="ico" style={{ width: size, height: size }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: icon(name) }} />;
@@ -93,3 +94,19 @@ export const timeAgo = (iso) => {
   return new Date(iso).toLocaleDateString();
 };
 export function Coin({ n }) { return <span className="price">◆ {fmt(n)}</span>; }
+
+// ── model picker: the built-in 3D models, grouped (Creatures, Hearts, Flowers & nature, ...) ─────
+const groupsOf = () => CREATURE_GROUPS.map((g) => [g, Object.entries(CREATURES).filter(([, c]) => c.group === g)]).filter(([, l]) => l.length);
+export function ModelButtons({ onPick, disabled = false }) {
+  const [g, setG] = useState(CREATURE_GROUPS[0]);
+  const groups = groupsOf();
+  return (
+    <div className="col" style={{ gap: 6 }}>
+      <div className="row wrap" role="tablist" aria-label="Model groups">{groups.map(([name, l]) => <button key={name} type="button" role="tab" aria-selected={g === name} className={`chip ${g === name ? 'on' : ''}`} onClick={() => setG(name)}>{name} <span className="mute">{l.length}</span></button>)}</div>
+      <div className="row wrap">{(groups.find(([n]) => n === g)?.[1] ?? []).map(([k, c]) => <Btn key={k} className="sm" disabled={disabled} onClick={() => onPick(k, c)}>{c.label}</Btn>)}</div>
+    </div>
+  );
+}
+export function ModelSelect({ value, onChange, ...p }) {
+  return <select className="input" value={value} onChange={(e) => onChange(e.target.value)} {...p}>{groupsOf().map(([name, l]) => <optgroup key={name} label={name}>{l.map(([k, c]) => <option key={k} value={k}>{c.label}</option>)}</optgroup>)}</select>;
+}

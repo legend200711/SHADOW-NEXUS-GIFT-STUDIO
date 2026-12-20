@@ -143,7 +143,11 @@ export function holographize(root, { map = null } = {}) {
     if (!o.isMesh || o.userData.holoPass) return;
     entries.push({ mesh: o, original: o.material });
   });
-  const shared = { body: makeBodyMaterial(), energy: makeEnergyMaterial(map), wire: makeWireMaterial(), solid: new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.2, side: THREE.DoubleSide }) };
+  const mkSet = () => ({ body: makeBodyMaterial(), energy: makeEnergyMaterial(map), wire: makeWireMaterial(), solid: new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.2, side: THREE.DoubleSide }) });
+  const shared = mkSet();
+  // meshes tagged tint:'accent' (two-tone props) get a second set drawn in the accent colour
+  const two = entries.some((e) => e.mesh.userData.tint === 'accent') ? mkSet() : null;
+  const setOf = (e) => (two && e.mesh.userData.tint === 'accent' ? two : shared);
   if (map) { shared.body.map = map; shared.body.alphaTest = 0.04; shared.body.depthWrite = false; }
   for (const e of entries) {
     const mk = (mat, tag) => {
@@ -155,8 +159,8 @@ export function holographize(root, { map = null } = {}) {
       m.frustumCulled = e.mesh.frustumCulled;
       return m;
     };
-    e.energy = mk(shared.energy, 'energy');
-    e.wire = mk(shared.wire, 'wire');
+    e.energy = mk(setOf(e).energy, 'energy');
+    e.wire = mk(setOf(e).wire, 'wire');
     e.mesh.add(e.energy, e.wire);
     // skinned passes must not inherit the parent's transform twice
     if (e.mesh.isSkinnedMesh) { e.energy.matrixAutoUpdate = false; e.wire.matrixAutoUpdate = false; }
@@ -168,7 +172,8 @@ export function holographize(root, { map = null } = {}) {
       if (p.mode !== mode) {
         mode = p.mode;
         for (const e of entries) {
-          e.mesh.material = mode === 'hologram' ? shared.body : mode === 'solid' ? shared.solid : e.original;
+          const st = setOf(e);
+          e.mesh.material = mode === 'hologram' ? st.body : mode === 'solid' ? st.solid : e.original;
           e.mesh.castShadow = mode !== 'hologram';
           e.energy.visible = mode === 'hologram';
         }
@@ -178,9 +183,11 @@ export function holographize(root, { map = null } = {}) {
         applyHoloParams(shared.body, shared.energy, p, opts);
         shared.wire.color.set(opts.colorOverride ?? p.color);
         shared.wire.opacity = p.wireframe * 0.16 * fade;
+        if (two) { const q = { ...p, color: p.accent, accent: p.color, opacity: Math.min(1, p.opacity + 0.12) }; applyHoloParams(two.body, two.energy, q, { ...opts, colorOverride: null }); two.wire.color.set(p.accent); two.wire.opacity = shared.wire.opacity; }
         for (const e of entries) e.wire.visible = p.wireframe > 0.01;
       } else {
         for (const e of entries) e.wire.visible = false;
+        if (mode === 'solid' && two) { two.solid.color.set(p.accent); two.solid.emissive.set(p.accent); two.solid.emissiveIntensity = p.emission * 0.2 * (opts.glowMul ?? 1); two.solid.roughness = p.roughness; two.solid.metalness = p.metalness; two.solid.envMapIntensity = p.reflection; two.solid.transparent = fade < 1; two.solid.opacity = fade; }
         if (mode === 'solid') { shared.solid.color.set(opts.colorOverride ?? p.color); shared.solid.emissive.set(p.color); shared.solid.emissiveIntensity = p.emission * 0.2 * (opts.glowMul ?? 1); shared.solid.roughness = p.roughness; shared.solid.metalness = p.metalness; shared.solid.envMapIntensity = p.reflection; shared.solid.transparent = fade < 1; shared.solid.opacity = fade; }
         else for (const e of entries) { const ms = Array.isArray(e.original) ? e.original : [e.original]; for (const m of ms) { if (!m) continue; m.transparent = m.transparent || fade < 1; if (m.userData.baseOpacity == null) m.userData.baseOpacity = m.opacity; m.opacity = m.userData.baseOpacity * fade; } }
       }
@@ -189,6 +196,7 @@ export function holographize(root, { map = null } = {}) {
     dispose() {
       for (const e of entries) { e.mesh.remove(e.energy, e.wire); e.mesh.material = e.original; }
       Object.values(shared).forEach((m) => m.dispose());
+      if (two) Object.values(two).forEach((m) => m.dispose());
     },
   };
 }

@@ -11,7 +11,10 @@ import { founderBySku } from '../../../../shared/founders.js';
 import { HOLOGRAMS, hologramBySku, templateDoc as templateDoc2d } from '../../../../shared/holograms.js';
 import { HOLOGRAMS_3D, hologram3dBySku, template3dDoc } from '../../../../shared/holograms3d.js';
 // the Founder's Hologram Series is 3D; the earlier 2D designs stay available as legacy templates
-const templateDoc = (sku, { legacy2d = false } = {}) => (legacy2d ? templateDoc2d(sku) : template3dDoc(sku));
+import { universeBySku, universeDoc, universe2dDoc } from '../../../../shared/gift-universe.js';
+// the gift universe (shared/gift-universe.js) adds 66 more preloaded templates, each with a 2D holographic variant
+const isTemplate = (sku) => !!(hologramBySku(sku) || universeBySku(sku));
+const templateDoc = (sku, { legacy2d = false } = {}) => (universeBySku(sku) ? (legacy2d ? universe2dDoc(sku) : universeDoc(sku)) : legacy2d ? templateDoc2d(sku) : template3dDoc(sku));
 import { zipRead, zipWrite } from './zip.js';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -256,10 +259,11 @@ export function makeProjects(ctx) {
 
     /** A brand-new draft gift from a pristine template; the template and the live gift are untouched. */
     fromTemplate(user, sku, { name, legacy2d = false } = {}) {
-      const h = legacy2d ? hologramBySku(sku) : hologram3dBySku(sku);
+      const u = universeBySku(sku);
+      const h = u ? { name: u.name, description: u.description, price: u.price, rarity: u.rarity, build: () => (legacy2d ? universe2dDoc(sku) : universeDoc(sku)) } : legacy2d ? hologramBySku(sku) : hologram3dBySku(sku);
       if (!h) throw notFound('Template');
-      const nm = str(name || `${h.name} (${legacy2d ? '2D ' : ''}custom)`, 'Gift name', { min: 2, max: 60 });
-      const out = api.create(user, { name: nm, doc: h.build(), gift: { name: nm, description: h.description, price: h.price, rarity: h.rarity, categoryId: 'creations' }, versionLabel: `From template: ${h.name}` });
+      const nm = str(name || `${h.name} (${legacy2d ? '2D ' : ''}custom)`.slice(0, 60), 'Gift name', { min: 2, max: 60 });
+      const out = api.create(user, { name: nm, doc: h.build(), gift: { name: nm, description: h.description, price: h.price, rarity: h.rarity, categoryId: 'creations' }, versionLabel: `From template: ${h.name}${legacy2d && u ? ' (2D holographic)' : ''}` });
       return api.get(user, out.id);
     },
 
@@ -269,9 +273,9 @@ export function makeProjects(ctx) {
         const p = access(user, id);
         const cur = JSON.parse(p.doc_json);
         const sku = cur.meta?.templateSku;
-        if (!sku || !hologramBySku(sku)) throw badRequest('This project was not made from a preloaded template.');
+        if (!sku || !isTemplate(sku)) throw badRequest('This project was not made from a preloaded template.');
         addVersion(p, p.doc_json, 'manual', user.id, 'Before restoring the original template');
-        const json = checkDoc(norm(templateDoc(sku, { legacy2d: cur.kind !== '3d' })));
+        const json = checkDoc(norm(templateDoc(sku, { legacy2d: universeBySku(sku) ? cur.meta?.source === 'universe-2d' : cur.kind !== '3d' })));
         db.run('UPDATE projects SET doc_json = ?, revision = revision + 1, updated_at = ? WHERE id = ?', json, now(), p.id);
         const np = row(p.id);
         addVersion(np, json, 'restore', user.id, 'Original template');
@@ -290,7 +294,7 @@ export function makeProjects(ctx) {
         const mine = db.get("SELECT p.id FROM projects p JOIN gifts gg ON gg.id = p.gift_id WHERE p.owner_id = ? AND p.name = ? AND gg.status = 'draft' ORDER BY p.created_at DESC LIMIT 1", user.id, name);
         if (mine) return api.get(user, mine.id);
         const doc = norm(JSON.parse(g.creator_doc_json));
-        if (hologramBySku(g.sku)) doc.meta.templateSku = g.sku;
+        if (isTemplate(g.sku)) doc.meta.templateSku = g.sku;
         const out = api.create(user, { name, doc, gift: { name, description: g.description, price: g.price, rarity: g.rarity, categoryId: 'creations' }, versionLabel: `Copy of ${g.name}` });
         return api.get(user, out.id);
       }
@@ -298,10 +302,10 @@ export function makeProjects(ctx) {
       if (existing) return api.get(user, existing.id);
       let doc = g.creator_doc_json ? JSON.parse(g.creator_doc_json) : null;
       if (!doc && g.protected) doc = founderBySku(g.sku)?.build() ?? null;
-      if (!doc && hologramBySku(g.sku)) doc = templateDoc(g.sku);
+      if (!doc && isTemplate(g.sku)) doc = templateDoc(g.sku);
       if (!doc && clientDoc) { doc = clientDoc; doc.meta = { ...(doc.meta ?? {}), source: 'legacy' }; }
       if (!doc) throw badRequest('This gift has no editable source yet.', { needsConversion: true });
-      const out = api.create(user, { name: g.name, doc, giftId: g.id, versionLabel: g.protected ? 'Founders original' : hologramBySku(g.sku) ? 'Original template' : 'Imported from catalog' });
+      const out = api.create(user, { name: g.name, doc, giftId: g.id, versionLabel: g.protected ? 'Founders original' : isTemplate(g.sku) ? 'Original template' : 'Imported from catalog' });
       if (g.creator_doc_json && g.status === 'published') db.run('UPDATE gifts SET published_revision = 1 WHERE id = ?', g.id);
       return api.get(user, out.id);
     },

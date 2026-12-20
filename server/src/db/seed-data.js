@@ -1,4 +1,6 @@
 // Demo content for the standalone studio. All accounts are TEST accounts.
+import { UNIVERSE_CATEGORIES } from '../../../shared/gift-universe.js';
+
 export const DEMO_PASSWORD = 'nexus123';
 
 export const FOUNDERS_CATEGORY = { id: 'founders', name: 'Founders Collection', description: 'The six original Shadow Nexus gifts. Their names and prices are preserved; their artwork and animations can be upgraded in the editor.', accent: '#5ff3ff', icon: 'gem' };
@@ -7,17 +9,10 @@ export const FOUNDERS_CATEGORY = { id: 'founders', name: 'Founders Collection', 
 export const STUDIO_CATEGORY = { id: 'creations', name: 'Studio Creations', description: 'Original gifts designed in the creator studio.', accent: '#2ee6ff', icon: 'star' };
 export const RETIRED_CATEGORY = { id: 'retired', name: 'Retired', description: 'Gifts that are no longer offered.', accent: '#5b6788', icon: 'feather' };
 
+// The ten gift categories come from shared/gift-universe.js (one source for seed + migration).
 export const CATEGORIES = [
   FOUNDERS_CATEGORY,
-  { id: 'hearts', name: 'Hearts and Appreciation', description: 'Say thank you, I care, and everything in between.', accent: '#ff4d8d', icon: 'heart' },
-  { id: 'flowers', name: 'Flowers', description: 'Luminous blooms that never wilt.', accent: '#ff7ad9', icon: 'rose' },
-  { id: 'animals', name: 'Animals', description: 'Companions from across the Nexus.', accent: '#ffb02e', icon: 'paw' },
-  { id: 'shadow', name: 'Shadow Collection', description: 'Born in the dark between worlds.', accent: '#8b5cff', icon: 'raven' },
-  { id: 'lightning', name: 'Lightning Collection', description: 'Raw electric-blue power.', accent: '#2ee6ff', icon: 'bolt' },
-  { id: 'birthday', name: 'Birthday Collection', description: 'Make their day unforgettable.', accent: '#ffd84a', icon: 'cake' },
-  { id: 'holiday', name: 'Holiday Collection', description: 'Seasonal treasures for every celebration.', accent: '#39ff88', icon: 'tree' },
-  { id: 'royal', name: 'Royal Collection', description: 'Regalia fit for Nexus nobility.', accent: '#f5c542', icon: 'crown' },
-  { id: 'legendary', name: 'Legendary Collection', description: 'Mythical beings summoned in full-screen glory.', accent: '#ff3df2', icon: 'dragon' },
+  ...UNIVERSE_CATEGORIES.map(({ id, name, description, accent, icon }) => ({ id, name, description, accent, icon })),
   { id: 'mystery', name: 'Mystery Gifts', description: 'Who knows what waits inside? Revealed on delivery.', accent: '#9fb3c8', icon: 'question' },
   STUDIO_CATEGORY,
 ];
