@@ -1,0 +1,2756 @@
+{
+  "format": "shadow-nexus-gift-catalog",
+  "version": 1,
+  "generatedAt": "2026-12-20T03:53:33.142Z",
+  "currency": {
+    "name": "Nexus Coins",
+    "simulated": true,
+    "note": "Prices are in simulated coins. No real-money pricing is defined."
+  },
+  "rarities": [
+    {
+      "id": "common",
+      "label": "Common",
+      "color": "#9fb3c8",
+      "glow": "#cfe3ff",
+      "weight": 50
+    },
+    {
+      "id": "uncommon",
+      "label": "Uncommon",
+      "color": "#39ff88",
+      "glow": "#9dffc4",
+      "weight": 25
+    },
+    {
+      "id": "rare",
+      "label": "Rare",
+      "color": "#2ea8ff",
+      "glow": "#8fd3ff",
+      "weight": 14
+    },
+    {
+      "id": "epic",
+      "label": "Epic",
+      "color": "#b45cff",
+      "glow": "#dcb2ff",
+      "weight": 7
+    },
+    {
+      "id": "legendary",
+      "label": "Legendary",
+      "color": "#ffb02e",
+      "glow": "#ffe2a3",
+      "weight": 3
+    },
+    {
+      "id": "mythic",
+      "label": "Mythic",
+      "color": "#ff3df2",
+      "glow": "#ffb3fa",
+      "weight": 1
+    }
+  ],
+  "categories": [
+    {
+      "id": "hearts",
+      "name": "Hearts and Appreciation",
+      "description": "Say thank you, I care, and everything in between.",
+      "accent": "#ff4d8d",
+      "icon": "heart",
+      "active": true
+    },
+    {
+      "id": "flowers",
+      "name": "Flowers",
+      "description": "Luminous blooms that never wilt.",
+      "accent": "#ff7ad9",
+      "icon": "rose",
+      "active": true
+    },
+    {
+      "id": "animals",
+      "name": "Animals",
+      "description": "Companions from across the Nexus.",
+      "accent": "#ffb02e",
+      "icon": "paw",
+      "active": true
+    },
+    {
+      "id": "shadow",
+      "name": "Shadow Collection",
+      "description": "Born in the dark between worlds.",
+      "accent": "#8b5cff",
+      "icon": "raven",
+      "active": true
+    },
+    {
+      "id": "lightning",
+      "name": "Lightning Collection",
+      "description": "Raw electric-blue power.",
+      "accent": "#2ee6ff",
+      "icon": "bolt",
+      "active": true
+    },
+    {
+      "id": "birthday",
+      "name": "Birthday Collection",
+      "description": "Make their day unforgettable.",
+      "accent": "#ffd84a",
+      "icon": "cake",
+      "active": true
+    },
+    {
+      "id": "holiday",
+      "name": "Holiday Collection",
+      "description": "Seasonal treasures for every celebration.",
+      "accent": "#39ff88",
+      "icon": "tree",
+      "active": true
+    },
+    {
+      "id": "royal",
+      "name": "Royal Collection",
+      "description": "Regalia fit for Nexus nobility.",
+      "accent": "#f5c542",
+      "icon": "crown",
+      "active": true
+    },
+    {
+      "id": "legendary",
+      "name": "Legendary Collection",
+      "description": "Mythical beings summoned in full-screen glory.",
+      "accent": "#ff3df2",
+      "icon": "dragon",
+      "active": true
+    },
+    {
+      "id": "mystery",
+      "name": "Mystery Gifts",
+      "description": "Who knows what waits inside? Revealed on delivery.",
+      "accent": "#9fb3c8",
+      "icon": "question",
+      "active": true
+    }
+  ],
+  "gifts": [
+    {
+      "id": "gft_47dfe30ad27c7aaf",
+      "sku": "spark-heart",
+      "name": "Spark Heart",
+      "description": "A tiny heart that crackles with warmth.",
+      "price": 10,
+      "rarity": "common",
+      "categoryId": "hearts",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/spark-heart.svg",
+      "art": {
+        "icon": "heart",
+        "primary": "#ff4d8d",
+        "secondary": "#ff9ccf",
+        "glow": "#ff4d8d",
+        "frame": "circle",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 2600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#ff4d8d"
+          },
+          {
+            "type": "hearts",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 10,
+            "color": "#ff4d8d",
+            "color2": "#ff9ccf",
+            "size": 1,
+            "rise": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_c7f2fed32e1c80b2",
+      "sku": "gratitude-star",
+      "name": "Gratitude Star",
+      "description": "For the people who light up your feed.",
+      "price": 25,
+      "rarity": "common",
+      "categoryId": "hearts",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/gratitude-star.svg",
+      "art": {
+        "icon": "star",
+        "primary": "#ffe066",
+        "secondary": "#ff9ccf",
+        "glow": "#ffd84a",
+        "frame": "circle",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 2600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "spiral",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#ffe066"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 40,
+            "color": "#ffe066",
+            "color2": "#ffffff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_c8b9c49403b46553",
+      "sku": "twin-flame-hearts",
+      "name": "Twin Flame Hearts",
+      "description": "Two hearts burning as one.",
+      "price": 50,
+      "rarity": "uncommon",
+      "categoryId": "hearts",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/twin-flame-hearts.svg",
+      "art": {
+        "icon": "twinHearts",
+        "primary": "#ff3d6e",
+        "secondary": "#ff9ccf",
+        "glow": "#ff6fa8",
+        "frame": "hex",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3000,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#2ee6ff"
+          },
+          {
+            "type": "hearts",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 22,
+            "color": "#ff3d6e",
+            "color2": "#ff9ccf",
+            "size": 1,
+            "rise": 1
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 30,
+            "color": "#ff6fa8",
+            "color2": "#39ff88",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_76f6de8b3166aada",
+      "sku": "eternal-heart",
+      "name": "Eternal Heart",
+      "description": "A heart forged in starlight that never fades.",
+      "price": 300,
+      "rarity": "rare",
+      "categoryId": "hearts",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/eternal-heart.svg",
+      "art": {
+        "icon": "sparkleHeart",
+        "primary": "#ff4d8d",
+        "secondary": "#b45cff",
+        "glow": "#ff4d8d",
+        "frame": "diamond",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "energy",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#ff4d8d",
+            "rings": 2,
+            "orbiters": 12,
+            "radius": 1
+          },
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "spiral",
+            "from": "bottom-left",
+            "size": 1.3,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#ff4d8d"
+          },
+          {
+            "type": "hearts",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 36,
+            "color": "#ff4d8d",
+            "color2": "#ff9ccf",
+            "size": 1.3,
+            "rise": 1
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 90,
+            "color": "#ff4d8d",
+            "color2": "#b45cff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_75f80e813f0b7c8e",
+      "sku": "moonlit-rose",
+      "name": "Moonlit Rose",
+      "description": "Picked under a silver Nexus moon.",
+      "price": 20,
+      "rarity": "common",
+      "categoryId": "flowers",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/moonlit-rose.svg",
+      "art": {
+        "icon": "rose",
+        "primary": "#ff4d6d",
+        "secondary": "#ff9ccf",
+        "glow": "#ff4d6d",
+        "frame": "circle",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 2600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#ff4d6d"
+          },
+          {
+            "type": "flowers",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 4,
+            "color": "#ff4d6d",
+            "color2": "#ffe066",
+            "petals": 6,
+            "drift": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_40cef42862b1b4e0",
+      "sku": "neon-tulip",
+      "name": "Neon Tulip",
+      "description": "Glows bright green in the dark.",
+      "price": 40,
+      "rarity": "uncommon",
+      "categoryId": "flowers",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/neon-tulip.svg",
+      "art": {
+        "icon": "tulip",
+        "primary": "#39ff88",
+        "secondary": "#2ee6ff",
+        "glow": "#39ff88",
+        "frame": "circle",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3000,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "bounce",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#39ff88"
+          },
+          {
+            "type": "flowers",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 6,
+            "color": "#39ff88",
+            "color2": "#2ee6ff",
+            "petals": 6,
+            "drift": true
+          },
+          {
+            "type": "energy",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#39ff88",
+            "rings": 1,
+            "orbiters": 6,
+            "radius": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_76618b95b8965ddd",
+      "sku": "spirit-lotus",
+      "name": "Spirit Lotus",
+      "description": "Blooms only for kindred spirits.",
+      "price": 250,
+      "rarity": "rare",
+      "categoryId": "flowers",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/spirit-lotus.svg",
+      "art": {
+        "icon": "lotus",
+        "primary": "#ff7ad9",
+        "secondary": "#8fe8ff",
+        "glow": "#ff7ad9",
+        "frame": "hex",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "flowers",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 12,
+            "color": "#ff7ad9",
+            "color2": "#8fe8ff",
+            "petals": 8,
+            "drift": true
+          },
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1.2,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#ff7ad9"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 60,
+            "color": "#ff7ad9",
+            "color2": "#8fe8ff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_3835f61c53b4f231",
+      "sku": "everbloom-garden",
+      "name": "Everbloom Garden",
+      "description": "An entire enchanted garden, in one gift.",
+      "price": 800,
+      "rarity": "epic",
+      "categoryId": "flowers",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/everbloom-garden.svg",
+      "art": {
+        "icon": "flower",
+        "primary": "#ff7ad9",
+        "secondary": "#ffe066",
+        "glow": "#ff7ad9",
+        "frame": "diamond",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "flowers",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 26,
+            "color": "#ff7ad9",
+            "color2": "#ffe066",
+            "petals": 7,
+            "drift": true
+          },
+          {
+            "type": "energy",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#ff7ad9",
+            "rings": 3,
+            "orbiters": 12,
+            "radius": 1
+          },
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "spiral",
+            "from": "bottom-left",
+            "size": 1.4,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#ffe066"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 120,
+            "color": "#ff7ad9",
+            "color2": "#ffe066",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_368cfb8058ce49b9",
+      "sku": "nexus-kitten",
+      "name": "Nexus Kitten",
+      "description": "Purrs in binary. Very affectionate.",
+      "price": 30,
+      "rarity": "common",
+      "categoryId": "animals",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/nexus-kitten.svg",
+      "art": {
+        "icon": "cat",
+        "primary": "#ffb02e",
+        "secondary": "#2ee6ff",
+        "glow": "#ffb02e",
+        "frame": "circle",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 2600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "bounce",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#ffb02e"
+          },
+          {
+            "type": "hearts",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 8,
+            "color": "#ffb02e",
+            "color2": "#ff9ccf",
+            "size": 1,
+            "rise": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_2c5cde4299179168",
+      "sku": "spirit-butterfly",
+      "name": "Spirit Butterfly",
+      "description": "Carries wishes on luminous wings.",
+      "price": 60,
+      "rarity": "uncommon",
+      "categoryId": "animals",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/spirit-butterfly.svg",
+      "art": {
+        "icon": "butterfly",
+        "primary": "#2ee6ff",
+        "secondary": "#b45cff",
+        "glow": "#2ee6ff",
+        "frame": "circle",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3000,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "spiral",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#2ee6ff"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 50,
+            "color": "#2ee6ff",
+            "color2": "#b45cff",
+            "size": 3,
+            "spread": 1,
+            "gravity": -0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_bb71474769e05a73",
+      "sku": "ember-fox",
+      "name": "Ember Fox",
+      "description": "A clever fox with a tail of embers.",
+      "price": 120,
+      "rarity": "uncommon",
+      "categoryId": "animals",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/ember-fox.svg",
+      "art": {
+        "icon": "fox",
+        "primary": "#ff7a1f",
+        "secondary": "#ffd84a",
+        "glow": "#ff7a1f",
+        "frame": "hex",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3000,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#ff7a1f"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 60,
+            "color": "#ff7a1f",
+            "color2": "#ffd84a",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_5914864b73b2b125",
+      "sku": "starlight-owl",
+      "name": "Starlight Owl",
+      "description": "Watches over you through the night.",
+      "price": 200,
+      "rarity": "rare",
+      "categoryId": "animals",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/starlight-owl.svg",
+      "art": {
+        "icon": "owl",
+        "primary": "#8fe8ff",
+        "secondary": "#5a3dff",
+        "glow": "#8fe8ff",
+        "frame": "shield",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "energy",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#8fe8ff",
+            "rings": 2,
+            "orbiters": 12,
+            "radius": 1
+          },
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1.2,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#8fe8ff"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 70,
+            "color": "#8fe8ff",
+            "color2": "#ffffff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_59a9d8b712758da3",
+      "sku": "void-mask",
+      "name": "Void Mask",
+      "description": "Wear the mystery of the in-between.",
+      "price": 90,
+      "rarity": "uncommon",
+      "categoryId": "shadow",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/void-mask.svg",
+      "art": {
+        "icon": "mask",
+        "primary": "#8b5cff",
+        "secondary": "#2ee6ff",
+        "glow": "#8b5cff",
+        "frame": "circle",
+        "background": "#07040f",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3000,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "straight",
+            "from": "left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#8b5cff"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 50,
+            "color": "#8b5cff",
+            "color2": "#05060b",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_745aad4354c73087",
+      "sku": "shadow-raven",
+      "name": "Shadow Raven",
+      "description": "A messenger from beyond the veil.",
+      "price": 150,
+      "rarity": "rare",
+      "categoryId": "shadow",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/shadow-raven.svg",
+      "art": {
+        "icon": "raven",
+        "primary": "#5a3dff",
+        "secondary": "#39ff88",
+        "glow": "#8b5cff",
+        "frame": "hex",
+        "background": "#07040f",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "right",
+            "size": 1.3,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#8b5cff"
+          },
+          {
+            "type": "energy",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#39ff88",
+            "rings": 1,
+            "orbiters": 10,
+            "radius": 1
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 60,
+            "color": "#8b5cff",
+            "color2": "#39ff88",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_3bdb38cc4ae1c69e",
+      "sku": "eye-of-the-nexus",
+      "name": "Eye of the Nexus",
+      "description": "It sees all connections at once.",
+      "price": 1200,
+      "rarity": "epic",
+      "categoryId": "shadow",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/eye-of-the-nexus.svg",
+      "art": {
+        "icon": "eye",
+        "primary": "#39ff88",
+        "secondary": "#5a3dff",
+        "glow": "#39ff88",
+        "frame": "diamond",
+        "background": "#05040c",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "energy",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#39ff88",
+            "rings": 4,
+            "orbiters": 24,
+            "radius": 1
+          },
+          {
+            "type": "lightning",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "bolts": 3,
+            "color": "#8b5cff",
+            "thickness": 2.5,
+            "branches": 0.35,
+            "flicker": 3,
+            "flash": true
+          },
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "straight",
+            "from": "top",
+            "size": 1.4,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#39ff88"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 100,
+            "color": "#39ff88",
+            "color2": "#8b5cff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_e96861d257833397",
+      "sku": "shadow-wolf-alpha",
+      "name": "Shadow Wolf Alpha",
+      "description": "The legendary alpha of the shadow pack rises.",
+      "price": 4000,
+      "rarity": "legendary",
+      "categoryId": "shadow",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/shadow-wolf-alpha.svg",
+      "art": {
+        "icon": "wolf",
+        "primary": "#5a3dff",
+        "secondary": "#2ee6ff",
+        "glow": "#39ff88",
+        "frame": "shield",
+        "background": "#05040c",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 5600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "reveal",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "title": "rarity",
+            "backdrop": "#03050c",
+            "rays": true,
+            "rayColor": "#39ff88",
+            "hold": 1800
+          },
+          {
+            "type": "legendary",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "aura": "#39ff88",
+            "beams": 12,
+            "portal": true,
+            "scale": 1.6,
+            "shockwave": true
+          },
+          {
+            "type": "energy",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#39ff88",
+            "rings": 3,
+            "orbiters": 12,
+            "radius": 1
+          },
+          {
+            "type": "lightning",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "bolts": 5,
+            "color": "#4cc9ff",
+            "thickness": 2.5,
+            "branches": 0.35,
+            "flicker": 3,
+            "flash": true
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 140,
+            "color": "#39ff88",
+            "color2": "#2ee6ff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_e6415e7ac7052b91",
+      "sku": "static-bolt",
+      "name": "Static Bolt",
+      "description": "A quick zap of appreciation.",
+      "price": 15,
+      "rarity": "common",
+      "categoryId": "lightning",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/static-bolt.svg",
+      "art": {
+        "icon": "bolt",
+        "primary": "#4cc9ff",
+        "secondary": "#ffffff",
+        "glow": "#2ee6ff",
+        "frame": "circle",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 2600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "lightning",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "bolts": 2,
+            "color": "#4cc9ff",
+            "thickness": 2.5,
+            "branches": 0.35,
+            "flicker": 2,
+            "flash": false
+          },
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "straight",
+            "from": "top",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#2ee6ff"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_35d2e4e292aaaa8c",
+      "sku": "storm-orb",
+      "name": "Storm Orb",
+      "description": "A captured thunderstorm in a sphere.",
+      "price": 180,
+      "rarity": "rare",
+      "categoryId": "lightning",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/storm-orb.svg",
+      "art": {
+        "icon": "stormOrb",
+        "primary": "#ffffff",
+        "secondary": "#1f6bff",
+        "glow": "#2ee6ff",
+        "frame": "hex",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "lightning",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "bolts": 6,
+            "color": "#4cc9ff",
+            "thickness": 2.5,
+            "branches": 0.35,
+            "flicker": 3,
+            "flash": true
+          },
+          {
+            "type": "energy",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#2ee6ff",
+            "rings": 2,
+            "orbiters": 12,
+            "radius": 1
+          },
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "spiral",
+            "from": "bottom-left",
+            "size": 1.2,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#2ee6ff"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 80,
+            "color": "#4cc9ff",
+            "color2": "#ffffff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_6fcb7213fb064feb",
+      "sku": "thunder-aegis",
+      "name": "Thunder Aegis",
+      "description": "A shield charged with ten thousand volts.",
+      "price": 600,
+      "rarity": "epic",
+      "categoryId": "lightning",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/thunder-aegis.svg",
+      "art": {
+        "icon": "shield",
+        "primary": "#2ee6ff",
+        "secondary": "#1f6bff",
+        "glow": "#4cc9ff",
+        "frame": "shield",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "lightning",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "bolts": 9,
+            "color": "#4cc9ff",
+            "thickness": 3.5,
+            "branches": 0.35,
+            "flicker": 4,
+            "flash": true
+          },
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "straight",
+            "from": "bottom",
+            "size": 1.4,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#2ee6ff"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 110,
+            "color": "#4cc9ff",
+            "color2": "#ffffff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_4a661d0d5467e02e",
+      "sku": "blue-inferno",
+      "name": "Blue Inferno",
+      "description": "Cold blue fire that burns without heat.",
+      "price": 900,
+      "rarity": "epic",
+      "categoryId": "lightning",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/blue-inferno.svg",
+      "art": {
+        "icon": "flame",
+        "primary": "#8fe8ff",
+        "secondary": "#1f6bff",
+        "glow": "#2ee6ff",
+        "frame": "diamond",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "flames",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#8fe8ff",
+            "color2": "#1f6bff",
+            "height": 1.4,
+            "density": 70
+          },
+          {
+            "type": "lightning",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "bolts": 3,
+            "color": "#4cc9ff",
+            "thickness": 2.5,
+            "branches": 0.35,
+            "flicker": 3,
+            "flash": true
+          },
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "straight",
+            "from": "bottom",
+            "size": 1.3,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#2ee6ff"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 80,
+            "color": "#8fe8ff",
+            "color2": "#1f6bff",
+            "size": 3,
+            "spread": 1,
+            "gravity": -0.03
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_c8c4fdef0f54442a",
+      "sku": "party-balloons",
+      "name": "Party Balloons",
+      "description": "Pop! Happy birthday!",
+      "price": 20,
+      "rarity": "common",
+      "categoryId": "birthday",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/party-balloons.svg",
+      "art": {
+        "icon": "balloon",
+        "primary": "#ff4d8d",
+        "secondary": "#2ee6ff",
+        "glow": "#ffd84a",
+        "frame": "circle",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 2600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "straight",
+            "from": "bottom",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#2ee6ff"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 40,
+            "color": "#ffd84a",
+            "color2": "#ff4d8d",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_8f3b0bffc953dd26",
+      "sku": "birthday-wish-star",
+      "name": "Birthday Wish Star",
+      "description": "Make a wish — it might just come true.",
+      "price": 45,
+      "rarity": "uncommon",
+      "categoryId": "birthday",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/birthday-wish-star.svg",
+      "art": {
+        "icon": "star",
+        "primary": "#ffd84a",
+        "secondary": "#ff7a1f",
+        "glow": "#ffd84a",
+        "frame": "hex",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3000,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "spiral",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#ffd84a"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 70,
+            "color": "#ffd84a",
+            "color2": "#ffffff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_15bf575edaa8009f",
+      "sku": "nexus-cake",
+      "name": "Nexus Cake",
+      "description": "Three layers of neon frosting.",
+      "price": 75,
+      "rarity": "uncommon",
+      "categoryId": "birthday",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/nexus-cake.svg",
+      "art": {
+        "icon": "cake",
+        "primary": "#ff7ad9",
+        "secondary": "#2ee6ff",
+        "glow": "#ffd84a",
+        "frame": "circle",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3000,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "boxExplode",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "boxColor": "#2a1848",
+            "ribbonColor": "#ffd84a",
+            "shards": 36,
+            "shake": 700
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 60,
+            "color": "#ffd84a",
+            "color2": "#ff7ad9",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_d79a5b4bc37f0865",
+      "sku": "surprise-box",
+      "name": "Surprise Box",
+      "description": "Shake it… then stand back.",
+      "price": 150,
+      "rarity": "rare",
+      "categoryId": "birthday",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/surprise-box.svg",
+      "art": {
+        "icon": "giftbox",
+        "primary": "#2ee6ff",
+        "secondary": "#39ff88",
+        "glow": "#2ee6ff",
+        "frame": "hex",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "boxExplode",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "boxColor": "#1b2a4a",
+            "ribbonColor": "#39ff88",
+            "shards": 80,
+            "shake": 700
+          },
+          {
+            "type": "lightning",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "bolts": 2,
+            "color": "#4cc9ff",
+            "thickness": 2.5,
+            "branches": 0.35,
+            "flicker": 3,
+            "flash": false
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 100,
+            "color": "#2ee6ff",
+            "color2": "#39ff88",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_62fb24b9ebe60741",
+      "sku": "frostflake",
+      "name": "Frostflake",
+      "description": "No two are ever alike.",
+      "price": 25,
+      "rarity": "common",
+      "categoryId": "holiday",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/frostflake.svg",
+      "art": {
+        "icon": "snowflake",
+        "primary": "#8fe8ff",
+        "secondary": "#ffffff",
+        "glow": "#8fe8ff",
+        "frame": "circle",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 2600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "spiral",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#8fe8ff"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 60,
+            "color": "#ffffff",
+            "color2": "#8fe8ff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.01
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_b4ed593a6f28537e",
+      "sku": "lucky-clover",
+      "name": "Lucky Clover",
+      "description": "Four leaves of pure good fortune.",
+      "price": 35,
+      "rarity": "common",
+      "categoryId": "holiday",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/lucky-clover.svg",
+      "art": {
+        "icon": "clover",
+        "primary": "#39ff88",
+        "secondary": "#0fa968",
+        "glow": "#39ff88",
+        "frame": "circle",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 2600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "bounce",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#39ff88"
+          },
+          {
+            "type": "energy",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#39ff88",
+            "rings": 1,
+            "orbiters": 8,
+            "radius": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_30a4836fcb3a1872",
+      "sku": "hollow-pumpkin",
+      "name": "Hollow Pumpkin",
+      "description": "A grinning lantern from the Hollow Fields.",
+      "price": 60,
+      "rarity": "uncommon",
+      "categoryId": "holiday",
+      "status": "published",
+      "availability": "seasonal",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/hollow-pumpkin.svg",
+      "art": {
+        "icon": "pumpkin",
+        "primary": "#ff7a1f",
+        "secondary": "#ffb02e",
+        "glow": "#ff7a1f",
+        "frame": "circle",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3000,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#ff7a1f"
+          },
+          {
+            "type": "flames",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#39ff88",
+            "color2": "#0fa968",
+            "height": 0.8,
+            "density": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_c545288e0d05a87d",
+      "sku": "nexus-evergreen",
+      "name": "Nexus Evergreen",
+      "description": "Decorated with tiny lightning baubles.",
+      "price": 120,
+      "rarity": "uncommon",
+      "categoryId": "holiday",
+      "status": "published",
+      "availability": "seasonal",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/nexus-evergreen.svg",
+      "art": {
+        "icon": "tree",
+        "primary": "#39ff88",
+        "secondary": "#0fa968",
+        "glow": "#39ff88",
+        "frame": "hex",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3000,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "straight",
+            "from": "bottom",
+            "size": 1,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#39ff88"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 70,
+            "color": "#ffd84a",
+            "color2": "#ff4d6d",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          },
+          {
+            "type": "energy",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#39ff88",
+            "rings": 1,
+            "orbiters": 12,
+            "radius": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_a9051f757e074fab",
+      "sku": "golden-chalice",
+      "name": "Golden Chalice",
+      "description": "Raise a toast to Nexus royalty.",
+      "price": 350,
+      "rarity": "rare",
+      "categoryId": "royal",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/golden-chalice.svg",
+      "art": {
+        "icon": "chalice",
+        "primary": "#ffe066",
+        "secondary": "#f5a623",
+        "glow": "#ffd84a",
+        "frame": "shield",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "arc",
+            "from": "bottom-left",
+            "size": 1.2,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#ffd84a"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 90,
+            "color": "#ffd84a",
+            "color2": "#ffffff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_11f33ea25dd7174d",
+      "sku": "scepter-of-light",
+      "name": "Scepter of Light",
+      "description": "Command attention wherever you go.",
+      "price": 700,
+      "rarity": "epic",
+      "categoryId": "royal",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/scepter-of-light.svg",
+      "art": {
+        "icon": "scepter",
+        "primary": "#ffe066",
+        "secondary": "#b45cff",
+        "glow": "#ffd84a",
+        "frame": "diamond",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "energy",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#ffd84a",
+            "rings": 3,
+            "orbiters": 12,
+            "radius": 1
+          },
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "straight",
+            "from": "top",
+            "size": 1.3,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#ffd84a"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 100,
+            "color": "#ffd84a",
+            "color2": "#b45cff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_01242882575358d6",
+      "sku": "royal-crown",
+      "name": "Royal Crown",
+      "description": "For the undisputed ruler of the feed.",
+      "price": 1500,
+      "rarity": "epic",
+      "categoryId": "royal",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/royal-crown.svg",
+      "art": {
+        "icon": "crown",
+        "primary": "#ffe066",
+        "secondary": "#f5a623",
+        "glow": "#ffd84a",
+        "frame": "shield",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 4200,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "reveal",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "title": "rarity",
+            "backdrop": "#03050c",
+            "rays": true,
+            "rayColor": "#ffd84a",
+            "hold": 1400
+          },
+          {
+            "type": "fly",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "path": "straight",
+            "from": "top",
+            "size": 1.5,
+            "spin": 0,
+            "trail": true,
+            "trailColor": "#ffd84a"
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 130,
+            "color": "#ffd84a",
+            "color2": "#ffffff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_17002a1b3643de15",
+      "sku": "heart-of-the-realm",
+      "name": "Heart of the Realm",
+      "description": "The crown jewel. Only 50 were ever cut.",
+      "price": 2500,
+      "rarity": "legendary",
+      "categoryId": "royal",
+      "status": "published",
+      "availability": "limited",
+      "stock": 50,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/heart-of-the-realm.svg",
+      "art": {
+        "icon": "gem",
+        "primary": "#ff3df2",
+        "secondary": "#2ee6ff",
+        "glow": "#ff3df2",
+        "frame": "diamond",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 5000,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "reveal",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "title": "rarity",
+            "backdrop": "#03050c",
+            "rays": true,
+            "rayColor": "#ff3df2",
+            "hold": 1800
+          },
+          {
+            "type": "legendary",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "aura": "#ff3df2",
+            "beams": 14,
+            "portal": true,
+            "scale": 1.6,
+            "shockwave": true
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 140,
+            "color": "#ff3df2",
+            "color2": "#2ee6ff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_9f884376a20b60f6",
+      "sku": "celestial-lion",
+      "name": "Celestial Lion",
+      "description": "Its mane is woven from solar flares.",
+      "price": 5000,
+      "rarity": "legendary",
+      "categoryId": "legendary",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/celestial-lion.svg",
+      "art": {
+        "icon": "lion",
+        "primary": "#ffb02e",
+        "secondary": "#ff4d1f",
+        "glow": "#ffb02e",
+        "frame": "shield",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 5800,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "reveal",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "title": "rarity",
+            "backdrop": "#03050c",
+            "rays": true,
+            "rayColor": "#ffb02e",
+            "hold": 1800
+          },
+          {
+            "type": "legendary",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "aura": "#ffb02e",
+            "beams": 16,
+            "portal": true,
+            "scale": 1.6,
+            "shockwave": true
+          },
+          {
+            "type": "flames",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#ffe066",
+            "color2": "#ff4d1f",
+            "height": 1,
+            "density": 50
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 150,
+            "color": "#ffb02e",
+            "color2": "#ffffff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_4a57173cfb34df6d",
+      "sku": "phoenix-reborn",
+      "name": "Phoenix Reborn",
+      "description": "Rises from blue flame in a storm of light.",
+      "price": 6000,
+      "rarity": "legendary",
+      "categoryId": "legendary",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/phoenix-reborn.svg",
+      "art": {
+        "icon": "phoenix",
+        "primary": "#2ee6ff",
+        "secondary": "#ff7a1f",
+        "glow": "#2ee6ff",
+        "frame": "diamond",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 6000,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "reveal",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "title": "rarity",
+            "backdrop": "#03050c",
+            "rays": true,
+            "rayColor": "#2ee6ff",
+            "hold": 1800
+          },
+          {
+            "type": "flames",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#8fe8ff",
+            "color2": "#1f6bff",
+            "height": 1.8,
+            "density": 90
+          },
+          {
+            "type": "legendary",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "aura": "#2ee6ff",
+            "beams": 14,
+            "portal": true,
+            "scale": 1.6,
+            "shockwave": true
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 160,
+            "color": "#2ee6ff",
+            "color2": "#ff7a1f",
+            "size": 3,
+            "spread": 1,
+            "gravity": -0.03
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_545e7e736a0af7d2",
+      "sku": "starborn-unicorn",
+      "name": "Starborn Unicorn",
+      "description": "Its horn channels pure starlight. Limited to 25.",
+      "price": 7500,
+      "rarity": "legendary",
+      "categoryId": "legendary",
+      "status": "published",
+      "availability": "limited",
+      "stock": 25,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/starborn-unicorn.svg",
+      "art": {
+        "icon": "unicornHorn",
+        "primary": "#ffffff",
+        "secondary": "#ff7ad9",
+        "glow": "#b45cff",
+        "frame": "shield",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 6000,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "reveal",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "title": "rarity",
+            "backdrop": "#03050c",
+            "rays": true,
+            "rayColor": "#b45cff",
+            "hold": 1800
+          },
+          {
+            "type": "legendary",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "aura": "#b45cff",
+            "beams": 18,
+            "portal": true,
+            "scale": 1.6,
+            "shockwave": true
+          },
+          {
+            "type": "flowers",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 12,
+            "color": "#ff7ad9",
+            "color2": "#ffe066",
+            "petals": 6,
+            "drift": true
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 160,
+            "color": "#ffffff",
+            "color2": "#b45cff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_f7a7e80600da7e75",
+      "sku": "azure-storm-dragon",
+      "name": "Azure Storm Dragon",
+      "description": "The apex legend of the Nexus. Lightning made flesh.",
+      "price": 10000,
+      "rarity": "mythic",
+      "categoryId": "legendary",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": false,
+      "mysteryPool": [],
+      "artwork": "artwork/azure-storm-dragon.svg",
+      "art": {
+        "icon": "dragon",
+        "primary": "#2ee6ff",
+        "secondary": "#39ff88",
+        "glow": "#2ee6ff",
+        "frame": "diamond",
+        "background": "#020410",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 7000,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "reveal",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "title": "rarity",
+            "backdrop": "#03050c",
+            "rays": true,
+            "rayColor": "#2ee6ff",
+            "hold": 2400
+          },
+          {
+            "type": "legendary",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "aura": "#2ee6ff",
+            "beams": 22,
+            "portal": true,
+            "scale": 2,
+            "shockwave": true
+          },
+          {
+            "type": "lightning",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "bolts": 10,
+            "color": "#4cc9ff",
+            "thickness": 3.5,
+            "branches": 0.35,
+            "flicker": 5,
+            "flash": true
+          },
+          {
+            "type": "flames",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#8fe8ff",
+            "color2": "#1f6bff",
+            "height": 1.6,
+            "density": 80
+          },
+          {
+            "type": "energy",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#39ff88",
+            "rings": 4,
+            "orbiters": 30,
+            "radius": 1
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 200,
+            "color": "#2ee6ff",
+            "color2": "#39ff88",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_ac23876d60a50170",
+      "sku": "mystery-orb",
+      "name": "Mystery Orb",
+      "description": "Reveals a random common-to-rare gift.",
+      "price": 100,
+      "rarity": "uncommon",
+      "categoryId": "mystery",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": true,
+      "mysteryPool": [
+        "gft_47dfe30ad27c7aaf",
+        "gft_c7f2fed32e1c80b2",
+        "gft_75f80e813f0b7c8e",
+        "gft_40cef42862b1b4e0",
+        "gft_368cfb8058ce49b9",
+        "gft_2c5cde4299179168",
+        "gft_bb71474769e05a73",
+        "gft_e6415e7ac7052b91",
+        "gft_35d2e4e292aaaa8c",
+        "gft_745aad4354c73087",
+        "gft_62fb24b9ebe60741",
+        "gft_b4ed593a6f28537e",
+        "gft_c8c4fdef0f54442a"
+      ],
+      "artwork": "artwork/mystery-orb.svg",
+      "art": {
+        "icon": "question",
+        "primary": "#9fb3c8",
+        "secondary": "#2ee6ff",
+        "glow": "#9fb3c8",
+        "frame": "hex",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3000,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "boxExplode",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "boxColor": "#1b2133",
+            "ribbonColor": "#9fb3c8",
+            "shards": 36,
+            "shake": 700
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 60,
+            "color": "#9fb3c8",
+            "color2": "#2ee6ff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_2acacce76aeeea1e",
+      "sku": "shadow-cache",
+      "name": "Shadow Cache",
+      "description": "A sealed cache from the Shadow Collection.",
+      "price": 250,
+      "rarity": "rare",
+      "categoryId": "mystery",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": true,
+      "mysteryPool": [
+        "gft_59a9d8b712758da3",
+        "gft_745aad4354c73087",
+        "gft_3bdb38cc4ae1c69e",
+        "gft_e96861d257833397"
+      ],
+      "artwork": "artwork/shadow-cache.svg",
+      "art": {
+        "icon": "giftbox",
+        "primary": "#5a3dff",
+        "secondary": "#39ff88",
+        "glow": "#8b5cff",
+        "frame": "shield",
+        "background": "#07040f",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "boxExplode",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "boxColor": "#120a24",
+            "ribbonColor": "#39ff88",
+            "shards": 60,
+            "shake": 700
+          },
+          {
+            "type": "energy",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "color": "#39ff88",
+            "rings": 2,
+            "orbiters": 12,
+            "radius": 1
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 60,
+            "color": "#8b5cff",
+            "color2": "#39ff88",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "gft_f0986757cb76f030",
+      "sku": "crystal-oracle",
+      "name": "Crystal Oracle",
+      "description": "Gaze within: rare, epic… or legendary?",
+      "price": 500,
+      "rarity": "epic",
+      "categoryId": "mystery",
+      "status": "published",
+      "availability": "always",
+      "stock": null,
+      "availableFrom": null,
+      "availableUntil": null,
+      "isMystery": true,
+      "mysteryPool": [
+        "gft_76f6de8b3166aada",
+        "gft_76618b95b8965ddd",
+        "gft_5914864b73b2b125",
+        "gft_35d2e4e292aaaa8c",
+        "gft_a9051f757e074fab",
+        "gft_3835f61c53b4f231",
+        "gft_6fcb7213fb064feb",
+        "gft_4a661d0d5467e02e",
+        "gft_11f33ea25dd7174d",
+        "gft_01242882575358d6",
+        "gft_9f884376a20b60f6"
+      ],
+      "artwork": "artwork/crystal-oracle.svg",
+      "art": {
+        "icon": "crystalBall",
+        "primary": "#b45cff",
+        "secondary": "#2ee6ff",
+        "glow": "#b45cff",
+        "frame": "diamond",
+        "background": "#0a1020",
+        "sparkles": true
+      },
+      "animation": {
+        "duration": 3600,
+        "speed": 1,
+        "placement": "center",
+        "effects": [
+          {
+            "type": "boxExplode",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "boxColor": "#1a1030",
+            "ribbonColor": "#b45cff",
+            "shards": 70,
+            "shake": 700
+          },
+          {
+            "type": "lightning",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "bolts": 3,
+            "color": "#b45cff",
+            "thickness": 2.5,
+            "branches": 0.35,
+            "flicker": 3,
+            "flash": false
+          },
+          {
+            "type": "particles",
+            "enabled": true,
+            "delay": 0,
+            "intensity": 1,
+            "count": 100,
+            "color": "#b45cff",
+            "color2": "#2ee6ff",
+            "size": 3,
+            "spread": 1,
+            "gravity": 0.02
+          }
+        ]
+      }
+    }
+  ]
+}

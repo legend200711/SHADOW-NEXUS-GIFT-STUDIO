@@ -2,6 +2,7 @@
 //   npm run export                         -> dist/gift-system-export/
 //   npm run export -- --out ./my-export    -> custom folder
 //   npm run export -- --include-disabled   -> also export disabled/draft gifts
+//   npm run export -- --fresh              -> export the pristine seeded catalog (in-memory DB, ignores local edits)
 // Reads the local studio database (so gifts created in the Gift Laboratory are included). No network access.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,9 +15,9 @@ import { renderGiftSVG } from '../shared/gift-art.js';
 import { RARITIES, RARITY_META } from '../shared/rarity.js';
 import { EFFECTS, COMMON_PARAMS, PRESETS } from '../shared/animation-schema.js';
 
-const { values: a } = parseArgs({ options: { out: { type: 'string' }, 'include-disabled': { type: 'boolean' } } });
+const { values: a } = parseArgs({ options: { out: { type: 'string' }, 'include-disabled': { type: 'boolean' }, fresh: { type: 'boolean' } } });
 const OUT = path.resolve(a.out ?? path.join(ROOT, 'dist/gift-system-export'));
-const config = loadConfig();
+const config = loadConfig(a.fresh ? { dbPath: ':memory:' } : {});
 const ctx = createContext(config);
 seedIfEmpty(ctx);
 

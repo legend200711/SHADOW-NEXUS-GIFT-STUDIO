@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shadow Nexus Gift Studio — Animation Demo</title>
+<meta name="description" content="Interactive demo of the Shadow Nexus Gift Studio collectible gift catalog and animation engine. Simulated coins only.">
+<meta name="theme-color" content="#04060c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="engine/engine.css">
+<style>
+  :root { --bg:#04060c; --bg2:#080d19; --card:#0b1222; --border:rgba(90,170,255,.14); --text:#e8f1ff; --text2:#b8c7e0; --muted:#7d8eac; --blue:#2ee6ff; --blue2:#1f6bff; --green:#39ff88; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; color: var(--text); font: 15px/1.5 Inter, system-ui, sans-serif;
+    background: radial-gradient(1200px 600px at 15% -10%, rgba(31,107,255,.18), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(57,255,136,.08), transparent 60%), var(--bg); }
+  a { color: var(--blue); }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 40px 0 8px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-family: Orbitron, sans-serif; font-weight: 800; letter-spacing: .08em; font-size: 13px; color: var(--blue); text-transform: uppercase; }
+  .brand img { width: 30px; height: 30px; }
+  h1 { font-family: Orbitron, sans-serif; font-size: clamp(26px, 4.2vw, 44px); line-height: 1.1; margin: 14px 0 10px;
+    background: linear-gradient(90deg, #fff, var(--blue) 55%, var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { color: var(--text2); max-width: 760px; margin: 0; }
+  .notice { margin: 18px 0 0; padding: 12px 14px; border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 12px; background: rgba(57,255,136,.05); color: var(--text2); font-size: 14px; max-width: 860px; }
+  .notice strong { color: var(--text); }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .stats li { padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg2); font-size: 13px; color: var(--text2); }
+  .stats b { color: var(--text); font-family: Orbitron, sans-serif; margin-right: 4px; }
+
+  .toolbar { position: sticky; top: 0; z-index: 10; margin-top: 26px; padding: 12px 0; background: linear-gradient(var(--bg) 70%, transparent); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chips { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; scrollbar-width: thin; }
+  .chip { flex: 0 0 auto; border: 1px solid var(--border); background: var(--bg2); color: var(--text2); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .chip:hover { border-color: rgba(46,230,255,.5); color: var(--text); }
+  .chip[aria-pressed="true"] { background: rgba(46,230,255,.12); border-color: var(--blue); color: var(--text); }
+  .controls { margin-top: 10px; gap: 10px 16px; font-size: 13px; color: var(--text2); }
+  input[type="search"], select { background: var(--bg2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 13px; }
+  input[type="search"] { min-width: 200px; flex: 1 1 200px; max-width: 320px; }
+  label.opt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .btn { border: 1px solid rgba(46,230,255,.5); background: linear-gradient(180deg, rgba(46,230,255,.18), rgba(31,107,255,.12)); color: var(--text); border-radius: 10px; padding: 8px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn:hover { border-color: var(--blue); box-shadow: 0 0 18px rgba(46,230,255,.25); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin: 8px 0 40px; }
+  .gift { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 18px; padding: 12px; background: linear-gradient(180deg, var(--card), var(--bg2)); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+  .gift:hover, .gift:focus-visible { transform: translateY(-3px); border-color: color-mix(in srgb, var(--r) 70%, transparent); box-shadow: 0 10px 30px rgba(0,0,0,.4), 0 0 24px color-mix(in srgb, var(--r) 30%, transparent); }
+  .gift:focus-visible { outline: 2px solid var(--blue); }
+  .gift img { width: 100%; aspect-ratio: 1; display: block; }
+  .gift .name { font-weight: 700; margin-top: 6px; }
+  .gift .desc { color: var(--muted); font-size: 12.5px; margin: 2px 0 8px; flex: 1; }
+  .meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; }
+  .rarity { color: var(--r); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: 10.5px; }
+  .price { color: var(--text2); }
+  .cat { color: var(--muted); font-size: 11.5px; }
+  .tag { display: inline-block; font-size: 10.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text2); margin-left: 4px; }
+  .empty { color: var(--muted); padding: 40px 0; text-align: center; grid-column: 1 / -1; }
+  footer { border-top: 1px solid var(--border); padding: 22px 0 40px; color: var(--muted); font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) { .gift { transition: none; } .gift:hover { transform: none; } }
+  @media (max-width: 720px) { .toolbar { position: static; background: none; } }
+  @media (max-width: 560px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .gift .desc { display: none; } input[type="search"] { max-width: none; } }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand"><img src="favicon.svg" alt="">Shadow Nexus Gift Studio</div>
+  <h1>Collectible gifts, charged with lightning.</h1>
+  <p class="lede">Browse the full gift catalog and play each gift's delivery animation, using the same engine the studio uses for live gifting. Click any gift to play it.</p>
+  <p class="notice"><strong>Static demo.</strong> This page only plays animations. Accounts, the simulated Nexus Coin wallet, inventories and live gifting between users need the full studio, which runs locally with Node.js. See the <a href="https://github.com/legend200711/shadow-nexus-gift-studio#quick-start">repository</a>. Prices are simulated coins, and no real money is involved.</p>
+  <ul class="stats" id="stats"></ul>
+</header>
+
+<main class="wrap">
+  <div class="toolbar">
+    <div class="row chips" id="cats" role="group" aria-label="Filter by category"></div>
+    <div class="row controls">
+      <input type="search" id="q" placeholder="Search gifts…" aria-label="Search gifts">
+      <select id="rarity" aria-label="Filter by rarity"><option value="">All rarities</option></select>
+      <label class="opt">Intensity <select id="intensity"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option></select></label>
+      <label class="opt">Speed <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+      <label class="opt"><input type="checkbox" id="reduced"> Reduced motion</label>
+      <label class="opt"><input type="checkbox" id="fullscreen" checked> Full-screen reveals</label>
+      <button type="button" class="btn" id="random">Play a random gift</button>
+    </div>
+  </div>
+  <div class="grid" id="grid" aria-live="polite"></div>
+</main>
+
+<footer class="wrap">
+  Shadow Nexus Gift Studio is a standalone development prototype that uses simulated coins and test accounts only.
+  Click the card or press Esc to skip an animation. Your system's reduced-motion setting is respected.
+  Fonts: Orbitron and Inter (SIL Open Font License).
+</footer>
+
+<script type="module">
+import { NexusGiftEngine } from './engine/nexus-gift-engine.js';
+
+const $ = (s) => document.querySelector(s);
+const engine = new NexusGiftEngine({ reducedMotion: 'auto' });
+const res = await fetch('catalog.json');
+const catalog = await res.json();
+const rarity = Object.fromEntries(catalog.rarities.map((r) => [r.id, r]));
+const cats = Object.fromEntries(catalog.categories.map((c) => [c.id, c]));
+const state = { cat: '', rarity: '', q: '' };
+
+$('#stats').innerHTML = '';
+for (const [n, label] of [[catalog.gifts.length, 'gifts'], [catalog.categories.length, 'categories'], [catalog.rarities.length, 'rarity tiers'], [10, 'animation effects']]) {
+  const li = document.createElement('li'); li.innerHTML = '<b></b>'; li.querySelector('b').textContent = n; li.append(label); $('#stats').append(li);
+}
+for (const r of catalog.rarities) $('#rarity').add(new Option(r.label, r.id));
+
+const chip = (id, label) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip'; b.textContent = label; b.dataset.cat = id;
+  b.setAttribute('aria-pressed', String(state.cat === id));
+  b.onclick = () => { state.cat = id; document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cat === id))); render(); };
+  return b;
+};
+$('#cats').append(chip('', 'All gifts'), ...catalog.categories.map((c) => chip(c.id, c.name)));
+
+function play(g) {
+  engine.setOptions({
+    reducedMotion: $('#reduced').checked ? true : 'auto',
+    intensity: $('#intensity').value,
+    speed: Number($('#speed').value),
+    allowFullscreen: $('#fullscreen').checked,
+  });
+  engine.play({
+    preview: true,
+    gift: { id: g.id, name: g.name, rarity: g.rarity, artworkUrl: g.artwork, animation: g.animation },
+    sender: { displayName: 'Gift Studio Demo' },
+    message: g.description,
+  });
+}
+
+function render() {
+  const q = state.q.toLowerCase();
+  const list = catalog.gifts.filter((g) => (!state.cat || g.categoryId === state.cat) && (!state.rarity || g.rarity === state.rarity) && (!q || (g.name + ' ' + g.description).toLowerCase().includes(q)));
+  const grid = $('#grid');
+  grid.replaceChildren();
+  if (!list.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'No gifts match those filters.'; grid.append(p); return; }
+  for (const g of list) {
+    const r = rarity[g.rarity];
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'gift'; b.style.setProperty('--r', r.color);
+    b.setAttribute('aria-label', `Play ${g.name}, ${r.label}`);
+    b.innerHTML = '<img alt="" loading="lazy"><span class="name"></span><span class="desc"></span><span class="meta"><span class="rarity"></span><span class="price"></span></span><span class="cat"></span>';
+    b.querySelector('img').src = g.artwork;
+    b.querySelector('.name').textContent = g.name;
+    b.querySelector('.desc').textContent = g.description;
+    b.querySelector('.rarity').textContent = r.label;
+    b.querySelector('.price').textContent = `${g.price.toLocaleString()} coins`;
+    b.querySelector('.cat').textContent = cats[g.categoryId]?.name ?? '';
+    if (g.isMystery) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'Mystery'; b.querySelector('.name').append(t); }
+    if (g.availability === 'limited') { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'Limited'; b.querySelector('.name').append(t); }
+    b.onclick = () => play(g);
+    grid.append(b);
+  }
+}
+
+$('#q').addEventListener('input', (e) => { state.q = e.target.value; render(); });
+$('#rarity').addEventListener('change', (e) => { state.rarity = e.target.value; render(); });
+$('#random').addEventListener('click', () => { const vis = catalog.gifts.filter((g) => !g.isMystery); play(vis[Math.floor(Math.random() * vis.length)]); });
+render();
+</script>
+</body>
+</html>

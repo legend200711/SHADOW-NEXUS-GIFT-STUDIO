@@ -1,0 +1,288 @@
+{
+  "name": "shadow-nexus-gift-system",
+  "generatedAt": "2026-12-20T03:53:33.142Z",
+  "gifts": 39,
+  "categories": 10,
+  "files": [
+    {
+      "path": "INTEGRATION.md",
+      "sha256": "5801ea671f49b2bed614c7d35ece2d905374cd490a92dcf38462af1384925e70"
+    },
+    {
+      "path": "animation-schema.json",
+      "sha256": "5955f955807a8440497e5ae14fad6d289be9b01d90d093342a5c3cd755347cd6"
+    },
+    {
+      "path": "artwork/azure-storm-dragon.svg",
+      "sha256": "98a84bce21403aa133690b315a195a14c1744535b1962f7f5c70929277ae4950"
+    },
+    {
+      "path": "artwork/birthday-wish-star.svg",
+      "sha256": "9f78457e0e8d31b968fcc8fb6660fb1b5eefbb47dded73f94cbd306071fa8eff"
+    },
+    {
+      "path": "artwork/blue-inferno.svg",
+      "sha256": "b489b7d8731a9393ce9e8fb11c025c66c41b72f1fa0df8ba4eb450f5d31bb694"
+    },
+    {
+      "path": "artwork/celestial-lion.svg",
+      "sha256": "21501b459c69c56e8302b433901caa0fc997928e9abba674ebccdbec194012cf"
+    },
+    {
+      "path": "artwork/crystal-oracle.svg",
+      "sha256": "30764a9b87eb00f1dafbe6683c304e5128307947cbcd170e2250b106978e613d"
+    },
+    {
+      "path": "artwork/ember-fox.svg",
+      "sha256": "912c8c316a12063d07e79bebd314f54c6eff4f519c4787bab247c377eb1edd0f"
+    },
+    {
+      "path": "artwork/eternal-heart.svg",
+      "sha256": "76c5616f361f48e0a239b485e6ac4e60e5988908cdb8248e455ad37c236b8f01"
+    },
+    {
+      "path": "artwork/everbloom-garden.svg",
+      "sha256": "afc1d8bd7fea2584a4d251b0e9a3f51ece0adda845b03e39f168039a120c384b"
+    },
+    {
+      "path": "artwork/eye-of-the-nexus.svg",
+      "sha256": "9757afac799e2f13a38ca1dfec8e3f57e043d9c2a258760e2277b727c1d46253"
+    },
+    {
+      "path": "artwork/frostflake.svg",
+      "sha256": "323878715a9b082ca014f5bf1ea231ce75c2d0ed390c607c6a9672c803ed8601"
+    },
+    {
+      "path": "artwork/golden-chalice.svg",
+      "sha256": "3cbf259d7db741630676f0c8e3b6d04ff596a75cd37ff6911d434991acd05d6b"
+    },
+    {
+      "path": "artwork/gratitude-star.svg",
+      "sha256": "2a35ccff7ded6500b97a520cdca9f4d61247920e351bda234fc40721f69d4bbf"
+    },
+    {
+      "path": "artwork/heart-of-the-realm.svg",
+      "sha256": "80d1c499876074efe4f9a2645fbccc5b14ee20c1c00f7ea0b8411c8f0391cbdd"
+    },
+    {
+      "path": "artwork/hollow-pumpkin.svg",
+      "sha256": "6a17b57d3e99ede862ed974b1aa1953dd6e437229d21b71b82d1a1c7fff43527"
+    },
+    {
+      "path": "artwork/lucky-clover.svg",
+      "sha256": "70fb4fd094d584e65e468c8165ea28469c225031cb0730aaa2599b5031433758"
+    },
+    {
+      "path": "artwork/moonlit-rose.svg",
+      "sha256": "108293f59103f0ec9a4772d0df1a8b8a70dbee4cd709c7cc4e55bf711c9c5b48"
+    },
+    {
+      "path": "artwork/mystery-orb.svg",
+      "sha256": "194b950fa792993ce603981b6ab296d0033247827a5464684ff5360c6bfd5e71"
+    },
+    {
+      "path": "artwork/neon-tulip.svg",
+      "sha256": "043f82d7180555e08f03a273e58b1d028a998832ec63d75c194ed6fd32f1ca8a"
+    },
+    {
+      "path": "artwork/nexus-cake.svg",
+      "sha256": "47304572dc8d2c97e9fd1601e680bbb2b5d9c2ebefaf5ef360bd2f5349d9be52"
+    },
+    {
+      "path": "artwork/nexus-evergreen.svg",
+      "sha256": "7800847e0058366e806c76c2399559a72b41f48ba417d393caff8660f26a7197"
+    },
+    {
+      "path": "artwork/nexus-kitten.svg",
+      "sha256": "10d4b1983e1b538ae6c9680b3a4cfea6c125b0a0497dc423cd7242eb81cc8eb4"
+    },
+    {
+      "path": "artwork/party-balloons.svg",
+      "sha256": "2526c332a95eebe83cef03d549e37a806133cdfc3c93e91bff22925061d7bcf6"
+    },
+    {
+      "path": "artwork/phoenix-reborn.svg",
+      "sha256": "631fa37a5a5acd3d1db4f6df45b17802d63970fbfeac29e3a7b9bbf8c9f892f0"
+    },
+    {
+      "path": "artwork/royal-crown.svg",
+      "sha256": "b724a5639af73463f0a0ecc57fd19cfd6f6b86e357f81671422893c1e749e76f"
+    },
+    {
+      "path": "artwork/scepter-of-light.svg",
+      "sha256": "6f00c0be790b1a927661a58768142b50d1dbf6ff759e5e4ec1915f310d1a9227"
+    },
+    {
+      "path": "artwork/shadow-cache.svg",
+      "sha256": "91235b5faac86b827bcdfef996875db341e17a5cd0fd7f2353c8150a5c63a994"
+    },
+    {
+      "path": "artwork/shadow-raven.svg",
+      "sha256": "22710296a3cf9e5fab00a4cfa7a0575aa7e7de9f61ccc5e473f84bbe9f4df1a9"
+    },
+    {
+      "path": "artwork/shadow-wolf-alpha.svg",
+      "sha256": "6e847fc857840f1d395a9d1e005a11ef11054d4ffe8851e378d6a6abf99f9739"
+    },
+    {
+      "path": "artwork/spark-heart.svg",
+      "sha256": "2d7382792cb6472a29077619202bfe7815765913cf8749492a80c69de6dda266"
+    },
+    {
+      "path": "artwork/spirit-butterfly.svg",
+      "sha256": "1f79632822280cff9ccdecf0da04eab9c14c54165aadaa72cac1d24ef656edaf"
+    },
+    {
+      "path": "artwork/spirit-lotus.svg",
+      "sha256": "0c4415965259cdd35d3da6b20affca09cc4e6f6fd22cb2cb697ebbf06ed3e988"
+    },
+    {
+      "path": "artwork/starborn-unicorn.svg",
+      "sha256": "8307f2e3b82798d11c26142006b2641e372f7fdccda0a3fee5edb46c3a95ad72"
+    },
+    {
+      "path": "artwork/starlight-owl.svg",
+      "sha256": "cb7afa26e44b8d1711f2d3bc64d4df61356373a2a1db620b2448790a55f63da2"
+    },
+    {
+      "path": "artwork/static-bolt.svg",
+      "sha256": "34f190be542b85145b23bcfc77954c6992aff36eabb62ccae4b28259d23cb558"
+    },
+    {
+      "path": "artwork/storm-orb.svg",
+      "sha256": "495743e94f43835f066d7fa993341da33af09972fbd4fc3819e0ae0f57970baa"
+    },
+    {
+      "path": "artwork/surprise-box.svg",
+      "sha256": "61848422697018ed6e4bd70d0a7d8bc21ae9e0b1f91f901031dc7469a3c91eca"
+    },
+    {
+      "path": "artwork/thunder-aegis.svg",
+      "sha256": "1b60e7e0936be66a185020249043b13d9e19667d9e45de34242e6008a47829fe"
+    },
+    {
+      "path": "artwork/twin-flame-hearts.svg",
+      "sha256": "8ede3a83d138113444b5ff78937276c87aafc326146a7016e027b9454be240d3"
+    },
+    {
+      "path": "artwork/void-mask.svg",
+      "sha256": "01454a866d0ea10efd88485bdd37448b6929a990f606d5a5a315f816a135ed4d"
+    },
+    {
+      "path": "assets/fonts.css",
+      "sha256": "e83855519a9ea01b2b7aeaa76531280c75afac181d9400b7ad2ecf6fcebb53e5"
+    },
+    {
+      "path": "assets/fonts/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2",
+      "sha256": "1edcfd00add24ab7d3d5615c581ebcfcb05f18490679092d25ed39551dba086c"
+    },
+    {
+      "path": "assets/fonts/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "sha256": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90"
+    },
+    {
+      "path": "assets/fonts/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2",
+      "sha256": "3200c2fa36ae1ea9bf3090889e9c3fb97cab4422df551400eb46c2dca3c93ae3"
+    },
+    {
+      "path": "assets/fonts/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
+      "sha256": "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110"
+    },
+    {
+      "path": "assets/fonts/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2",
+      "sha256": "3dbdfc81234bd786067d769931f1d0906c68d28680f642b5a3f2de7b46abb0fe"
+    },
+    {
+      "path": "assets/fonts/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2",
+      "sha256": "9f4d457df581f97116a801ebbb317f42fd18c15362ac63622dcd783d757de798"
+    },
+    {
+      "path": "assets/fonts/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2",
+      "sha256": "b3d4ae8f6a279afbc6693def1554dfdd725aa35e3fef0ded09e227c644a858be"
+    },
+    {
+      "path": "assets/fonts/yMJRMIlzdpvBhQQL_Qq7dy0.woff2",
+      "sha256": "c25a9f9da5d9f3db1bf2a01474722dc9b377675b7bbab6d0dfda6902794fd1ed"
+    },
+    {
+      "path": "catalog.json",
+      "sha256": "c326f4a775994498637fffded0dbea317a34d3106a364f0849cc5f00704135b5"
+    },
+    {
+      "path": "engine/effects/box-explode.js",
+      "sha256": "968807d9c03fa80106868c1a7006776e229ff1c39b89fb61175ed6c73f3ac901"
+    },
+    {
+      "path": "engine/effects/energy.js",
+      "sha256": "9eafa86a7bd91345d3913acf52a6392fa7ec799786f489790ff21435a4d5fdff"
+    },
+    {
+      "path": "engine/effects/flames.js",
+      "sha256": "60c1a2e67ab46f3cdba626ba2593a2388b543f3afe7c540130461f469201e5a6"
+    },
+    {
+      "path": "engine/effects/flowers.js",
+      "sha256": "c6f7f792f6523a0101fb25e384a4a2005ad1ca49403906ba4a20d6e9514b6098"
+    },
+    {
+      "path": "engine/effects/fly.js",
+      "sha256": "8b04abb42b948ac7e93506760877ec1063c6d2d50a2765fb954809f4a994c62f"
+    },
+    {
+      "path": "engine/effects/hearts.js",
+      "sha256": "467d62dd9a71e07f9dbd419606b141c151b9d6077114733a96f2ee9fc77be0f4"
+    },
+    {
+      "path": "engine/effects/legendary.js",
+      "sha256": "2fd549631d1420c0fe9c38ad703578f5024b3c8acf1ab5aade1d41d1788eed10"
+    },
+    {
+      "path": "engine/effects/lightning.js",
+      "sha256": "2545f5495e6554ef6feefdee5cd59f76731b4f54637b8b010106fd04874fe86d"
+    },
+    {
+      "path": "engine/effects/particles.js",
+      "sha256": "eebaa2f6c25c278c2d61a75a072c3aaa46e0880921fc85404bf9b94e069e781d"
+    },
+    {
+      "path": "engine/effects/reveal.js",
+      "sha256": "60d5029a72b2551dd9ce137584ba26ea9c8d711b06d1cac12511add1f3f34018"
+    },
+    {
+      "path": "engine/engine.css",
+      "sha256": "0e827d3f3327c5012eacf7eaf5f00139b961a26ca7b0979c5ca439a643f0ab1d"
+    },
+    {
+      "path": "engine/nexus-gift-engine.js",
+      "sha256": "8616055ae70209e71a02fe72af46faa3f6f18cbc87d305c1be164060b349e11f"
+    },
+    {
+      "path": "engine/stage.js",
+      "sha256": "53dfdd8a8f7357daf11dcc3f0e9cfda2b1d2bc9fbf85392e63618fea3c0b4513"
+    },
+    {
+      "path": "favicon.svg",
+      "sha256": "834415391fec2923e5e5b42397533593a68436e6880bc046ad2dbbfe21af294c"
+    },
+    {
+      "path": "index.html",
+      "sha256": "af80f80916c8532fa06bec3882de86ea3b202a56643f419ebf620219eb7f0343"
+    },
+    {
+      "path": "schema/gifting.sql",
+      "sha256": "544cc983676b677f80010d260e83f9c7adbf5f3091b039f7bb112d30ba59c623"
+    },
+    {
+      "path": "shared/animation-schema.js",
+      "sha256": "85b5f164165b28deca710c95b551587db26c848cba0ac5c55bfdd4cd9a6bc491"
+    },
+    {
+      "path": "shared/gift-art.js",
+      "sha256": "e2958c92120db076faf427876e919062df4baa4dd3c16686880a182380b4e206"
+    },
+    {
+      "path": "shared/rarity.js",
+      "sha256": "7b728fa33d30bf464a2f342057b36e3615b4f52efb5476982112ecf39d4a5131"
+    }
+  ]
+}

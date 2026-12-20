@@ -1,0 +1,546 @@
+{
+  "commonParams": {
+    "enabled": {
+      "type": "boolean",
+      "label": "Enabled",
+      "default": true
+    },
+    "delay": {
+      "type": "number",
+      "label": "Delay (ms)",
+      "default": 0,
+      "min": 0,
+      "max": 5000,
+      "step": 50
+    },
+    "intensity": {
+      "type": "number",
+      "label": "Intensity",
+      "default": 1,
+      "min": 0.1,
+      "max": 2,
+      "step": 0.1
+    }
+  },
+  "effects": {
+    "fly": {
+      "label": "Flying Gift",
+      "description": "The gift artwork flies across the screen along a path before landing.",
+      "params": {
+        "path": {
+          "type": "select",
+          "label": "Path",
+          "default": "arc",
+          "options": [
+            "arc",
+            "straight",
+            "spiral",
+            "bounce"
+          ]
+        },
+        "from": {
+          "type": "select",
+          "label": "From",
+          "default": "bottom-left",
+          "options": [
+            "bottom-left",
+            "bottom-right",
+            "left",
+            "right",
+            "top",
+            "bottom"
+          ]
+        },
+        "size": {
+          "type": "number",
+          "label": "Size",
+          "default": 1,
+          "min": 0.4,
+          "max": 2.5,
+          "step": 0.1
+        },
+        "spin": {
+          "type": "number",
+          "label": "Spin (turns)",
+          "default": 0,
+          "min": 0,
+          "max": 4,
+          "step": 0.25
+        },
+        "trail": {
+          "type": "boolean",
+          "label": "Glow trail",
+          "default": true
+        },
+        "trailColor": {
+          "type": "color",
+          "label": "Trail color",
+          "default": "#2ee6ff"
+        }
+      }
+    },
+    "particles": {
+      "label": "Glowing Particles",
+      "description": "Soft glowing particles burst outward and drift.",
+      "params": {
+        "count": {
+          "type": "number",
+          "label": "Count",
+          "default": 60,
+          "min": 5,
+          "max": 300,
+          "step": 5
+        },
+        "color": {
+          "type": "color",
+          "label": "Color",
+          "default": "#2ee6ff"
+        },
+        "color2": {
+          "type": "color",
+          "label": "Accent color",
+          "default": "#39ff88"
+        },
+        "size": {
+          "type": "number",
+          "label": "Size",
+          "default": 3,
+          "min": 1,
+          "max": 10,
+          "step": 0.5
+        },
+        "spread": {
+          "type": "number",
+          "label": "Spread",
+          "default": 1,
+          "min": 0.2,
+          "max": 3,
+          "step": 0.1
+        },
+        "gravity": {
+          "type": "number",
+          "label": "Gravity",
+          "default": 0.02,
+          "min": -0.2,
+          "max": 0.3,
+          "step": 0.01
+        }
+      }
+    },
+    "lightning": {
+      "label": "Blue Lightning",
+      "description": "Branching electric bolts strike toward the gift.",
+      "params": {
+        "bolts": {
+          "type": "number",
+          "label": "Bolts",
+          "default": 4,
+          "min": 1,
+          "max": 16,
+          "step": 1
+        },
+        "color": {
+          "type": "color",
+          "label": "Color",
+          "default": "#4cc9ff"
+        },
+        "thickness": {
+          "type": "number",
+          "label": "Thickness",
+          "default": 2.5,
+          "min": 0.5,
+          "max": 8,
+          "step": 0.5
+        },
+        "branches": {
+          "type": "number",
+          "label": "Branching",
+          "default": 0.35,
+          "min": 0,
+          "max": 1,
+          "step": 0.05
+        },
+        "flicker": {
+          "type": "number",
+          "label": "Strikes",
+          "default": 3,
+          "min": 1,
+          "max": 10,
+          "step": 1
+        },
+        "flash": {
+          "type": "boolean",
+          "label": "Screen flash",
+          "default": true
+        }
+      }
+    },
+    "energy": {
+      "label": "Neon Energy",
+      "description": "Pulsing neon-green energy rings and orbiting sparks.",
+      "params": {
+        "color": {
+          "type": "color",
+          "label": "Color",
+          "default": "#39ff88"
+        },
+        "rings": {
+          "type": "number",
+          "label": "Rings",
+          "default": 3,
+          "min": 1,
+          "max": 8,
+          "step": 1
+        },
+        "orbiters": {
+          "type": "number",
+          "label": "Orbiting sparks",
+          "default": 12,
+          "min": 0,
+          "max": 60,
+          "step": 1
+        },
+        "radius": {
+          "type": "number",
+          "label": "Radius",
+          "default": 1,
+          "min": 0.3,
+          "max": 2.5,
+          "step": 0.1
+        }
+      }
+    },
+    "flames": {
+      "label": "Blue Flames",
+      "description": "Cold blue flames rise around the gift.",
+      "params": {
+        "color": {
+          "type": "color",
+          "label": "Core color",
+          "default": "#8fe8ff"
+        },
+        "color2": {
+          "type": "color",
+          "label": "Outer color",
+          "default": "#1f6bff"
+        },
+        "height": {
+          "type": "number",
+          "label": "Height",
+          "default": 1,
+          "min": 0.3,
+          "max": 2.5,
+          "step": 0.1
+        },
+        "density": {
+          "type": "number",
+          "label": "Density",
+          "default": 40,
+          "min": 10,
+          "max": 150,
+          "step": 5
+        }
+      }
+    },
+    "boxExplode": {
+      "label": "Exploding Gift Box",
+      "description": "A wrapped box shakes, bursts open and releases the gift.",
+      "params": {
+        "boxColor": {
+          "type": "color",
+          "label": "Box color",
+          "default": "#1b2a4a"
+        },
+        "ribbonColor": {
+          "type": "color",
+          "label": "Ribbon color",
+          "default": "#39ff88"
+        },
+        "shards": {
+          "type": "number",
+          "label": "Confetti shards",
+          "default": 36,
+          "min": 0,
+          "max": 150,
+          "step": 2
+        },
+        "shake": {
+          "type": "number",
+          "label": "Shake time (ms)",
+          "default": 700,
+          "min": 0,
+          "max": 3000,
+          "step": 50
+        }
+      }
+    },
+    "hearts": {
+      "label": "Floating Hearts",
+      "description": "Hearts float upward with gentle sway.",
+      "params": {
+        "count": {
+          "type": "number",
+          "label": "Count",
+          "default": 18,
+          "min": 1,
+          "max": 100,
+          "step": 1
+        },
+        "color": {
+          "type": "color",
+          "label": "Color",
+          "default": "#ff4d8d"
+        },
+        "color2": {
+          "type": "color",
+          "label": "Accent color",
+          "default": "#ff9ccf"
+        },
+        "size": {
+          "type": "number",
+          "label": "Size",
+          "default": 1,
+          "min": 0.4,
+          "max": 3,
+          "step": 0.1
+        },
+        "rise": {
+          "type": "number",
+          "label": "Rise speed",
+          "default": 1,
+          "min": 0.2,
+          "max": 3,
+          "step": 0.1
+        }
+      }
+    },
+    "flowers": {
+      "label": "Magical Flowers",
+      "description": "Flowers bloom and petals drift with sparkle.",
+      "params": {
+        "count": {
+          "type": "number",
+          "label": "Blooms",
+          "default": 10,
+          "min": 1,
+          "max": 40,
+          "step": 1
+        },
+        "color": {
+          "type": "color",
+          "label": "Petal color",
+          "default": "#ff7ad9"
+        },
+        "color2": {
+          "type": "color",
+          "label": "Center color",
+          "default": "#ffe066"
+        },
+        "petals": {
+          "type": "number",
+          "label": "Petals",
+          "default": 6,
+          "min": 4,
+          "max": 12,
+          "step": 1
+        },
+        "drift": {
+          "type": "boolean",
+          "label": "Drifting petals",
+          "default": true
+        }
+      }
+    },
+    "legendary": {
+      "label": "Legendary Appearance",
+      "description": "A creature/artwork rises from a portal with light beams and an aura.",
+      "params": {
+        "aura": {
+          "type": "color",
+          "label": "Aura color",
+          "default": "#ffb02e"
+        },
+        "beams": {
+          "type": "number",
+          "label": "Light beams",
+          "default": 10,
+          "min": 0,
+          "max": 30,
+          "step": 1
+        },
+        "portal": {
+          "type": "boolean",
+          "label": "Portal ring",
+          "default": true
+        },
+        "scale": {
+          "type": "number",
+          "label": "Scale",
+          "default": 1.6,
+          "min": 0.8,
+          "max": 3,
+          "step": 0.1
+        },
+        "shockwave": {
+          "type": "boolean",
+          "label": "Shockwave",
+          "default": true
+        }
+      }
+    },
+    "reveal": {
+      "label": "Premium Full-screen Reveal",
+      "description": "Dims the screen and presents the gift as a cinematic collectible card.",
+      "params": {
+        "title": {
+          "type": "select",
+          "label": "Title style",
+          "default": "rarity",
+          "options": [
+            "rarity",
+            "name",
+            "none"
+          ]
+        },
+        "backdrop": {
+          "type": "color",
+          "label": "Backdrop tint",
+          "default": "#03050c"
+        },
+        "rays": {
+          "type": "boolean",
+          "label": "Rotating rays",
+          "default": true
+        },
+        "rayColor": {
+          "type": "color",
+          "label": "Ray color",
+          "default": "#2ee6ff"
+        },
+        "hold": {
+          "type": "number",
+          "label": "Hold (ms)",
+          "default": 1800,
+          "min": 300,
+          "max": 8000,
+          "step": 100
+        }
+      }
+    }
+  },
+  "presets": {
+    "Simple Fly": {
+      "effects": [
+        {
+          "type": "fly"
+        },
+        {
+          "type": "particles",
+          "count": 30
+        }
+      ]
+    },
+    "Storm Strike": {
+      "effects": [
+        {
+          "type": "lightning",
+          "bolts": 6
+        },
+        {
+          "type": "fly",
+          "path": "straight",
+          "from": "top"
+        },
+        {
+          "type": "particles",
+          "color": "#4cc9ff",
+          "color2": "#ffffff"
+        }
+      ]
+    },
+    "Neon Surge": {
+      "effects": [
+        {
+          "type": "energy"
+        },
+        {
+          "type": "particles",
+          "color": "#39ff88",
+          "color2": "#2ee6ff"
+        }
+      ]
+    },
+    "Heart Shower": {
+      "effects": [
+        {
+          "type": "fly",
+          "path": "arc"
+        },
+        {
+          "type": "hearts",
+          "count": 24
+        }
+      ]
+    },
+    "Blooming Garden": {
+      "effects": [
+        {
+          "type": "flowers"
+        },
+        {
+          "type": "particles",
+          "color": "#ff7ad9",
+          "color2": "#ffe066",
+          "count": 40
+        }
+      ]
+    },
+    "Surprise Box": {
+      "effects": [
+        {
+          "type": "boxExplode"
+        },
+        {
+          "type": "particles",
+          "count": 80
+        }
+      ]
+    },
+    "Blue Inferno": {
+      "effects": [
+        {
+          "type": "flames"
+        },
+        {
+          "type": "lightning",
+          "bolts": 3
+        },
+        {
+          "type": "particles",
+          "color": "#8fe8ff"
+        }
+      ]
+    },
+    "Legendary Rising": {
+      "duration": 5200,
+      "effects": [
+        {
+          "type": "reveal"
+        },
+        {
+          "type": "legendary"
+        },
+        {
+          "type": "lightning",
+          "bolts": 5
+        },
+        {
+          "type": "particles",
+          "count": 120,
+          "color": "#ffb02e",
+          "color2": "#ffffff"
+        }
+      ]
+    }
+  }
+}

@@ -10,6 +10,8 @@ A standalone social network and virtual-gifting **development studio**. You can 
 - **Gift Laboratory** for designers: create and edit gifts, upload artwork, use a procedural art editor, edit animations visually, set speed, test deliveries and notifications, compare phone and desktop side by side, and publish or disable gifts. Previews never spend coins.
 - **Administration** with role-based permissions: users, roles, suspensions, gifts, categories, transactions, coin adjustments, promo codes, moderation, gift statistics and activity logs.
 
+**Live animation demo:** <https://legend200711.github.io/SHADOW-NEXUS-GIFT-STUDIO/>. This static GitHub Pages build lets you browse all 39 gifts and play their animations. Accounts, the wallet and live gifting need the full studio below.
+
 > **Isolation.** This project is completely independent. It has no Firebase, Cloudflare or other cloud dependency and no shared configuration. Its only external code comes from two npm packages (`express`, `multer`). It uses its own local SQLite database file, and it has no code path to any Shadow Nexus Social service. Every account is a test account (`@test.nexus.local`). Coins are simulated, and nothing in the code handles real money. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#isolation).
 
 ---
@@ -34,6 +36,7 @@ On first start the server creates `data/studio.db` and seeds the demo data. Open
 | `npm run reset` | **Delete** the local DB and uploads, then reseed from scratch |
 | `npm run create-user -- --username <name> [...]` | Create another test account ([details](#creating-demo-users)) |
 | `npm run export` | Export the gift system to `dist/gift-system-export/` ([details](docs/INTEGRATION.md)) |
+| `npm run build:pages` | Rebuild the static GitHub Pages demo in `demo/` (plus the root `index.html` redirect) from the pristine seeded catalog |
 | `npm test` | Full test suite: API, persistence and browser end-to-end |
 | `npm run test:api` / `npm run test:e2e` | Run only the API tests or only the browser tests |
 
@@ -99,6 +102,7 @@ npm test      # 44 tests: API + wallet integrity + RBAC + realtime + persistence
 ```bash
 npm run export                     # → dist/gift-system-export/
 npm run export -- --include-disabled --out ./my-export
+npm run export -- --fresh          # pristine seeded catalog, ignoring local edits
 ```
 
 The export contains `catalog.json` (every category and gift with its art and animation configuration), rendered `artwork/`, the dependency-free animation `engine/` with `engine.css`, the `shared/` modules, `schema/gifting.sql`, `animation-schema.json`, a standalone `demo.html`, a checksum `manifest.json`, and `INTEGRATION.md`. See [docs/INTEGRATION.md](docs/INTEGRATION.md).

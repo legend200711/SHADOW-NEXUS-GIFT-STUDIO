@@ -22,7 +22,7 @@ const resolvePath = (p) => (p === ':memory:' ? p : path.resolve(ROOT, p));
 export function loadConfig(overrides = {}) {
   return {
     port: Number(env.PORT ?? 4180),
-    host: env.HOST ?? '0.0.0.0',
+    host: env.HOST ?? '127.0.0.1',
     dbPath: resolvePath(env.STUDIO_DB_PATH ?? './data/studio.db'),
     uploadDir: resolvePath(env.STUDIO_UPLOAD_DIR ?? './data/uploads'),
     startingBalance: Number(env.STARTING_BALANCE ?? 5000),
