@@ -11,9 +11,14 @@ import { Btn, Icon, Dialog, Coin, Check, toast, toastError, confirmAsk } from '.
 const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'exclusive'];
 const STATUS = [['', 'Live and drafts'], ['published', 'Live'], ['draft', 'Drafts'], ['archived', 'Archived']];
 
+// Designers and admins use the lab API (drafts, archived gifts, inactive collections); everyone else
+// sees the live shop catalog, read-only, and can still open any gift as their own copy.
+const useLab = () => useStudio((s) => s.permissions.includes('lab.access'));
 function useCatalogMeta() {
+  const lab = useLab();
   const [meta, setMeta] = useState({ categories: [], collections: [] });
-  const load = () => Promise.all([api.get('/lab/categories'), api.get('/lab/collections')]).then(([a, b]) => setMeta({ categories: a.categories, collections: b.collections })).catch(toastError);
+  const base = lab ? '/lab' : '/gifts';
+  const load = () => Promise.all([api.get(`${base}/categories`), api.get(`${base}/collections`)]).then(([a, b]) => setMeta({ categories: a.categories, collections: b.collections })).catch(toastError);
   useEffect(() => { load(); }, []);
   return [meta, load];
 }
@@ -39,6 +44,7 @@ async function exportGift(g) {
 
 export function Catalog({ initialCollection = '' }) {
   const canManage = useStudio((s) => s.permissions.includes('gifts.manage'));
+  const lab = useLab();
   const [meta, reloadMeta] = useCatalogMeta();
   const [f, setF] = useState({ q: '', category: '', collection: initialCollection, rarity: '', status: '', sort: 'featured' });
   const [gifts, setGifts] = useState(null);
@@ -47,8 +53,8 @@ export function Catalog({ initialCollection = '' }) {
   const load = () => {
     const p = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && k !== 'status' && k !== 'sort'));
     p.set('sort', f.sort);
-    if (f.status) p.set('status', f.status);
-    return api.get(`/lab/gifts?${p}`).then((r) => setGifts(r.gifts)).catch((e) => { setGifts([]); toastError(e); });
+    if (f.status && lab) p.set('status', f.status);
+    return api.get(`${lab ? '/lab/gifts' : '/gifts'}?${p}`).then((r) => setGifts(r.gifts)).catch((e) => { setGifts([]); toastError(e); });
   };
   useEffect(() => { setF((x) => ({ ...x, collection: initialCollection })); }, [initialCollection]);
   useEffect(() => { const h = setTimeout(load, 180); return () => clearTimeout(h); }, [f]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -75,7 +81,7 @@ export function Catalog({ initialCollection = '' }) {
         <select className="input" style={{ width: 'auto' }} value={f.category} onChange={set('category')} aria-label="Category"><option value="">All categories</option>{meta.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         <select className="input" style={{ width: 'auto' }} value={f.collection} onChange={set('collection')} aria-label="Collection"><option value="">All collections</option>{meta.collections.map((c) => <option key={c.id} value={c.id}>{c.name}{c.active ? '' : ' (archived)'}</option>)}</select>
         <select className="input" style={{ width: 'auto' }} value={f.rarity} onChange={set('rarity')} aria-label="Rarity"><option value="">Any rarity</option>{RARITIES.map((r) => <option key={r} value={r}>{r}</option>)}</select>
-        <select className="input" style={{ width: 'auto' }} value={f.status} onChange={set('status')} aria-label="Status">{STATUS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+        {lab && <select className="input" style={{ width: 'auto' }} value={f.status} onChange={set('status')} aria-label="Status">{STATUS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>}
         <select className="input" style={{ width: 'auto' }} value={f.sort} onChange={set('sort')} aria-label="Sort"><option value="featured">By category</option><option value="rarity">By rarity</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name</option><option value="newest">Newest</option></select>
         <span className="small mute">{gifts ? `${shown.length} gifts` : ''}</span>
       </div>

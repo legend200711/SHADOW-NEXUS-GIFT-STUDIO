@@ -123,6 +123,25 @@ test('gift catalog: filter by collection, edit the price in settings, open a uni
   await page.context().close();
 });
 
+test('gift catalog for a member account: the live shop catalog, read-only, no permission errors', { timeout: 90000 }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 800, height: 1280 } });
+  const page = await ctx.newPage();
+  const mine = [];
+  page.on('pageerror', (e) => mine.push(e.message));
+  await page.goto(S.base + '/#/library/catalog');
+  await page.locator('.login input').nth(0).fill('kai_storm'); // a member: no test-lab access
+  await page.locator('.login input').nth(1).fill('nexus123');
+  await page.locator('.login button', { hasText: 'Sign in' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.gcard').length > 60, null, { timeout: 15000 });
+  assert.equal(await page.locator('.toast.error').count(), 0, 'no "permission" errors');
+  assert.equal(await page.locator('select[aria-label="Status"]').count(), 0, 'no draft/archived filter for members');
+  assert.equal(await page.locator('button[aria-label^="Settings and price for"]').count(), 0, 'members cannot reprice');
+  await page.selectOption('select[aria-label="Collection"]', 'halloween');
+  await page.waitForFunction(() => document.querySelectorAll('.gcard').length === 6, null, { timeout: 15000 });
+  assert.deepEqual(mine, []);
+  await ctx.close();
+});
+
 test('the 3D studio raised no page or console errors', () => {
   assert.deepEqual(errors, []);
 });
